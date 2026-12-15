@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-import collections
+from collections.abc import Callable
 
 from PyQt5.QtWidgets import QWidget
 from PyQt5.QtWidgets import QToolButton
@@ -228,7 +228,7 @@ class _ToolsDock(QWidget):
     def add_widget(self, display_name, obj):
         self._stack_widgets.addWidget(obj)
         func = getattr(obj, "install_widget", None)
-        if isinstance(func, collections.Callable):
+        if isinstance(func, Callable):
             func()
 
     def on_button_triggered(self):
@@ -350,17 +350,17 @@ class ToolButton(QPushButton):
         if self._number is None:
             painter = QPainter(self)
             fm = self.fontMetrics()
-            base_line = (self.height() - fm.height()) / 2 + fm.ascent()
+            base_line = (self.height() - fm.height()) // 2 + fm.ascent()
             painter.drawText(event.rect(), Qt.AlignCenter, self._text)
         else:
             fm = self.fontMetrics()
-            base_line = (self.height() - fm.height()) / 2 + fm.ascent()
+            base_line = (self.height() - fm.height()) // 2 + fm.ascent()
             number_width = fm.width(self._number)
 
             painter = QPainter(self)
             # Draw shortcut number
             painter.drawText(
-                (15 - number_width) / 2,
+                (15 - number_width) // 2,
                 base_line,
                 self._number
             )

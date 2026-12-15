@@ -15,7 +15,8 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 import os
-import imp
+import importlib.util
+import sys
 from ninja_ide import resources
 
 
@@ -79,6 +80,9 @@ def discover_all(extensions_dir='.'):
     for filename in os.listdir(extensions_dir):
         module_name, ext = os.path.splitext(filename)
         if ext == '.py' and not filename.startswith('__'):
-            _file, path, descr = imp.find_module(module_name, [extensions_dir])
-            if _file:
-                imp.load_module(module_name, _file, path, descr)
+            path = os.path.join(extensions_dir, filename)
+            spec = importlib.util.spec_from_file_location(module_name, path)
+            if spec is not None and spec.loader is not None:
+                module = importlib.util.module_from_spec(spec)
+                sys.modules[module_name] = module
+                spec.loader.exec_module(module)

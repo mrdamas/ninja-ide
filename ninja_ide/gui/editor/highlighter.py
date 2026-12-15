@@ -169,12 +169,26 @@ class Scanner(object):
                 t = Token(**t)
             else:
                 assert isinstance(t, Token), "Token expected, got %r" % t
+            # Python >= 3.11 rejects inline global flags (e.g. "(?x)") that are
+            # not at the very start of the expression. Since tokens are joined
+            # with "|", scope the flag to each token's own pattern instead.
+            pattern = t.pattern
+            prefix = t.prefix
+            verbose = False
+            if pattern.startswith("(?x)"):
+                pattern = pattern[len("(?x)"):]
+                verbose = True
+            if prefix.startswith("(?x)"):
+                prefix = prefix[len("(?x)"):]
+                verbose = True
             gdef = "?P<%s>" % t.name
-            if gdef in t.pattern:
-                p = t.pattern
+            if gdef in pattern:
+                p = pattern
             else:
-                p = ("(%s%s)" % (gdef, t.pattern))
-            p = t.prefix + p + t.suffix
+                p = ("(%s%s)" % (gdef, pattern))
+            p = prefix + p + t.suffix
+            if verbose:
+                p = "(?x:%s)" % p
             groups.append(p)
             self.tokens.append(t)
         pat = "|".join(groups)
