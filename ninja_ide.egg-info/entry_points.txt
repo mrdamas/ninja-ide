@@ -1,0 +1,2 @@
+[gui_scripts]
+ninja-ide = ninja_ide:setup_and_run

@@ -26,7 +26,7 @@ from ninja_ide import translations
 from ninja_ide.core import settings
 from ninja_ide.core.file_handling import file_manager
 from ninja_ide.gui.ide import IDE
-from ninja_ide.dependencies import pycodestyle
+import pycodestyle
 from ninja_ide.gui.editor.checkers import register_checker
 from ninja_ide.gui.editor.checkers import remove_checker
 from ninja_ide.gui.editor import helpers

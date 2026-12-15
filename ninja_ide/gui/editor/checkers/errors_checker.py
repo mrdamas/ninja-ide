@@ -30,7 +30,7 @@ from ninja_ide.gui.editor.checkers import (
 from ninja_ide import resources
 from ninja_ide import translations
 from ninja_ide.core import settings
-from ninja_ide.dependencies.pyflakes_mod import checker
+from pyflakes import checker
 from ninja_ide.gui.ide import IDE
 from ninja_ide.gui.editor import helpers
 from ninja_ide.tools.logger import NinjaLogger

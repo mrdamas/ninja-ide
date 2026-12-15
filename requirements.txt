@@ -1,2 +1,4 @@
 pyqt5
 jedi>=0.19
+pycodestyle
+pyflakes
