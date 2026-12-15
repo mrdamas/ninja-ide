@@ -1,2 +1,4 @@
 pycodestyle
 pytest
+pytest-qt
+pytest-cov
