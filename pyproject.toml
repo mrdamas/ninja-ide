@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ninja-ide"
+version = "3.0a1"
+description = "Ninja-IDE Is Not Just Another IDE — a cross-platform Python IDE"
+readme = "README.md"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+dependencies = [
+    "pyqt5>=5.15",
+    "jedi>=0.19",
+]
+
+[project.urls]
+Homepage = "http://ninja-ide.org"
+Source = "https://github.com/mrdamas/ninja-ide"
+
+[project.gui-scripts]
+ninja-ide = "ninja_ide:setup_and_run"
+
+[tool.setuptools.packages.find]
+include = ["ninja_ide*"]
+
+[tool.setuptools.package-data]
+ninja_ide = [
+    "**/*.qml",
+    "**/*.json",
+    "**/*.png",
+    "**/*.svg",
+    "**/*.ttf",
+    "**/*.otf",
+    "**/*.qrc",
+    "**/*.ts",
+]

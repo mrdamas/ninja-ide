@@ -17,6 +17,7 @@
 
 
 import logging
+import os
 from ninja_ide import resources
 
 
@@ -59,6 +60,11 @@ class Logger(object):
         if stream:
             handler = logging.StreamHandler(hfile)
         else:
+            # The log dir may not exist yet on a fresh environment (the
+            # module is imported before the home structure is created).
+            log_dir = os.path.dirname(hfile)
+            if log_dir:
+                os.makedirs(log_dir, exist_ok=True)
             handler = logging.FileHandler(hfile, mode)
         handler.setFormatter(formatter)
         for each_log in self._loggers.values():

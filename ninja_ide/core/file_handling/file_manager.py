@@ -161,7 +161,7 @@ def get_file_encoding(content):
 def read_file_content(fileName):
     """Read a file content, this function is used to load Editor content."""
     try:
-        with open(fileName, 'rU') as f:
+        with open(fileName, 'r') as f:
             content = f.read()
     except IOError as reason:
         raise NinjaIOException(reason)

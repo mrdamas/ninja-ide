@@ -10,7 +10,7 @@ help:
 
 
 unittest:
-	$(PYTEST) ninja_tests/unit
+	QT_QPA_PLATFORM=offscreen $(PYTEST) ninja_tests
 
 pep8:
 	pycodestyle ninja_ide
