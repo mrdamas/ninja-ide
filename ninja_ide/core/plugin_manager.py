@@ -289,7 +289,7 @@ class __PluginManager(object):
             plugin_instance = klass(self._service_locator, metadata=metadata)
             # return the plugin instance
             return plugin_instance
-        except(ImportError, AttributeError) as reason:
+        except (ImportError, AttributeError) as reason:
             raise PluginManagerException('Error loading "%s": %s' %
                                          (module, reason))
         finally:

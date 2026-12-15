@@ -126,4 +126,4 @@ class NProject(QObject):
 
     @model.deleter
     def model(self):
-        del(self.__model)
+        del (self.__model)
