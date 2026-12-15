@@ -18,6 +18,7 @@ from __future__ import absolute_import
 from __future__ import unicode_literals
 
 import collections
+from collections.abc import Callable
 from functools import partial
 from PyQt5.QtWidgets import (
     # QSplitter,
@@ -200,7 +201,7 @@ class ExplorerContainer(dynamic_splitter.DynamicSplitter):
         else:
             self.widget(widget_index).addTab(obj, tabname)
         func = getattr(obj, 'install_tab', None)
-        if isinstance(func, collections.Callable):
+        if isinstance(func, Callable):
             func()
 
     def rotate_tab_position(self):
