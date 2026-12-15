@@ -17,7 +17,8 @@
 
 from __future__ import absolute_import
 from __future__ import unicode_literals
-from PyQt4.QtCore import QObject
+from PyQt5.QtCore import QObject
+from PyQt5.QtCore import pyqtSignal
 
 import unittest
 import os
@@ -35,13 +36,16 @@ class FakeNProject(QObject):
 
     def __init__(self, path):
         self.path = path
+        self.extensions = []
         super(FakeNProject, self).__init__()
 
 
 class FakeNFile(QObject):
+    fileClosing = pyqtSignal('QString', bool)
 
     def __init__(self, path=""):
         self.path = path
+        self.file_path = path
         super(FakeNFile, self).__init__()
 
 nfilesystem.NFile = FakeNFile

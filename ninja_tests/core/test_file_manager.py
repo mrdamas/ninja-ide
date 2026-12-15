@@ -36,8 +36,8 @@ class FileManagerTestCase(unittest.TestCase):
     def test_read_file_content(self):
         filename = os.path.join(self.examples_dir, 'file_for_tests.py')
         content = file_manager.read_file_content(filename)
-        expected = ("# -*- coding: utf-8 -*-\n\nprint 'testing'\n"
-                    "print 'ñandú testing'\n").encode('utf-8')
+        expected = ("# -*- coding: utf-8 -*-\n\nprint('testing')\n"
+                    "print('ñandú testing')\n")
         self.assertEqual(content, expected)
 
 

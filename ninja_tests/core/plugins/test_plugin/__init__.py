@@ -1,1 +1,1 @@
-from test_plugin import TestPlugin
+from .__test_plugin import TestPlugin
