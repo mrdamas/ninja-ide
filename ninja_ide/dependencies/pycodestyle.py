@@ -1322,7 +1322,7 @@ if sys.version_info < (3,):
     # Python 2: implicit encoding.
     def readlines(filename):
         """Read the source code."""
-        with open(filename, 'rU') as f:
+        with open(filename, 'r') as f:
             return f.readlines()
     isidentifier = re.compile(r'[a-zA-Z_]\w*$').match
     stdin_get_value = sys.stdin.read

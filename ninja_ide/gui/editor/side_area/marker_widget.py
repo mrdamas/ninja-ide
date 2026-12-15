@@ -40,8 +40,9 @@ class MarkerWidget(side_area.SideWidget):
         self.__line_hovered = -1
 
         self._bookmark_manager = IDE.get_service("bookmarks")
-        self._bookmark_manager.dataChanged.connect(
-            self._highlight_in_scrollbar)
+        if self._bookmark_manager is not None:
+            self._bookmark_manager.dataChanged.connect(
+                self._highlight_in_scrollbar)
         self.sidebarContextMenuRequested.connect(self._show_menu)
 
     def _highlight_in_scrollbar(self):

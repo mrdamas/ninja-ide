@@ -92,6 +92,10 @@ def search_for_folder(regex, path):
 
 
 def get_inverted_color(color):
+    # A custom/partial color scheme may miss some keys; never crash the
+    # editor because of a missing color.
+    if not color or len(color) < 7:
+        return color
     return "#" + "".join(
         (hex(255 - int(x, 16)))[2:].zfill(2)
         for x in (color[1:3], color[3:5], color[5:7]))

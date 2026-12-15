@@ -94,7 +94,7 @@ def checkPath(filename, reporter=None):
         # compile() the best opportunity to do the right thing WRT text
         # encodings.
         if sys.version_info < (2, 7):
-            mode = 'rU'
+            mode = 'r'
         else:
             mode = 'rb'
 
