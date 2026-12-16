@@ -57,6 +57,10 @@ def run_ninja():
     app = QApplication(sys.argv)
     from ninja_ide import resources
     resources.create_home_dir_structure()
+    # Registrar los recursos Qt compilados (nresources.qrc): sin esto, las
+    # entradas que no pasan por ninja_ide.setup_and_run() dejan el qrc vacio
+    # y el QML no puede abrir qrc:/help/locator (imagen de ayuda del locator).
+    from ninja_ide import nresources  # noqa
 
     # Load Logger
     from ninja_ide.tools.logger import NinjaLogger
