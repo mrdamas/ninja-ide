@@ -904,3 +904,9 @@ TR_REMOVE_ALL_BOOKMARKS_QUESTION = tr(
 TR_MATCHES_FOUND = tr("NINJA-IDE", "{} matches found.")
 
 TR_NO_PROJECTS = tr("NINJA-IDE", "No Projects")
+
+# Temas (selector)
+TR_THEME_MENU = tr("NINJA-IDE", "Theme")
+TR_THEME_RED = tr("NINJA-IDE", "Ninja Red (default)")
+TR_THEME_KITTY = tr("NINJA-IDE", "Kitty Eldritch")
+TR_THEME_PAPEL = tr("NINJA-IDE", "Paper")
