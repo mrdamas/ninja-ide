@@ -166,6 +166,14 @@ class _IntepreterLocator(QObject):
 
     @staticmethod
     def get_info(interp_exec):
+        import sys as _sys
+        # En modo empaquetado el propio ejecutable no es un interprete de
+        # Python (no acepta -c): responder con la version propia.
+        if getattr(_sys, 'frozen', False) and (
+                os.path.abspath(interp_exec) ==
+                os.path.abspath(_sys.executable)):
+            return {"versionInfo": list(_sys.version_info[:4]),
+                    "version": _sys.version}
         string = (
             "import sys\nimport json\ninfo = {}\n"
             "info['versionInfo'] = sys.version_info[:4]\n"
