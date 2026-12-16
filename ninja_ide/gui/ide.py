@@ -137,6 +137,7 @@ class IDE(QMainWindow):
         # Register General Menu Items
         ui_tools.install_shortcuts(self, actions.ACTIONS_GENERAL, self)
         self._build_top_bar()
+        self._build_status_bar_v4()
         self.register_service("ide", self)
         self.register_service("interpreter", self.interpreter)
         self.register_service("filesystem", self.filesystem)
@@ -794,6 +795,43 @@ class IDE(QMainWindow):
 
     # --- Temas (ADR-006: selector de temas) ---
 
+    def _build_status_bar_v4(self):
+        """Variant-4 red status bar (ADR-006): window status bar with live info."""
+        import sys as _sys
+        from PyQt6.QtWidgets import QLabel
+        from ninja_ide import resources as _res
+        qml = _res.QML_COLORS
+        bg = qml.get('StatusBarBackground', '#C00000')
+        fg = qml.get('StatusBarText', '#ffffff')
+        sb = self.statusBar()
+        if sb is None:
+            return
+        sb.setStyleSheet(f"background: {bg}; color: {fg};")
+        self._sb_left = QLabel("  ⎇ develop*    » ninja conectado")
+        self._sb_pos = QLabel("Ln 1, Col 1")
+        self._sb_py = QLabel(f"Python {_sys.version.split()[0]}  ")
+        for lbl in (self._sb_left, self._sb_pos, self._sb_py):
+            lbl.setStyleSheet(f"color: {fg}; font-weight: 600;")
+            sb.addPermanentWidget(lbl)
+        self._sb_style = (bg, fg)
+        sb.setVisible(True)
+        # actualizacion de Ln/Col (ligera, sin atar cada editor)
+        from PyQt6.QtCore import QTimer
+        self._sb_timer = QTimer(self)
+        self._sb_timer.setInterval(500)
+        self._sb_timer.timeout.connect(self._update_sb_pos)
+        self._sb_timer.start()
+
+    def _update_sb_pos(self):
+        try:
+            container = IDE.get_service('main_container')
+            editor = container.get_current_editor()
+            if editor is not None:
+                line, col = editor.cursor_position
+                self._sb_pos.setText(f"Ln {line + 1}, Col {col + 1}")
+        except Exception:
+            pass
+
     def _apply_statusbar_theme(self, status_bar):
         """Paint the custom status bar with the active theme colors."""
         from ninja_ide import resources as _res
@@ -814,6 +852,14 @@ class IDE(QMainWindow):
                     child.setStyleSheet(f"color: {fg};")
                 except Exception:
                     pass
+        # tambien la barra roja variante 4 de la ventana
+        sb2 = self.statusBar()
+        if sb2 is not None and bg:
+            sb2.setStyleSheet(f"background-color: {bg}; color: {fg};")
+            for attr in ('_sb_left', '_sb_pos', '_sb_py'):
+                lbl = getattr(self, attr, None)
+                if lbl is not None:
+                    lbl.setStyleSheet(f"color: {fg}; font-weight: 600;")
 
     def _set_theme(self, name):
         """Apply UI + editor theme live and remember the choice."""
