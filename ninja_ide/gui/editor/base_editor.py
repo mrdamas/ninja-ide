@@ -88,8 +88,8 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
         self.__apply_style()
 
     def __init_style(self):
-        # NOTE: PyQt6 QColor() no longer accepts None (PyQt5 built an invalid
-        # color); resources.get_qcolor keeps the same behavior.
+        # NOTE: QColor() in PyQt6 no longer accepts None (legacy PyQt5 built
+        # an invalid color); resources.get_qcolor keeps the same behavior.
         self._background_color = resources.get_qcolor("editor.background")
         self._foreground_color = resources.get_qcolor("editor.foreground")
         self._selection_color = resources.get_qcolor(
