@@ -12,8 +12,8 @@
 ## Requirements
 On any system you want **Ninja-IDE**, you'll need to have this dependencies installed:
 
-- [Python](https://python.org "Python Homepage") 3.7+
-- [PyQt5](https://riverbankcomputing.com/software/pyqt/intro) 5.15+
+- [Python](https://python.org "Python Homepage") 3.10+
+- [PyQt6](https://riverbankcomputing.com/software/pyqt/intro) 6.6+
 
 ## Cloning and Running
 You can clone this repo and simply execute:
