@@ -93,7 +93,11 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
     # Loading Schemes
     _add_splash("Loading Schemes...")
     all_schemes = json_manager.load_editor_schemes()
-    resources.COLOR_SCHEME = all_schemes["Ninja Dark"]
+    from PyQt6.QtCore import QSettings as _QSettings
+    _theme_name = _QSettings().value(
+        'preferences/interface/theme', 'Ninja Rojo', type=str)
+    resources.COLOR_SCHEME = all_schemes.get(
+        _theme_name, all_schemes.get("Ninja Dark"))
     # Load Services
     _add_splash("Loading IDE Services...")
     # Register tools dock service after load some settings

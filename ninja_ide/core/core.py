@@ -67,7 +67,10 @@ def run_ninja():
     if settings.CUSTOM_SCREEN_RESOLUTION:
         os.environ["QT_SCALE_FACTOR"] = settings.CUSTOM_SCREEN_RESOLUTION
     from ninja_ide import ninja_style
-    app.setStyle(ninja_style.NinjaStyle(resources.load_theme()))
+    from PyQt6.QtCore import QSettings as _QSettings
+    _theme_name = _QSettings().value(
+        'preferences/interface/theme', 'Ninja Rojo', type=str)
+    app.setStyle(ninja_style.NinjaStyle(resources.load_theme(_theme_name)))
 
     # Load icon font
     from ninja_ide.gui.icon_manager import icon  # noqa

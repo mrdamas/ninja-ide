@@ -715,6 +715,35 @@ class IDE(QMainWindow):
 
     #     """Open the Schemes Manager to install/uninstall schemes."""
 
+    # --- Temas (ADR-006: selector de temas) ---
+
+    def _set_theme(self, name):
+        """Apply UI + editor theme live and remember the choice."""
+        from PyQt6.QtCore import QSettings
+        from PyQt6.QtWidgets import QApplication
+        from ninja_ide import ninja_style
+        from ninja_ide import resources as _res
+        from ninja_ide.tools import json_manager
+        QSettings().setValue('preferences/interface/theme', name)
+        app = QApplication.instance()
+        app.setStyle(ninja_style.NinjaStyle(_res.load_theme(name)))
+        app.setPalette(app.style().standardPalette())
+        schemes = json_manager.load_editor_schemes()
+        if name in schemes:
+            _res.COLOR_SCHEME = schemes[name]
+        bar = self.statusBar()
+        if bar is not None:
+            bar.showMessage(translations.TR_THEME_MENU + ": " + name, 5000)
+
+    def set_theme_ninja_red(self):
+        self._set_theme("Ninja Rojo")
+
+    def set_theme_kitty_eldritch(self):
+        self._set_theme("Kitty Eldritch")
+
+    def set_theme_papel(self):
+        self._set_theme("Papel")
+
     def show_about_qt(self):
         """Show About Qt Dialog."""
         QMessageBox.aboutQt(self, translations.TR_ABOUT_QT)

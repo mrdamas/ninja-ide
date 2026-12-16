@@ -76,6 +76,30 @@ ACTIONS_STATUS_SEARCH = (
 ACTIONS_GENERAL = (
     {
         "action": {
+            "text": translations.TR_THEME_RED,
+            "section": (translations.TR_MENU_VIEW, None),
+            "weight": 5
+        },
+        "connect": "set_theme_ninja_red"
+    },
+    {
+        "action": {
+            "text": translations.TR_THEME_KITTY,
+            "section": (translations.TR_MENU_VIEW, None),
+            "weight": 6
+        },
+        "connect": "set_theme_kitty_eldritch"
+    },
+    {
+        "action": {
+            "text": translations.TR_THEME_PAPEL,
+            "section": (translations.TR_MENU_VIEW, None),
+            "weight": 7
+        },
+        "connect": "set_theme_papel"
+    },
+    {
+        "action": {
             "text": translations.TR_MANAGE_PLUGINS,
             "section": (translations.TR_MENU_EXTENSIONS, None),
             "weight": 100
