@@ -191,6 +191,8 @@ class IDE(QMainWindow):
         main_container = IDE.get_service('main_container')
         status_bar = IDE.get_service('status_bar')
         self._apply_statusbar_theme(status_bar)
+        self._build_activity_bar()
+        self._build_ai_panel()
         main_container.add_status_bar(status_bar)
         # Load Menu Bar
         menu_bar = IDE.get_service('menu_bar')
@@ -792,6 +794,200 @@ class IDE(QMainWindow):
         if bar is not None:
             bar.showMessage("» ninja pensando…", 2400)
         QTimer.singleShot(2400, self._shuriken_timer.stop)
+
+    # --- Chrome variante 4 (ADR-006): barra de actividad + panel IA ---
+
+    def _activity_icon(self, kind, color):
+        """Modern line icons drawn in code (Lucide-style, no assets needed)."""
+        import math
+        from PyQt6.QtGui import QPixmap, QPainter, QPainterPath, QColor, QPen
+        from PyQt6.QtCore import Qt, QPointF, QRectF
+        pm = QPixmap(22, 22)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        pen = QPen(QColor(color))
+        pen.setWidthF(1.8)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        p.setPen(pen)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        if kind == 'folder':
+            path = QPainterPath(QPointF(3, 7))
+            path.lineTo(9, 7)
+            path.lineTo(11, 9)
+            path.lineTo(19, 9)
+            path.lineTo(19, 17)
+            path.lineTo(3, 17)
+            path.closeSubpath()
+            p.drawPath(path)
+        elif kind == 'search':
+            p.drawEllipse(QRectF(4, 4, 11, 11))
+            p.drawLine(QPointF(13.5, 13.5), QPointF(19, 19))
+        elif kind == 'git':
+            p.drawEllipse(QRectF(4.5, 3.5, 4, 4))
+            p.drawEllipse(QRectF(4.5, 14.5, 4, 4))
+            p.drawEllipse(QRectF(13.5, 3.5, 4, 4))
+            p.drawLine(QPointF(6.5, 7.5), QPointF(6.5, 14.5))
+            p.drawLine(QPointF(15.5, 7.5), QPointF(15.5, 9))
+            p.drawLine(QPointF(15.5, 9), QPointF(8, 11.5))
+        elif kind == 'terminal':
+            p.drawRoundedRect(QRectF(3, 4, 16, 14), 2, 2)
+            p.drawLine(QPointF(7, 9), QPointF(10, 11.5))
+            p.drawLine(QPointF(10, 11.5), QPointF(7, 14))
+            p.drawLine(QPointF(11, 14), QPointF(15, 14))
+        elif kind == 'gear':
+            p.drawEllipse(QRectF(7.5, 7.5, 7, 7))
+            p.drawEllipse(QRectF(9.5, 9.5, 3, 3))
+            for a in range(8):
+                ang = a * math.pi / 4
+                p.drawLine(QPointF(11 + 5.8 * math.cos(ang), 11 + 5.8 * math.sin(ang)),
+                           QPointF(11 + 8.2 * math.cos(ang), 11 + 8.2 * math.sin(ang)))
+        p.end()
+        return pm
+
+    def _act_explorer(self):
+        explorer = IDE.get_service('explorer_container')
+        if explorer is not None:
+            explorer.setVisible(not explorer.isVisible())
+
+    def _act_search(self):
+        tools_dock = IDE.get_service('tools_dock')
+        if tools_dock is not None:
+            tools_dock.show_find_in_files_widget()
+
+    def _act_git(self):
+        bar = self.statusBar()
+        if bar is not None:
+            bar.showMessage("» git: la integración llega en la Fase 3", 4000)
+
+    def _act_terminal(self):
+        tools_dock = IDE.get_service('tools_dock')
+        if tools_dock is not None:
+            tools_dock.setVisible(not tools_dock.isVisible())
+
+    def _act_settings(self):
+        for name in ('show_preferences', '_show_preferences'):
+            func = getattr(self, name, None)
+            if callable(func):
+                func()
+                return
+
+    def _build_activity_bar(self):
+        """Left icon column (variant 4)."""
+        from PyQt6.QtWidgets import (QWidget, QVBoxLayout, QToolButton,
+                                     QHBoxLayout, QSizePolicy)
+        from PyQt6.QtGui import QIcon
+        from PyQt6.QtCore import QSize
+        bar = QWidget()
+        bar.setObjectName('activityBar')
+        bar.setFixedWidth(48)
+        lay = QVBoxLayout(bar)
+        lay.setContentsMargins(4, 8, 4, 8)
+        lay.setSpacing(4)
+        for kind, slot in (('folder', self._act_explorer),
+                           ('search', self._act_search),
+                           ('git', self._act_git),
+                           ('terminal', self._act_terminal)):
+            b = QToolButton()
+            b.setIcon(QIcon(self._activity_icon(kind, '#8b8b95')))
+            b.setIconSize(QSize(20, 20))
+            b.setFixedSize(38, 38)
+            b.clicked.connect(slot)
+            lay.addWidget(b)
+        lay.addStretch(1)
+        gear = QToolButton()
+        gear.setIcon(QIcon(self._activity_icon('gear', '#8b8b95')))
+        gear.setIconSize(QSize(20, 20))
+        gear.setFixedSize(38, 38)
+        gear.clicked.connect(self._act_settings)
+        lay.addWidget(gear)
+        # envolver el central: [barra de actividad][central]
+        central = self.centralWidget()
+        wrapper = QWidget()
+        hlay = QHBoxLayout(wrapper)
+        hlay.setContentsMargins(0, 0, 0, 0)
+        hlay.setSpacing(0)
+        hlay.addWidget(bar)
+        hlay.addWidget(central, 1)
+        self.setCentralWidget(wrapper)
+        self._activity_bar = bar
+
+    def _ai_card(self, title, body, actions):
+        """Suggestion card for the AI panel (variant 4)."""
+        from PyQt6.QtWidgets import (QFrame, QVBoxLayout, QLabel, QHBoxLayout,
+                                     QPushButton)
+        from ninja_ide import resources as _res
+        accent = _res.QML_COLORS.get('StatusBarBackground', '#C00000')
+        card = QFrame()
+        card.setObjectName('aiCard')
+        lay = QVBoxLayout(card)
+        lay.setContentsMargins(12, 10, 12, 10)
+        lbl_t = QLabel(title)
+        lbl_t.setStyleSheet(
+            f"color: {accent}; font-size: 10.5px; font-weight: 700;")
+        lay.addWidget(lbl_t)
+        lbl_b = QLabel(body)
+        lbl_b.setWordWrap(True)
+        lay.addWidget(lbl_b)
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        for texto, primario in actions:
+            b = QPushButton(texto)
+            if primario:
+                b.setStyleSheet(
+                    f"background: {accent}; color: white; border: 0;"
+                    "border-radius: 7px; padding: 5px 12px; font-weight: 600;")
+                b.clicked.connect(lambda _=False, c=card, t=lbl_t: self._ai_apply(c, t))
+            else:
+                b.clicked.connect(lambda _=False, c=card: c.hide())
+            row.addWidget(b)
+        row.addStretch(1)
+        lay.addLayout(row)
+        return card
+
+    def _ai_apply(self, card, title):
+        card.setStyleSheet(
+            "QFrame#aiCard { border: 1px solid #37f499; border-radius: 10px; }")
+        title.setText("✓ APLICADO")
+        title.setStyleSheet(
+            "color: #37f499; font-size: 10.5px; font-weight: 700;")
+        for b in card.findChildren(object):
+            try:
+                if b.__class__.__name__ == 'QPushButton':
+                    b.hide()
+            except Exception:
+                pass
+
+    def _build_ai_panel(self):
+        """Right AI panel with suggestion cards (variant 4)."""
+        from PyQt6.QtWidgets import (QDockWidget, QWidget, QVBoxLayout,
+                                     QScrollArea)
+        from PyQt6.QtCore import Qt
+        dock = QDockWidget("» Pregúntale al ninja", self)
+        dock.setObjectName('aiPanel')
+        body = QWidget()
+        lay = QVBoxLayout(body)
+        lay.setContentsMargins(10, 10, 10, 10)
+        lay.setSpacing(10)
+        lay.addWidget(self._ai_card(
+            "» SUGERENCIA DEL NINJA",
+            "Decimal(\"1.16\")\" se recalcula en cada llamada. Muévelo a "
+            "constante de módulo y usa quantize para el redondeo fiscal.",
+            [("Aplicar", True), ("Descartar", False)]))
+        lay.addWidget(self._ai_card(
+            "» TESTS QUE FALTAN",
+            "calcular_total no tiene prueba con descuento del 100% "
+            "(total 0).",
+            [("Generar test", True)]))
+        lay.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(body)
+        dock.setWidget(scroll)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        self._ai_panel = dock
 
     # --- Temas (ADR-006: selector de temas) ---
 
