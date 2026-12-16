@@ -483,6 +483,10 @@ class IDE(QMainWindow):
         """Open the Preferences Dialog."""
         pref = preferences.Preferences(self)
         pref.setModal(True)
+        # Delete the dialog once closed so it does not linger (as a child of
+        # the main window) until application teardown, which can crash while
+        # Qt tears down its widgets in a bad order.
+        pref.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
         pref.show()
 
     def load_session_files_projects(self, files, projects, current_file):

@@ -69,7 +69,7 @@ class ListModelScheme(QAbstractListModel):
     def data(self, index, role):
         if role == Qt.ItemDataRole.DisplayRole:
             return self.__schemes[index.row()].name
-        elif role == Qt.BackgroundColorRole:
+        elif role == Qt.ItemDataRole.BackgroundRole:
             return QColor(self.__schemes[index.row()].color)
         elif role == Qt.ItemDataRole.ForegroundRole:
             return QColor(self.__schemes[0].color)

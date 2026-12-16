@@ -80,10 +80,11 @@ class GeneralConfiguration(QWidget):
         grid_workspace = QGridLayout(group_box_workspace)
         self._text_workspace = QLineEdit()
         choose_workspace_action = self._text_workspace.addAction(
-            self.style().standardIcon(self.style().SP_DirIcon),
+            self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon),
             QLineEdit.ActionPosition.TrailingPosition)
         clear_workspace_action = self._text_workspace.addAction(
-            self.style().standardIcon(self.style().SP_LineEditClearButton),
+            self.style().standardIcon(
+                QStyle.StandardPixmap.SP_LineEditClearButton),
             QLineEdit.ActionPosition.TrailingPosition)
         self._text_workspace.setReadOnly(True)
         grid_workspace.addWidget(

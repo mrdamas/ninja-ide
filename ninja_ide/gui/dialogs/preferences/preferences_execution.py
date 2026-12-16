@@ -33,7 +33,8 @@ from PyQt6.QtWidgets import (
     QButtonGroup,
     QPushButton,
     QCompleter,
-    QComboBox
+    QComboBox,
+    QStyle
 )
 from PyQt6.QtCore import (
     QDir,
@@ -69,7 +70,7 @@ class GeneralExecution(QWidget):
         self._combo_python_path.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         btn_choose_path = QPushButton(
-            self.style().standardIcon(self.style().SP_DirIcon), '')
+            self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon), '')
         box_path.addWidget(
             QLabel(
                 translations.TR_PREFERENCES_EXECUTION_PYTHON_INTERPRETER_LBL))

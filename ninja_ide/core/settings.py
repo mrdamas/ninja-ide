@@ -218,6 +218,11 @@ EXTENSIONS = {}
 # 2: Ignore
 RELOAD_FILE = 0
 
+# Swap file (hot-exit / autosave): 0 = Disable, 1 = Enable
+SWAP_FILE = 1
+# Swap file sync interval, in seconds
+SWAP_FILE_INTERVAL = 15
+
 ###############################################################################
 # CHECKERS
 ###############################################################################
@@ -400,8 +405,8 @@ def load_settings():
     # global UI_LAYOUT
     global PYTHON_EXEC
     global EXECUTION_OPTIONS
-    # global SWAP_FILE
-    # global SWAP_FILE_INTERVAL
+    global SWAP_FILE
+    global SWAP_FILE_INTERVAL
     # global PYTHON_EXEC_CONFIGURED_BY_USER
     # global SESSIONS
     global NINJA_SKIN
@@ -483,6 +488,8 @@ def load_settings():
 
     NINJA_SKIN = qsettings.value("ide/interface/skin", "Dark", type=str)
     RELOAD_FILE = qsettings.value("ide/reloadSetting", 0, type=int)
+    SWAP_FILE = qsettings.value("ide/swapFile", 1, type=int)
+    SWAP_FILE_INTERVAL = qsettings.value("ide/swapFileInterval", 15, type=int)
     CUSTOM_SCREEN_RESOLUTION = qsettings.value(
         "ide/interface/customScreenResolution", "", type=str)
     HDPI = qsettings.value("ide/interface/autoHdpi", False, type=bool)
