@@ -605,8 +605,11 @@ class TreeProjectsWidget(QTreeView):
 
         # Allow to edit Qt UI files with the appropiate program
         if lang == 'ui':
-            action_edit_ui_file = menu.addAction(translations.TR_EDIT_UI_FILE)
-            action_edit_ui_file.triggered.connect(self._edit_ui_file)
+            # There is no working "edit UI file" implementation in this
+            # codebase yet, so the action is not offered instead of wiring
+            # it to a non-existent handler.
+            logger.warning(
+                "Edit UI File action disabled: no UI designer integration")
 
         # Menu for files
         for m in self.extra_menus_by_scope['file']:
