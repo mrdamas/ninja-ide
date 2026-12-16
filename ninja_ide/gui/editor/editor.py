@@ -592,7 +592,11 @@ class NEditor(base_editor.BaseEditor):
         block = cursor.block()
         pos = cursor.position() - block.position()
         layout = block.layout()
-        block_formats = layout.additionalFormats()
+        # Qt6 renamed QTextLayout.additionalFormats() to formats()
+        if hasattr(layout, 'formats'):
+            block_formats = layout.formats()
+        else:
+            block_formats = layout.additionalFormats()
         if block_formats:
             if cursor.atBlockEnd():
                 current_format = block_formats[-1].format
