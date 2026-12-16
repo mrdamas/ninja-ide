@@ -17,7 +17,6 @@
 
 import re
 import sys
-import sre_constants
 from collections import OrderedDict
 
 from PyQt6.QtWidgets import QFrame
@@ -741,7 +740,7 @@ class NEditor(base_editor.BaseEditor):
         def find_all_iter(string, sub):
             try:
                 reobj = re.compile(sub)
-            except sre_constants.error:
+            except re.error:
                 return
             for match in reobj.finditer(string):
                 yield match.span()
