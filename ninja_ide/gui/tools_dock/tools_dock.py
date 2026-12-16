@@ -114,13 +114,20 @@ class _ToolsDock(QWidget):
 
         shortcut_number = 1
 
+        # Nombres de la variante 4 (ADR-006): Terminal / Salida / Buscar
+        display_names = {
+            "Interpreter": "» Terminal",
+            "Output": "Salida",
+            "Find in Files": "Buscar",
+        }
         for index, (obj, name) in _ToolsDock.__WIDGETS.items():
-            button = ToolButton(name, index + 1)
+            display = display_names.get(name, name)
+            button = ToolButton(display, index + 1)
             button.setCheckable(True)
             button.clicked.connect(self.on_button_triggered)
             self.__buttons.append(button)
             self.buttons_widget.layout().addWidget(button)
-            self.add_widget(name, obj)
+            self.add_widget(display, obj)
             self.__buttons_visibility[button] = True
             # Shortcut action
             ksequence = self._get_shortcut(shortcut_number)
