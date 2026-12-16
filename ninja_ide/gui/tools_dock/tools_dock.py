@@ -161,7 +161,7 @@ class _ToolsDock(QWidget):
         if short_number < 1 or short_number > 9:
             return QKeySequence()
         modifier = Qt.Modifier.ALT if not settings.IS_MAC_OS else Qt.Modifier.CTRL
-        number_key=Qt.Key.__members__["Key_" + str(short_number)]
+        number_key = Qt.Key.__members__["Key_" + str(short_number)]
         return QKeySequence(modifier | number_key)
 
     def _shortcut_triggered(self):
@@ -375,7 +375,7 @@ class ToolButton(QPushButton):
         self.ensurePolished()
         s = self.fontMetrics().size(Qt.TextFlag.TextSingleLine, self._text)
         s.setWidth(s.width() + 25)
-        return s.expandedTo(QApplication.globalStrut())
+        return s.expandedTo(QSize())  # globalStrut removed in Qt6
 
 
 tools_dock = _ToolsDock()

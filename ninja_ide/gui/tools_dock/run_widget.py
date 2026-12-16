@@ -18,6 +18,7 @@
 import re
 
 from PyQt6.QtWidgets import QPlainTextEdit
+from PyQt6.QtWidgets import QFrame
 from PyQt6.QtWidgets import QTabWidget
 from PyQt6.QtWidgets import QWidget
 from PyQt6.QtWidgets import QVBoxLayout
@@ -473,7 +474,7 @@ class OutputWidget(QPlainTextEdit):
         self._parent = parent
         self.setWordWrapMode(0)
         self.setMouseTracking(True)
-        self.setFrameShape(0)
+        self.setFrameShape(QFrame.Shape.NoFrame)
         self.setUndoRedoEnabled(False)
         # Traceback pattern
         self.patLink = re.compile(r'(\s)*File "(.*?)", line \d.+')

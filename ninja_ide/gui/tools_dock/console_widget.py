@@ -16,6 +16,7 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
 from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QFrame
 from PyQt6.QtWidgets import QMenu
 
 from PyQt6.QtGui import QTextCursor
@@ -124,7 +125,7 @@ class ConsoleWidget(base_editor.BaseEditor):
         super().__init__()
         self.setUndoRedoEnabled(False)
         self.setCursorWidth(10)
-        self.setFrameShape(0)
+        self.setFrameShape(QFrame.Shape.NoFrame)
         self.moveCursor(QTextCursor.MoveOperation.EndOfLine)
         self.__incomplete = False
         # History

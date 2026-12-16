@@ -16,6 +16,7 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
 from PyQt6.QtWidgets import (
+    QFrame,
     QDialog,
     QTreeWidget,
     QVBoxLayout,
@@ -52,7 +53,7 @@ class TreeSymbolsWidget(QDialog):
         vbox.setContentsMargins(0, 0, 0, 0)
         vbox.setSpacing(0)
         self.tree = QTreeWidget()
-        self.tree.setFrameShape(0)
+        self.tree.setFrameShape(QFrame.Shape.NoFrame)
         vbox.addWidget(self.tree)
         self.tree.header().setHidden(True)
         self.tree.setSelectionMode(QTreeWidget.SelectionMode.SingleSelection)

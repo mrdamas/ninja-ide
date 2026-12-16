@@ -370,7 +370,7 @@ class FancyButton(QToolButton):
         self.ensurePolished()
         s = self.fontMetrics().size(Qt.TextFlag.TextSingleLine, self.text())
         s.setWidth(s.width() + 25)
-        return s.expandedTo(QApplication.globalStrut())
+        return s.expandedTo(QSize())  # globalStrut removed in Qt6
 
 ###############################################################################
 # Cool Tool Button

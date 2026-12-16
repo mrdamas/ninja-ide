@@ -46,7 +46,9 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
 
     def _add_splash(message):
         splash.showMessage(
-            message, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute, Qt.GlobalColor.black)
+            message,
+            Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight |
+            Qt.AlignmentFlag.AlignAbsolute, Qt.GlobalColor.black)
         QCoreApplication.processEvents()
 
     QCoreApplication.setOrganizationName('NINJA-IDE')

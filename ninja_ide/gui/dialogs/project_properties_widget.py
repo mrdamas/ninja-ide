@@ -32,7 +32,7 @@ from PyQt6.QtWidgets import QGridLayout
 from PyQt6.QtWidgets import QLineEdit
 from PyQt6.QtWidgets import QLabel
 from PyQt6.QtWidgets import QCompleter
-from PyQt6.QtWidgets import QDirModel
+from PyQt6.QtGui import QFileSystemModel
 from PyQt6.QtWidgets import QPlainTextEdit
 from PyQt6.QtWidgets import QComboBox
 from PyQt6.QtWidgets import QFileDialog
@@ -383,7 +383,9 @@ class ProjectExecution(QWidget):
         #    self.style().standardPixmap(self.style().SP_TrashIcon))
         self.txtVenvPath.setText(self._parent.project.venv)
         self._dir_completer = QCompleter()
-        self._dir_completer.setModel(QDirModel(self._dir_completer))
+        file_model = QFileSystemModel(self._dir_completer)
+        file_model.setRootPath("")
+        self._dir_completer.setModel(file_model)
         self.txtVenvPath.setCompleter(self._dir_completer)
         self.txtVenvPath.setPlaceholderText(
             os.path.join(os.path.expanduser("~"), 'path', 'to', 'virtualenv'))

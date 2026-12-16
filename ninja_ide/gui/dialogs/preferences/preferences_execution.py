@@ -32,7 +32,6 @@ from PyQt6.QtWidgets import (
     QRadioButton,
     QButtonGroup,
     QPushButton,
-    QDirModel,
     QCompleter,
     QComboBox
 )
