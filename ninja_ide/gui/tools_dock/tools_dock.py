@@ -294,6 +294,16 @@ class _ToolsDock(QWidget):
             visible_widget = -1
         ninja_settings.setValue("tools_dock/widgetVisible", visible_widget)
 
+    def show_find_in_files_widget(self):
+        """Show the Find in Files widget on the tools dock."""
+        find_in_files = IDE.get_service("find_in_files")
+        if find_in_files is None:
+            return
+        index = self.get_widget_index_by_instance(find_in_files)
+        if index == -1:
+            return
+        self._show(index)
+
 
 class ToggleButton(QToolButton):
 
