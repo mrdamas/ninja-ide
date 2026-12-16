@@ -50,6 +50,8 @@
     "SplitAssistantBackground": "#212337",
     "SplitAssistantHighlight": "#f265b5",
     "SplitAssistantText": "#ebfafa",
-    "RectangleBorder": "transparent"
+    "RectangleBorder": "transparent",
+    "StatusBarBackground": "#04d1f9",
+    "StatusBarText": "#212337"
   }
 }

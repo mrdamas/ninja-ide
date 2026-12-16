@@ -136,6 +136,7 @@ class IDE(QMainWindow):
         IDE.register_bar_category(translations.TR_MENU_ABOUT, 160)
         # Register General Menu Items
         ui_tools.install_shortcuts(self, actions.ACTIONS_GENERAL, self)
+        self._build_top_bar()
         self.register_service("ide", self)
         self.register_service("interpreter", self.interpreter)
         self.register_service("filesystem", self.filesystem)
@@ -188,6 +189,7 @@ class IDE(QMainWindow):
         # Place Status Bar
         main_container = IDE.get_service('main_container')
         status_bar = IDE.get_service('status_bar')
+        self._apply_statusbar_theme(status_bar)
         main_container.add_status_bar(status_bar)
         # Load Menu Bar
         menu_bar = IDE.get_service('menu_bar')
@@ -715,7 +717,101 @@ class IDE(QMainWindow):
 
     #     """Open the Schemes Manager to install/uninstall schemes."""
 
+    # --- Chrome variante 4 (ADR-006): barra superior + píldora ninja ---
+
+    def _shuriken_pixmap(self, angle=0, size=22, color="#E00000"):
+        """Draw the ninja shuriken (same figure as the design mockup)."""
+        from PyQt6.QtGui import QPixmap, QPainter, QPainterPath, QColor
+        from PyQt6.QtCore import Qt, QPointF
+        pm = QPixmap(size, size)
+        pm.fill(Qt.GlobalColor.transparent)
+        p = QPainter(pm)
+        p.setRenderHint(QPainter.RenderHint.Antialiasing)
+        k = size / 24.0
+        p.translate(size / 2.0, size / 2.0)
+        p.rotate(angle)
+        p.translate(-size / 2.0, -size / 2.0)
+        p.scale(k, k)
+        path = QPainterPath(QPointF(12, 1))
+        path.cubicTo(13.2, 5.2, 14.6, 7.4, 17.2, 8.3)
+        path.cubicTo(20, 9.2, 22.8, 9.6, 23, 12)
+        path.cubicTo(18.8, 13.2, 16.6, 14.6, 15.7, 17.2)
+        path.cubicTo(14.8, 20, 14.4, 22.8, 12, 23)
+        path.cubicTo(10.8, 18.8, 9.4, 16.6, 6.8, 15.7)
+        path.cubicTo(4, 14.8, 1.2, 14.4, 1, 12)
+        path.cubicTo(5.2, 10.8, 7.4, 9.4, 8.3, 6.8)
+        path.cubicTo(9.2, 4, 9.6, 1.2, 12, 1)
+        p.fillPath(path, QColor(color))
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(QColor("#0c0d10"))
+        p.drawEllipse(QPointF(12, 12), 2.4, 2.4)
+        p.end()
+        return pm
+
+    def _build_top_bar(self):
+        """Top row: theme selector + 'Ask the ninja' pill (spinning shuriken)."""
+        from PyQt6.QtWidgets import QToolBar, QPushButton, QComboBox, QLabel
+        from PyQt6.QtGui import QIcon
+        from PyQt6.QtCore import QTimer
+        bar = QToolBar("topBar", self)
+        bar.setObjectName("topBar")
+        bar.setMovable(False)
+        self.addToolBar(bar)
+        bar.addWidget(QLabel("  TEMA "))
+        self._theme_combo = QComboBox()
+        self._theme_combo.setObjectName("themeCombo")
+        self._theme_combo.addItems(["Ninja Rojo", "Kitty Eldritch", "Papel"])
+        self._theme_combo.setCurrentText("Ninja Rojo")
+        self._theme_combo.currentTextChanged.connect(self._set_theme)
+        bar.addWidget(self._theme_combo)
+        spacer = QLabel("")
+        from PyQt6.QtWidgets import QSizePolicy
+        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        bar.addWidget(spacer)
+        self._ai_pill = QPushButton("  Pregúntale al ninja")
+        self._ai_pill.setObjectName("aiPill")
+        self._ai_pill.setIcon(QIcon(self._shuriken_pixmap()))
+        self._ai_pill.clicked.connect(self._ask_the_ninja)
+        bar.addWidget(self._ai_pill)
+        self._shuriken_angle = 0
+        self._shuriken_timer = QTimer(self)
+        self._shuriken_timer.setInterval(80)
+        self._shuriken_timer.timeout.connect(self._spin_shuriken)
+
+    def _spin_shuriken(self):
+        self._shuriken_angle = (self._shuriken_angle + 24) % 360
+        self._ai_pill.setIcon(QIcon(self._shuriken_pixmap(self._shuriken_angle)))
+
+    def _ask_the_ninja(self):
+        """Pill click: spin the shuriken while 'thinking' (panel IA = Fase 3)."""
+        self._shuriken_timer.start()
+        bar = self.statusBar()
+        if bar is not None:
+            bar.showMessage("» ninja pensando…", 2400)
+        QTimer.singleShot(2400, self._shuriken_timer.stop)
+
     # --- Temas (ADR-006: selector de temas) ---
+
+    def _apply_statusbar_theme(self, status_bar):
+        """Paint the custom status bar with the active theme colors."""
+        from ninja_ide import resources as _res
+        qml = _res.QML_COLORS
+        bg = qml.get('StatusBarBackground', '')
+        fg = qml.get('StatusBarText', '#ffffff')
+        if bg and status_bar is not None:
+            from PyQt6.QtGui import QPalette, QColor
+            status_bar.setAutoFillBackground(True)
+            pal = status_bar.palette()
+            pal.setColor(QPalette.ColorRole.Window, QColor(bg))
+            pal.setColor(QPalette.ColorRole.WindowText, QColor(fg))
+            status_bar.setPalette(pal)
+            status_bar.setStyleSheet(
+                f"background-color: {bg}; color: {fg};")
+            for child in status_bar.findChildren(object):
+                try:
+                    child.setStyleSheet(f"color: {fg};")
+                except Exception:
+                    pass
 
     def _set_theme(self, name):
         """Apply UI + editor theme live and remember the choice."""
@@ -725,12 +821,17 @@ class IDE(QMainWindow):
         from ninja_ide import resources as _res
         from ninja_ide.tools import json_manager
         QSettings().setValue('preferences/interface/theme', name)
+        if hasattr(self, '_theme_combo') and self._theme_combo.currentText() != name:
+            self._theme_combo.blockSignals(True)
+            self._theme_combo.setCurrentText(name)
+            self._theme_combo.blockSignals(False)
         app = QApplication.instance()
         app.setStyle(ninja_style.NinjaStyle(_res.load_theme(name)))
         app.setPalette(app.style().standardPalette())
         schemes = json_manager.load_editor_schemes()
         if name in schemes:
             _res.COLOR_SCHEME = schemes[name]
+        self._apply_statusbar_theme(IDE.get_service('status_bar'))
         bar = self.statusBar()
         if bar is not None:
             bar.showMessage(translations.TR_THEME_MENU + ": " + name, 5000)
