@@ -21,7 +21,7 @@ from __future__ import unicode_literals
 
 import copy
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QComboBox,
     QVBoxLayout,
@@ -40,8 +40,8 @@ from PyQt5.QtWidgets import (
     QFontComboBox,
     QPushButton
 )
-from PyQt5.QtGui import QIcon, QColor
-from PyQt5.QtCore import (
+from PyQt6.QtGui import QIcon, QColor
+from PyQt6.QtCore import (
     QAbstractListModel,
     Qt,
     QSize
@@ -67,13 +67,13 @@ class ListModelScheme(QAbstractListModel):
         return len(self.__schemes)
 
     def data(self, index, role):
-        if role == Qt.DisplayRole:
+        if role == Qt.ItemDataRole.DisplayRole:
             return self.__schemes[index.row()].name
         elif role == Qt.BackgroundColorRole:
             return QColor(self.__schemes[index.row()].color)
-        elif role == Qt.ForegroundRole:
+        elif role == Qt.ItemDataRole.ForegroundRole:
             return QColor(self.__schemes[0].color)
-        elif role == Qt.FontRole:
+        elif role == Qt.ItemDataRole.FontRole:
             return self._font
 
     def set_font(self, font):
@@ -117,7 +117,7 @@ class EditorGeneral(QWidget):
         vbox.addWidget(group_typo)
         vbox.addWidget(group_scheme)
         vbox.addItem(
-            QSpacerItem(0, 0, QSizePolicy.Expanding, QSizePolicy.Expanding))
+            QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding))
         # Initial Settings
         btn_text = ', '.join(self._font.toString().split(',')[0:2])
         self._btn_editor_font.setText(btn_text)
@@ -321,7 +321,7 @@ class EditorGeneral(QWidget):
         scheme = self._schemes.get(name, resources.COLOR_SCHEME)
         designer = preferences_editor_scheme_designer.EditorSchemeDesigner(
             scheme, self)
-        designer.exec_()
+        designer.exec()
         if designer.saved:
             scheme_name = designer.line_name.text()
             scheme = designer.original_style
@@ -570,7 +570,7 @@ Layout(self)
         scheme = self._schemes.get(name, resources.COLOR_SCHEME)
         designer = preferences_editor_scheme_designer.EditorSchemeDesigner(
             scheme, self)
-        designer.exec_()
+        designer.exec()
         if designer.saved:
             scheme_name = designer.line_name.text()
             scheme = designer.original_style

@@ -15,14 +15,16 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QHBoxLayout,
-    QAction,
-    QVBoxLayout,
+    QVBoxLayout
+)
+from PyQt6.QtGui import (
+    QAction
 )
 
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
 
 from ninja_ide.gui import actions
 from ninja_ide.gui import dynamic_splitter
@@ -56,8 +58,8 @@ class CentralWidget(QWidget):
         main_container.addWidget(self._toolbar)
 
         # Create Splitters to divide the UI 3 regions
-        self._splitter_base = dynamic_splitter.DynamicSplitter(Qt.Horizontal)
-        self._splitter_inside = dynamic_splitter.DynamicSplitter(Qt.Vertical)
+        self._splitter_base = dynamic_splitter.DynamicSplitter(Qt.Orientation.Horizontal)
+        self._splitter_inside = dynamic_splitter.DynamicSplitter(Qt.Orientation.Vertical)
         self._splitter_base.addWidget(self._splitter_inside)
 
         vbox = QVBoxLayout()
@@ -157,10 +159,10 @@ class CentralWidget(QWidget):
         self._splitter_base.insertWidget(1, w1)
 
     def splitter_base_orientation(self):
-        if self._splitter_base.orientation() == Qt.Horizontal:
-            self._splitter_base.setOrientation(Qt.Vertical)
+        if self._splitter_base.orientation() == Qt.Orientation.Horizontal:
+            self._splitter_base.setOrientation(Qt.Orientation.Vertical)
         else:
-            self._splitter_base.setOrientation(Qt.Horizontal)
+            self._splitter_base.setOrientation(Qt.Orientation.Horizontal)
 
     def splitter_inside_rotate(self):
         w1, w2 = self._splitterMain.widget(0), self._splitterMain.widget(1)
@@ -168,10 +170,10 @@ class CentralWidget(QWidget):
         self._splitterMain.insertWidget(1, w1)
 
     def splitter_inside_orientation(self):
-        if self._splitter_inside.orientation() == Qt.Horizontal:
-            self._splitter_inside.setOrientation(Qt.Vertical)
+        if self._splitter_inside.orientation() == Qt.Orientation.Horizontal:
+            self._splitter_inside.setOrientation(Qt.Orientation.Vertical)
         else:
-            self._splitter_inside.setOrientation(Qt.Horizontal)
+            self._splitter_inside.setOrientation(Qt.Orientation.Horizontal)
 
     def save_configuration(self):
         """Save the size of the splitters"""

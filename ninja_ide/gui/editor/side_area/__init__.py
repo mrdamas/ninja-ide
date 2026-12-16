@@ -15,14 +15,14 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QMenu
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QMenu
 
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QPainter
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QPainter
 
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QPoint
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QPoint
 
 from ninja_ide import resources
 
@@ -53,8 +53,8 @@ class SideWidget(QWidget):
 
     def paintEvent(self, event):
         if self.isVisible():
-            background_color = QColor(
-                resources.COLOR_SCHEME.get("editor.sidebar.background"))
+            background_color = resources.get_qcolor(
+                "editor.sidebar.background")
             # resources.get_color('SidebarBackground'))
             painter = QPainter(self)
             painter.fillRect(event.rect(), background_color)
@@ -69,6 +69,6 @@ class SideWidget(QWidget):
         menu = QMenu(self)
         self.sidebarContextMenuRequested.emit(cursor.blockNumber(), menu)
         if not menu.isEmpty():
-            menu.exec_(event.globalPos())
+            menu.exec(event.globalPos())
         menu.deleteLater()
         event.accept()

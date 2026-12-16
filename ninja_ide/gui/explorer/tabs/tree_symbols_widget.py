@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QDialog,
     QTreeWidget,
     QVBoxLayout,
@@ -24,11 +24,11 @@ from PyQt5.QtWidgets import (
     QHeaderView,
     QMenu
 )
-from PyQt5.QtGui import (
+from PyQt6.QtGui import (
     QIcon,
     QCursor
 )
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     Qt,
     pyqtSignal
 )
@@ -58,9 +58,9 @@ class TreeSymbolsWidget(QDialog):
         self.tree.setSelectionMode(self.tree.SingleSelection)
         self.tree.setAnimated(True)
         self.tree.header().setHorizontalScrollMode(
-            QAbstractItemView.ScrollPerPixel)
+            QAbstractItemView.ScrollMode.ScrollPerPixel)
         self.tree.header().setSectionResizeMode(
-            0, QHeaderView.ResizeToContents)
+            0, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.header().setStretchLastSection(False)
         self.actualSymbols = ('', {})
         self.docstrings = {}
@@ -73,7 +73,7 @@ class TreeSymbolsWidget(QDialog):
 
         self.tree.itemClicked.connect(self._go_to_definition)
         self.tree.itemActivated.connect(self._go_to_definition)
-        self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.tree.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
 
         self.customContextMenuRequested['const QPoint &'].connect(
             self._menu_context_tree)
@@ -122,7 +122,7 @@ class TreeSymbolsWidget(QDialog):
         # self.connect(save_state, SIGNAL("triggered()"),
         #    self._save_symbols_state)
 
-        menu.exec_(QCursor.pos())
+        menu.exec(QCursor.pos())
 
     def _get_classes_root(self):
         """Return the root of classes"""

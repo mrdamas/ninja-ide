@@ -15,8 +15,9 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide import translations
 from ninja_ide.gui.editor import proposal_widget
@@ -52,21 +53,21 @@ class IntelliSenseAssistant(QObject):
 
     def _on_key_released(self, event):
         key = event.key()
-        if key in (Qt.Key_ParenLeft, Qt.Key_Comma):
+        if key in (Qt.Key.Key_ParenLeft, Qt.Key.Key_Comma):
             self.invoke("calltips")
         elif key in (
-                Qt.Key_ParenRight,
-                Qt.Key_Return,
-                Qt.Key_Left,
-                Qt.Key_Right,
-                Qt.Key_Down,
-                Qt.Key_Up,
-                Qt.Key_Backspace,
-                Qt.Key_Escape):
+                Qt.Key.Key_ParenRight,
+                Qt.Key.Key_Return,
+                Qt.Key.Key_Left,
+                Qt.Key.Key_Right,
+                Qt.Key.Key_Down,
+                Qt.Key.Key_Up,
+                Qt.Key.Key_Backspace,
+                Qt.Key.Key_Escape):
             self._editor.hide_tooltip()
 
     def _on_post_key_pressed(self, key_event):
-        if key_event.key() == Qt.Key_Escape:
+        if key_event.key() == Qt.Key.Key_Escape:
             self._editor.hide_tooltip()
 
         key = key_event.text()
@@ -174,7 +175,7 @@ class IntelliSenseAssistant(QObject):
             # e.g. str.CAPIT  --> str.capitalize instead of str.CAPITalize
             cursor = self._editor.textCursor()
             cursor.movePosition(
-                cursor.Left, cursor.KeepAnchor, len(prefix_inserted))
+                QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor, len(prefix_inserted))
             cursor.removeSelectedText()
             self._editor.textCursor().insertText(prefix_inserted)
         self._editor.textCursor().insertText(to_insert)

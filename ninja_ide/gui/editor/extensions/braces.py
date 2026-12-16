@@ -1,5 +1,5 @@
-from PyQt5.QtCore import Qt
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
 from ninja_ide.gui.editor.extensions import base
 
 
@@ -28,21 +28,21 @@ class AutocompleteBraces(base.Extension):
         if current_text in self.CLOSED_BRACES and right == current_text:
             # Move cursor to right if same symbol is typing
             cursor = self.text_cursor()
-            cursor.movePosition(QTextCursor.NextCharacter,
-                                QTextCursor.MoveAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.NextCharacter,
+                                QTextCursor.MoveMode.MoveAnchor)
             self._neditor.setTextCursor(cursor)
             event.accept()
-        elif event.key() == Qt.Key_Backspace:
+        elif event.key() == Qt.Key.Key_Backspace:
             # Remove automatically closed symbol if opened symbol is removed
             cursor = self.text_cursor()
-            cursor.movePosition(QTextCursor.Left)
-            cursor.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Left)
+            cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
             to_remove = cursor.selectedText()
             if to_remove in self.ALL_BRACES.keys():  # Opened braces
                 complementary = self.ALL_BRACES.get(to_remove)
                 if complementary is not None and complementary == right:
                     cursor.movePosition(
-                        QTextCursor.Right, QTextCursor.KeepAnchor)
+                        QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
                     cursor.insertText('')
                     event.accept()
 
@@ -57,5 +57,5 @@ class AutocompleteBraces(base.Extension):
             to_insert = self.ALL_BRACES[char]
             if not right or right in self.CLOSED_BRACES or right.isspace():
                 cursor.insertText(to_insert)
-                cursor.movePosition(QTextCursor.PreviousCharacter)
+                cursor.movePosition(QTextCursor.MoveOperation.PreviousCharacter)
                 self._neditor.setTextCursor(cursor)

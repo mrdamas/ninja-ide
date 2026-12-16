@@ -18,21 +18,21 @@
 
 from __future__ import absolute_import
 
-from PyQt4.QtGui import QVBoxLayout
-from PyQt4.QtGui import QHBoxLayout
-from PyQt4.QtGui import QPushButton
-from PyQt4.QtGui import QTreeWidget
-from PyQt4.QtGui import QTreeWidgetItem
-from PyQt4.QtGui import QDialog
-from PyQt4.QtGui import QWidget
-from PyQt4.QtGui import QLabel
-from PyQt4.QtGui import QLineEdit
-from PyQt4.QtGui import QKeySequence
-from PyQt4.QtGui import QMessageBox
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QTreeWidget
+from PyQt6.QtWidgets import QTreeWidgetItem
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtWidgets import QMessageBox
 
-from PyQt4.QtCore import SIGNAL
-from PyQt4.QtCore import Qt
-from PyQt4.QtCore import QEvent
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QEvent
 
 from ninja_ide import resources
 from ninja_ide.gui import actions
@@ -52,7 +52,7 @@ class TreeResult(QTreeWidget):
         self.setColumnWidth(0, 175)
         self.header().setStretchLastSection(True)
         self.setSortingEnabled(True)
-        self.sortByColumn(0, Qt.AscendingOrder)
+        self.sortByColumn(0, Qt.SortOrder.AscendingOrder)
 
 
 class ShortcutDialog(QDialog):
@@ -61,13 +61,14 @@ class ShortcutDialog(QDialog):
     this class emit the follow signals:
         shortcutChanged(QKeySequence)
     """
+    shortcutChanged = pyqtSignal('PyQt_PyObject')
 
     def __init__(self, parent):
         super(ShortcutDialog, self).__init__()
         self.keys = 0
         # Keyword modifiers!
-        self.keyword_modifiers = (Qt.Key_Control, Qt.Key_Meta, Qt.Key_Shift,
-                                  Qt.Key_Alt, Qt.Key_Menu)
+        self.keyword_modifiers = (Qt.Key.Key_Control, Qt.Key.Key_Meta, Qt.Key.Key_Shift,
+                                  Qt.Key.Key_Alt, Qt.Key.Key_Menu)
         # main layout
         main_vbox = QVBoxLayout(self)
         self.line_edit = QLineEdit()
@@ -83,14 +84,14 @@ class ShortcutDialog(QDialog):
         main_vbox.addLayout(buttons_layout)
         self.line_edit.installEventFilter(self)
         # buttons signals
-        self.connect(ok_button, SIGNAL("clicked()"), self.save_shortcut)
-        self.connect(cancel_button, SIGNAL("clicked()"), self.close)
+        ok_button.clicked.connect(self.save_shortcut)
+        cancel_button.clicked.connect(self.close)
 
     def save_shortcut(self):
         """Save a new Shortcut"""
         self.hide()
         shortcut = QKeySequence(self.line_edit.text())
-        self.emit(SIGNAL('shortcutChanged'), shortcut)
+        self.shortcutChanged.emit(shortcut)
 
     def set_shortcut(self, txt):
         """Setup a shortcut"""
@@ -98,7 +99,7 @@ class ShortcutDialog(QDialog):
 
     def eventFilter(self, watched, event):
         """Event Filter handling"""
-        if event.type() == QEvent.KeyPress:
+        if event.type() == QEvent.Type.KeyPress:
             self.keyPressEvent(event)
             return True
 
@@ -111,19 +112,19 @@ class ShortcutDialog(QDialog):
             return
 
         # save the key
-        if evt.key() == Qt.Key_Backtab and evt.modifiers() & Qt.ShiftModifier:
-            self.keys = Qt.Key_Tab
+        if evt.key() == Qt.Key.Key_Backtab and evt.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            self.keys = Qt.Key.Key_Tab
         else:
             self.keys = evt.key()
 
-        if evt.modifiers() & Qt.ShiftModifier:
-            self.keys += Qt.SHIFT
-        if evt.modifiers() & Qt.ControlModifier:
-            self.keys += Qt.CTRL
-        if evt.modifiers() & Qt.AltModifier:
-            self.keys += Qt.ALT
-        if evt.modifiers() & Qt.MetaModifier:
-            self.keys += Qt.META
+        if evt.modifiers() & Qt.KeyboardModifier.ShiftModifier:
+            self.keys |= Qt.Modifier.SHIFT
+        if evt.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            self.keys |= Qt.Modifier.CTRL
+        if evt.modifiers() & Qt.KeyboardModifier.AltModifier:
+            self.keys |= Qt.Modifier.ALT
+        if evt.modifiers() & Qt.KeyboardModifier.MetaModifier:
+            self.keys |= Qt.Modifier.META
         # set the keys
         self.set_shortcut(QKeySequence(self.keys).toString())
 
@@ -234,17 +235,14 @@ class ShortcutConfiguration(QWidget):
         self._load_shortcuts()
         # signals
         # open the set shortcut dialog
-        self.connect(self.result_widget,
-                     SIGNAL("itemDoubleClicked(QTreeWidgetItem*, int)"),
-                     self._open_shortcut_dialog)
+        self.result_widget.itemDoubleClicked.connect(
+            self._open_shortcut_dialog)
         # load defaults shortcuts
-        self.connect(load_defaults_button, SIGNAL("clicked()"),
-                     self._load_defaults_shortcuts)
+        load_defaults_button.clicked.connect(self._load_defaults_shortcuts)
         # one shortcut has changed
-        self.connect(self.shortcut_dialog, SIGNAL('shortcutChanged'),
-                     self._shortcut_changed)
+        self.shortcut_dialog.shortcutChanged.connect(self._shortcut_changed)
 
-        self.connect(self._preferences, SIGNAL("savePreferences()"), self.save)
+        self._preferences.savePreferences.connect(self.save)
 
     def _shortcut_changed(self, keysequence):
         """
@@ -272,8 +270,8 @@ class ShortcutConfiguration(QWidget):
                     val = QMessageBox.warning(self,
                                               translations.TR_SHORTCUT_ALREADY_ON_USE,
                                               translations.TR_DO_YOU_WANT_TO_REMOVE,
-                                              QMessageBox.Yes, QMessageBox.No)
-                    if val == QMessageBox.Yes:
+                                              QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
+                    if val == QMessageBox.StandardButton.Yes:
                         top_item.setText(1, "")
                         return True
                     else:
@@ -292,7 +290,7 @@ class ShortcutConfiguration(QWidget):
 
         self.shortcut_dialog.set_shortcut(
             QKeySequence(item.text(1)).toString())
-        self.shortcut_dialog.exec_()
+        self.shortcut_dialog.exec()
 
     def save(self):
         """
@@ -313,9 +311,9 @@ class ShortcutConfiguration(QWidget):
             shortcut_action = resources.get_shortcut(action)
             # populate the tree widget
             tree_data = [self.shortcuts_text[action],
-                         shortcut_action.toString(QKeySequence.NativeText), action]
+                         shortcut_action.toString(QKeySequence.SequenceFormat.NativeText), action]
             item = QTreeWidgetItem(self.result_widget, tree_data)
-            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+            item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
 
     def _load_defaults_shortcuts(self):
         """Method to load the default builtin shortcuts"""
@@ -326,9 +324,9 @@ class ShortcutConfiguration(QWidget):
             shortcut_action = action
             # populate the tree widget
             tree_data = [self.shortcuts_text[name],
-                         shortcut_action.toString(QKeySequence.NativeText), name]
+                         shortcut_action.toString(QKeySequence.SequenceFormat.NativeText), name]
             item = QTreeWidgetItem(self.result_widget, tree_data)
-            item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+            item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
 
 
 preferences.Preferences.register_configuration('GENERAL', ShortcutConfiguration,

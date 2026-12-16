@@ -17,23 +17,22 @@
 
 from collections import defaultdict
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QMenu
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QFormLayout
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QLineEdit
-from PyQt5.QtWidgets import QDialogButtonBox
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QMenu
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QFormLayout
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QDialogButtonBox
 
-from PyQt5.QtQuickWidgets import QQuickWidget
+from PyQt6.QtQuickWidgets import QQuickWidget
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QPoint
-from PyQt5.QtCore import QVariant
-from PyQt5.QtCore import QAbstractListModel
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QModelIndex
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint
+from PyQt6.QtCore import QAbstractListModel
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QModelIndex
 
 from ninja_ide import resources
 from ninja_ide import translations
@@ -51,7 +50,7 @@ class BookmarkWidget(QWidget):
     dataChanged = pyqtSignal()
 
     def __init__(self, parent=None):
-        super().__init__(parent, Qt.WindowStaysOnTopHint)
+        super().__init__(parent, Qt.WindowType.WindowStaysOnTopHint)
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 0, 0, 0)
         box.setSpacing(0)
@@ -59,7 +58,7 @@ class BookmarkWidget(QWidget):
         self._manager = BookmarkManager()
         # QML UI
         view = QQuickWidget()
-        view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         view.rootContext().setContextProperty("bookmarkModel", self._manager)
         view.rootContext().setContextProperty("theme", resources.QML_COLORS)
         view.setSource(ui_tools.get_qml_resource("BookmarkList.qml"))
@@ -98,7 +97,7 @@ class BookmarkWidget(QWidget):
         remove_action.triggered.connect(lambda: self.remove_bookmark(book))
         remove_all_action.triggered.connect(self._remove_all_bookmarks)
 
-        menu.exec_(self.mapToGlobal(point))
+        menu.exec(self.mapToGlobal(point))
 
     def _on_going_down(self):
         self.save_bookmarks()
@@ -119,14 +118,14 @@ class BookmarkWidget(QWidget):
         note_edit.setMinimumWidth(300)
         note_edit.setText(current_bookmark.note)
         button_box = QDialogButtonBox(
-            QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         layout.addRow(translations.TR_ADD_BOOKMARK_NOTE_LABEL, note_edit)
         layout.addWidget(button_box)
 
         button_box.accepted.connect(dialog.accept)
         button_box.rejected.connect(dialog.reject)
 
-        if dialog.exec_() == QDialog.Accepted:
+        if dialog.exec() == QDialog.DialogCode.Accepted:
             self._manager.update_note(current_bookmark, note_edit.text())
 
     def add_bookmark(self, mark):
@@ -144,8 +143,8 @@ class BookmarkWidget(QWidget):
         r = QMessageBox.question(
             self, translations.TR_REMOVE_ALL_BOOKMARKS_TITLE,
             translations.TR_REMOVE_ALL_BOOKMARKS_QUESTION,
-            QMessageBox.Cancel | QMessageBox.Yes)
-        if r == QMessageBox.Yes:
+            QMessageBox.StandardButton.Cancel | QMessageBox.StandardButton.Yes)
+        if r == QMessageBox.StandardButton.Yes:
             self.remove_all_bookmarks()
 
     def remove_all_bookmarks(self):
@@ -199,11 +198,11 @@ class BookmarkWidget(QWidget):
 
 class BookmarkManager(QAbstractListModel):
 
-    FilenameRole = Qt.UserRole + 1
-    LinenumberRole = Qt.UserRole + 2
-    NoteRole = Qt.UserRole + 3
-    LinetextRole = Qt.UserRole + 4
-    DisplaynameRole = Qt.UserRole + 5
+    FilenameRole = Qt.ItemDataRole.UserRole + 1
+    LinenumberRole = Qt.ItemDataRole.UserRole + 2
+    NoteRole = Qt.ItemDataRole.UserRole + 3
+    LinetextRole = Qt.ItemDataRole.UserRole + 4
+    DisplaynameRole = Qt.ItemDataRole.UserRole + 5
 
     def __init__(self):
         super().__init__()
@@ -237,13 +236,13 @@ class BookmarkManager(QAbstractListModel):
 
     def data(self, index, role):
         if not index.isValid() or index.row() < 0 or index.row() >= len(self):
-            return QVariant()
+            return None
         mark = self.__bookmarks_list[index.row()]
         if role == self.FilenameRole:
             return mark.filename
         elif role == self.LinenumberRole:
             return mark.lineno
-        elif role == Qt.ToolTipRole:
+        elif role == Qt.ItemDataRole.ToolTipRole:
             return mark.tooltip
         elif role == self.LinetextRole:
             return mark.linetext

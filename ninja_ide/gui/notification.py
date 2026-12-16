@@ -15,11 +15,11 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtQuickWidgets import QQuickWidget
+from PyQt6.QtCore import Qt
+from PyQt6.QtQuickWidgets import QQuickWidget
 
 from ninja_ide.core import settings
 from ninja_ide.tools import ui_tools
@@ -29,19 +29,19 @@ class Notification(QWidget):
     """Notification class with the Logic for the QML UI"""
 
     def __init__(self, parent=None):
-        super(Notification, self).__init__(None, Qt.ToolTip)
+        super(Notification, self).__init__(None, Qt.WindowType.ToolTip)
         self._parent = parent
         self._duration = 1800
         self._text = ""
         self._running = False
-        self.setAttribute(Qt.WA_TranslucentBackground, True)
-        self.setAttribute(Qt.WA_TransparentForMouseEvents)
-        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setFixedHeight(30)
         # Create the QML user interface.
         view = QQuickWidget()
-        view.setClearColor(Qt.transparent)
-        view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        view.setClearColor(Qt.GlobalColor.transparent)
+        view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         view.setSource(ui_tools.get_qml_resource("Notification.qml"))
         self._root = view.rootObject()
         vbox = QVBoxLayout(self)

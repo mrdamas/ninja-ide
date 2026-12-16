@@ -21,12 +21,12 @@ import os
 import re
 import uuid
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout
 )
-from PyQt5.QtCore import Qt, QTimer
-from PyQt5.QtQuickWidgets import QQuickWidget
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtQuickWidgets import QQuickWidget
 
 from ninja_ide import resources
 from ninja_ide.gui.ide import IDE
@@ -40,8 +40,8 @@ class FilesHandler(QWidget):
 
     def __init__(self, parent=None):
         super(FilesHandler, self).__init__(
-            None, Qt.FramelessWindowHint | Qt.Popup)
-        self.setAttribute(Qt.WA_TranslucentBackground)
+            None, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Popup)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self._main_container = parent
         # Create the QML user interface.
         self.setFixedHeight(300)
@@ -49,7 +49,7 @@ class FilesHandler(QWidget):
         self.view = QQuickWidget()
         self.view.rootContext().setContextProperty(
             "theme", resources.QML_COLORS)
-        self.view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        self.view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         self.view.setSource(ui_tools.get_qml_resource("FilesHandler.qml"))
         self._root = self.view.rootObject()
         vbox = QVBoxLayout(self)
@@ -192,17 +192,17 @@ class FilesHandler(QWidget):
         self._root.previous_item()
 
     def keyPressEvent(self, event):
-        if event.key() == Qt.Key_Escape:
+        if event.key() == Qt.Key.Key_Escape:
             self.hide()
-        elif (event.modifiers() == Qt.ControlModifier and
-                event.key() == Qt.Key_Tab):
+        elif (event.modifiers() == Qt.KeyboardModifier.ControlModifier and
+                event.key() == Qt.Key.Key_Tab):
             self._root.next_item()
-        elif (event.modifiers() == Qt.ControlModifier and
-                event.key() == Qt.Key_PageDown) or event.key() == Qt.Key_Down:
+        elif (event.modifiers() == Qt.KeyboardModifier.ControlModifier and
+                event.key() == Qt.Key.Key_PageDown) or event.key() == Qt.Key.Key_Down:
             self._root.next_item()
-        elif (event.modifiers() == Qt.ControlModifier and
-                event.key() == Qt.Key_PageUp) or event.key() == Qt.Key_Up:
+        elif (event.modifiers() == Qt.KeyboardModifier.ControlModifier and
+                event.key() == Qt.Key.Key_PageUp) or event.key() == Qt.Key.Key_Up:
             self._root.previous_item()
-        elif event.key() in (Qt.Key_Return, Qt.Key_Enter):
+        elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
             self._root.open_item()
         super(FilesHandler, self).keyPressEvent(event)

@@ -12,7 +12,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
-from PyQt5.QtCore import QObject
+from PyQt6.QtCore import QObject
 
 
 # FIXME: icon property (we can use FontAwesome in text property)

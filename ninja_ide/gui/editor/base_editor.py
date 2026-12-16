@@ -15,16 +15,17 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QPlainTextEdit
-from PyQt5.QtWidgets import QAbstractSlider
+from PyQt6.QtWidgets import QPlainTextEdit
+from PyQt6.QtWidgets import QAbstractSlider
 
-from PyQt5.QtGui import QTextBlockUserData
-from PyQt5.QtGui import QTextDocument
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtGui import QTextBlockUserData
+from PyQt6.QtGui import QTextDocument
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QTextCursor
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide import resources
 from ninja_ide.core import settings
@@ -87,25 +88,22 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
         self.__apply_style()
 
     def __init_style(self):
-        self._background_color = QColor(
-            resources.COLOR_SCHEME.get("editor.background"))
-        #     resources.get_color('editor.background'))
-        self._foreground_color = QColor(
-            resources.COLOR_SCHEME.get("editor.foreground"))
-        #     resources.get_color('editor.foreground'))
-        self._selection_color = QColor(
-            resources.COLOR_SCHEME.get("editor.selection.foreground"))
-        #     resources.get_color('EditorSelectionColor'))
-        self._selection_background_color = QColor(
-            resources.COLOR_SCHEME.get("editor.selection.background"))
-        #     resources.get_color('EditorSelectionBackground'))
+        # NOTE: PyQt6 QColor() no longer accepts None (PyQt5 built an invalid
+        # color); resources.get_qcolor keeps the same behavior.
+        self._background_color = resources.get_qcolor("editor.background")
+        self._foreground_color = resources.get_qcolor("editor.foreground")
+        self._selection_color = resources.get_qcolor(
+            "editor.selection.foreground")
+        self._selection_background_color = resources.get_qcolor(
+            "editor.selection.background")
 
     def __apply_style(self):
         palette = self.palette()
-        palette.setColor(palette.Base, self._background_color)
-        palette.setColor(palette.Text, self._foreground_color)
-        palette.setColor(palette.HighlightedText, self._selection_color)
-        palette.setColor(palette.Highlight,
+        palette.setColor(QPalette.ColorRole.Base, self._background_color)
+        palette.setColor(QPalette.ColorRole.Text, self._foreground_color)
+        palette.setColor(QPalette.ColorRole.HighlightedText,
+                         self._selection_color)
+        palette.setColor(QPalette.ColorRole.Highlight,
                          self._selection_background_color)
         self.setPalette(palette)
 
@@ -160,7 +158,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
         cursor = self.textCursor()
         with self:
             # Move to beginning of text and replace all
-            self.moveCursor(QTextCursor.Start)
+            self.moveCursor(QTextCursor.MoveOperation.Start)
             found = True
             while found:
                 found = self.replace_match(word_old, word_new, cs, wo,
@@ -172,15 +170,15 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
                    backward=False, forward=False, wrap_around=True):
 
         if not backward and not forward:
-            self.moveCursor(QTextCursor.StartOfWord)
+            self.moveCursor(QTextCursor.MoveOperation.StartOfWord)
 
         flags = QTextDocument.FindFlags()
         if case_sensitive:
-            flags |= QTextDocument.FindCaseSensitively
+            flags |= QTextDocument.FindFlag.FindCaseSensitively
         if whole_word:
-            flags |= QTextDocument.FindWholeWords
+            flags |= QTextDocument.FindFlag.FindWholeWords
         if backward:
-            flags |= QTextDocument.FindBackward
+            flags |= QTextDocument.FindFlag.FindBackward
 
         cursor = self.textCursor()
         found = self.document().find(search, cursor, flags)
@@ -189,11 +187,11 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
 
         elif wrap_around:
             if not backward and not forward:
-                cursor.movePosition(QTextCursor.Start)
+                cursor.movePosition(QTextCursor.MoveOperation.Start)
             elif forward:
-                cursor.movePosition(QTextCursor.Start)
+                cursor.movePosition(QTextCursor.MoveOperation.Start)
             else:
-                cursor.movePosition(QTextCursor.End)
+                cursor.movePosition(QTextCursor.MoveOperation.End)
 
             # Try again
             found = self.document().find(search, cursor, flags)
@@ -211,11 +209,11 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
 
     def scroll_step_up(self):
         self.verticalScrollBar().triggerAction(
-            QAbstractSlider.SliderSingleStepSub)
+            QAbstractSlider.SliderAction.SliderSingleStepSub)
 
     def scroll_step_down(self):
         self.verticalScrollBar().triggerAction(
-            QAbstractSlider.SliderSingleStepAdd)
+            QAbstractSlider.SliderAction.SliderSingleStepAdd)
 
     def __enter__(self):
         self.textCursor().beginEditBlock()
@@ -234,7 +232,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
                                if w not in ignore]
         start_pos = end_pos = cursor.position()
         while not cursor.atStart():
-            cursor.movePosition(QTextCursor.Left, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor)
             selected_text = cursor.selectedText()
             if not selected_text:
                 break
@@ -247,7 +245,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
             cursor.setPosition(start_pos)
         cursor.setPosition(end_pos)
         while not cursor.atEnd():
-            cursor.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
             selected_text = cursor.selectedText()
             if not selected_text:
                 break
@@ -259,7 +257,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
             end_pos = cursor.position()
             cursor.setPosition(end_pos)
         cursor.setPosition(start_pos)
-        cursor.setPosition(end_pos, QTextCursor.KeepAnchor)
+        cursor.setPosition(end_pos, QTextCursor.MoveMode.KeepAnchor)
         return cursor
 
     def user_data(self, block=None):
@@ -272,7 +270,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
         return user_data
 
     def wheelEvent(self, event):
-        if event.modifiers() == Qt.ControlModifier:
+        if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             if not settings.SCROLL_WHEEL_ZOMMING:
                 return
             delta = event.angleDelta().y() / 120.
@@ -312,7 +310,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
                 text = block.text()
                 if text.endswith(' '):
                     cursor.setPosition(block.position())
-                    cursor.select(QTextCursor.LineUnderCursor)
+                    cursor.select(QTextCursor.SelectionType.LineUnderCursor)
                     cursor.insertText(text.rstrip())
                 block = block.next()
 
@@ -321,7 +319,7 @@ class BaseEditor(QPlainTextEdit, EditorMixin):
         text = self.line_text(last_line)
         if text:
             cursor = self.textCursor()
-            cursor.movePosition(QTextCursor.End)
+            cursor.movePosition(QTextCursor.MoveOperation.End)
             cursor.insertBlock()
 
     def text_before_cursor(self, text_cursor=None):

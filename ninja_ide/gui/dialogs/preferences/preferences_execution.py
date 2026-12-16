@@ -17,7 +17,7 @@
 
 import os
 import sys
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -36,7 +36,7 @@ from PyQt5.QtWidgets import (
     QCompleter,
     QComboBox
 )
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     QDir,
     pyqtSlot
 )
@@ -68,7 +68,7 @@ class GeneralExecution(QWidget):
 
         hbox_path.addWidget(self._combo_python_path)
         self._combo_python_path.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Fixed)
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         btn_choose_path = QPushButton(
             self.style().standardIcon(self.style().SP_DirIcon), '')
         box_path.addWidget(
@@ -121,7 +121,7 @@ class GeneralExecution(QWidget):
         box.addWidget(group_python_path)
         box.addWidget(group_python_opt)
         box.addItem(QSpacerItem(0, 0,
-                    QSizePolicy.Expanding, QSizePolicy.Expanding))
+                    QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding))
 
         # Settings
         self._combo_python_path.setCurrentText(settings.PYTHON_EXEC)

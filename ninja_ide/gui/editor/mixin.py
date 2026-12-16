@@ -15,9 +15,9 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtGui import QTextCursor
 
-from PyQt5.QtCore import QPoint
+from PyQt6.QtCore import QPoint
 
 
 class EditorMixin(object):
@@ -36,7 +36,7 @@ class EditorMixin(object):
         column = min(column, len(self.line_text(line)))
         cursor = QTextCursor(self.document().findBlockByNumber(line))
         cursor.setPosition(cursor.block().position() + column,
-                           QTextCursor.MoveAnchor)
+                           QTextCursor.MoveMode.MoveAnchor)
         self.setTextCursor(cursor)
 
     def first_visible_block(self):
@@ -70,7 +70,7 @@ class EditorMixin(object):
         """Gets the word on the right of the text cursor"""
 
         cursor = self.textCursor()
-        cursor.movePosition(QTextCursor.WordRight, QTextCursor.KeepAnchor)
+        cursor.movePosition(QTextCursor.MoveOperation.WordRight, QTextCursor.MoveMode.KeepAnchor)
         return cursor.selectedText().strip()
 
     def get_right_character(self):
@@ -90,31 +90,31 @@ class EditorMixin(object):
             start, end = cursor.selectionStart(), cursor.selectionEnd()
             if has_selection:
                 move.setPosition(start)
-                move.movePosition(QTextCursor.StartOfBlock)
-                move.setPosition(end, QTextCursor.KeepAnchor)
-                m = QTextCursor.EndOfBlock
+                move.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+                move.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+                m = QTextCursor.MoveOperation.EndOfBlock
                 if move.atBlockStart():
-                    m = QTextCursor.Left
-                move.movePosition(m, QTextCursor.KeepAnchor)
+                    m = QTextCursor.MoveOperation.Left
+                move.movePosition(m, QTextCursor.MoveMode.KeepAnchor)
             else:
-                move.movePosition(QTextCursor.StartOfBlock)
-                move.movePosition(QTextCursor.EndOfBlock,
-                                  QTextCursor.KeepAnchor)
+                move.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+                move.movePosition(QTextCursor.MoveOperation.EndOfBlock,
+                                  QTextCursor.MoveMode.KeepAnchor)
 
             text = cursor.selectedText()
-            move.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
+            move.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
             move.removeSelectedText()
 
             if up:
-                move.movePosition(QTextCursor.PreviousBlock)
+                move.movePosition(QTextCursor.MoveOperation.PreviousBlock)
                 move.insertBlock()
-                move.movePosition(QTextCursor.Left)
+                move.movePosition(QTextCursor.MoveOperation.Left)
             else:
-                move.movePosition(QTextCursor.EndOfBlock)
+                move.movePosition(QTextCursor.MoveOperation.EndOfBlock)
                 if move.atBlockStart():
-                    move.movePosition(QTextCursor.NextBlock)
+                    move.movePosition(QTextCursor.MoveOperation.NextBlock)
                     move.insertBlock()
-                    move.movePosition(QTextCursor.Left)
+                    move.movePosition(QTextCursor.MoveOperation.Left)
                 else:
                     move.insertBlock()
 
@@ -124,7 +124,7 @@ class EditorMixin(object):
             end = move.position()
             if has_selection:
                 move.setPosition(end)
-                move.setPosition(start, QTextCursor.KeepAnchor)
+                move.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
             else:
                 move.setPosition(start)
             self.setTextCursor(move)
@@ -140,7 +140,7 @@ class EditorMixin(object):
             cursor.insertText("\n" + text)
             cursor.setPosition(end if cursor_at_start else start)
             cursor.setPosition(start if cursor_at_start else end,
-                               QTextCursor.KeepAnchor)
+                               QTextCursor.MoveMode.KeepAnchor)
         else:
             position = cursor.position()
             block = cursor.block()
@@ -198,18 +198,18 @@ class EditorMixin(object):
         cursor.setPosition(block.position())
 
         if end > start:
-            cursor.movePosition(QTextCursor.Down,
-                                QTextCursor.KeepAnchor, end - start)
-            cursor.movePosition(QTextCursor.EndOfLine, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Down,
+                                QTextCursor.MoveMode.KeepAnchor, end - start)
+            cursor.movePosition(QTextCursor.MoveOperation.EndOfLine, QTextCursor.MoveMode.KeepAnchor)
 
         elif end < start:
-            cursor.movePosition(QTextCursor.EndOfLine, QTextCursor.MoveAnchor)
-            cursor.movePosition(QTextCursor.Up,
-                                QTextCursor.KeepAnchor, start - end)
-            cursor.movePosition(QTextCursor.StartOfLine,
-                                QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.EndOfLine, QTextCursor.MoveMode.MoveAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Up,
+                                QTextCursor.MoveMode.KeepAnchor, start - end)
+            cursor.movePosition(QTextCursor.MoveOperation.StartOfLine,
+                                QTextCursor.MoveMode.KeepAnchor)
         else:
-            cursor.movePosition(QTextCursor.EndOfLine, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.EndOfLine, QTextCursor.MoveMode.KeepAnchor)
 
         self.setTextCursor(cursor)
 

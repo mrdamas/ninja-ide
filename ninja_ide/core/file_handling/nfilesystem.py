@@ -17,11 +17,11 @@
 
 import os
 
-from PyQt5.QtWidgets import QFileSystemModel
+from PyQt6.QtGui import QFileSystemModel
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QDir
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QDir
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide.core.file_handling.nfile import NFile
 from ninja_ide.tools.logger import NinjaLogger
@@ -52,7 +52,7 @@ class NVirtualFileSystem(QObject):
             qfsm = QFileSystemModel()
             project.model = qfsm
             qfsm.setRootPath(project_path)
-            qfsm.setFilter(QDir.AllDirs | QDir.Files | QDir.NoDotAndDotDot)
+            qfsm.setFilter(QDir.Filter.AllDirs | QDir.Filter.Files | QDir.Filter.NoDotAndDotDot)
             # If set to true items that dont match are displayed disabled
             qfsm.setNameFilterDisables(False)
             pext = ["*{0}".format(x) for x in project.extensions]

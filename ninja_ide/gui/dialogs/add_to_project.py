@@ -16,16 +16,16 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 from __future__ import absolute_import
 
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QListWidget
-from PyQt5.QtWidgets import QTreeView
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtWidgets import QAbstractItemView
-from PyQt5.QtWidgets import QFileSystemModel
-from PyQt5.QtWidgets import QHeaderView
-from PyQt5.QtCore import QDir
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QListWidget
+from PyQt6.QtWidgets import QTreeView
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QAbstractItemView
+from PyQt6.QtGui import QFileSystemModel
+from PyQt6.QtWidgets import QHeaderView
+from PyQt6.QtCore import QDir
 
 from ninja_ide import translations
 
@@ -48,7 +48,7 @@ class AddToProject(QDialog):
         self._list.setCurrentRow(0)
         self._tree = QTreeView()
         self._tree.setHeaderHidden(True)
-        self._tree.setSelectionMode(QTreeView.SingleSelection)
+        self._tree.setSelectionMode(QTreeView.SelectionMode.SingleSelection)
         self._tree.setAnimated(True)
         self.load_tree(self._projects[0])
         hbox.addWidget(self._list)
@@ -77,7 +77,7 @@ class AddToProject(QDialog):
         qfsm = QFileSystemModel()
         qfsm.setRootPath(project.path)
         load_index = qfsm.index(qfsm.rootPath())
-        qfsm.setFilter(QDir.AllDirs | QDir.NoDotAndDotDot)
+        qfsm.setFilter(QDir.Filter.AllDirs | QDir.Filter.NoDotAndDotDot)
         qfsm.setNameFilterDisables(False)
         pext = ["*{0}".format(x) for x in project.extensions]
         qfsm.setNameFilters(pext)
@@ -86,8 +86,8 @@ class AddToProject(QDialog):
         self._tree.setRootIndex(load_index)
 
         t_header = self._tree.header()
-        t_header.setHorizontalScrollMode(QAbstractItemView.ScrollPerPixel)
-        t_header.setSectionResizeMode(0, QHeaderView.Stretch)
+        t_header.setHorizontalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        t_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         t_header.setStretchLastSection(False)
         t_header.setSectionsClickable(True)
 

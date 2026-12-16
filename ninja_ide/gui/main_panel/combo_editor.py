@@ -17,32 +17,32 @@
 
 import bisect
 
-from PyQt5.QtWidgets import QApplication
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QMenu
-from PyQt5.QtWidgets import QFrame
-from PyQt5.QtWidgets import QStyledItemDelegate
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QStackedLayout
-from PyQt5.QtWidgets import QStyle
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtWidgets import QSizePolicy
-from PyQt5.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QMenu
+from PyQt6.QtWidgets import QFrame
+from PyQt6.QtWidgets import QStyledItemDelegate
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QStackedLayout
+from PyQt6.QtWidgets import QStyle
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QComboBox
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QPushButton
 
-from PyQt5.QtGui import QCursor
-from PyQt5.QtGui import QClipboard
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QIcon
-from PyQt5.QtGui import QPalette
+from PyQt6.QtGui import QCursor
+from PyQt6.QtGui import QClipboard
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QPalette
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import pyqtSlot
-from PyQt5.QtCore import QModelIndex
-from PyQt5.QtCore import QAbstractItemModel
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import pyqtSlot
+from PyQt6.QtCore import QModelIndex
+from PyQt6.QtCore import QAbstractItemModel
 
 from ninja_ide import translations
 from ninja_ide.extensions import handlers
@@ -254,17 +254,17 @@ class ComboEditor(QWidget):
             editor.neditable.update_checkers_display()
 
     def _ask_for_save(self, neditable):
-        val = QMessageBox.No
+        val = QMessageBox.StandardButton.No
         fileName = neditable.nfile.file_name
         val = QMessageBox.question(
             self, (self.tr('The file %s was not saved') %
                    fileName),
             self.tr("Do you want to save before closing?"),
-            QMessageBox.Yes | QMessageBox.No |
-            QMessageBox.Cancel)
-        if val == QMessageBox.No:
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No |
+            QMessageBox.StandardButton.Cancel)
+        if val == QMessageBox.StandardButton.No:
             neditable.nfile.close(force_close=True)
-        elif val == QMessageBox.Yes:
+        elif val == QMessageBox.StandardButton.Yes:
             neditable.ignore_checkers = True
             self._main_container.save_file(neditable.editor)
             neditable.nfile.close()
@@ -279,15 +279,15 @@ class ComboEditor(QWidget):
         self.bar.combo_files.setCurrentIndex(index)
 
         msg_box = QMessageBox(self)
-        msg_box.setIcon(QMessageBox.Information)
-        msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-        msg_box.setDefaultButton(QMessageBox.Yes)
+        msg_box.setIcon(QMessageBox.Icon.Information)
+        msg_box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        msg_box.setDefaultButton(QMessageBox.StandardButton.Yes)
         msg_box.setWindowTitle(translations.TR_FILE_HAS_BEEN_MODIFIED)
         msg_box.setText(
             translations.TR_FILE_MODIFIED_OUTSIDE % neditable.display_name)
 
-        result = msg_box.exec_()
-        if result == QMessageBox.Yes:
+        result = msg_box.exec()
+        if result == QMessageBox.StandardButton.Yes:
             neditable.reload_file()
         return
 
@@ -454,7 +454,7 @@ class ActionBar(QFrame):
     def __init__(self, main_combo=False):
         super(ActionBar, self).__init__()
         self.setAutoFillBackground(True)
-        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.setObjectName("actionbar")
         hbox = QHBoxLayout(self)
         hbox.setContentsMargins(1, 0, 0, 0)
@@ -465,11 +465,11 @@ class ActionBar(QFrame):
         # self.combo_files.setSizePolicy(
         #     QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.combo_files.setSizeAdjustPolicy(
-            QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.combo_files.setMaximumWidth(400)
         self.combo_files.currentIndexChanged[int].connect(self.current_changed)
         self.combo_files.setToolTip(translations.TR_COMBO_FILE_TOOLTIP)
-        self.combo_files.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.combo_files.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.combo_files.customContextMenuRequested.connect(
             self._context_menu_requested)
         hbox.addWidget(self.combo_files)
@@ -479,7 +479,7 @@ class ActionBar(QFrame):
         self.symbols_combo.setItemDelegate(QStyledItemDelegate())
         self.symbols_combo.setModel(Model([]))
         self.symbols_combo.setSizeAdjustPolicy(
-            QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self.symbols_combo.activated[int].connect(self.current_symbol_changed)
         hbox.addWidget(self.symbols_combo)
 
@@ -489,7 +489,7 @@ class ActionBar(QFrame):
         # Image Viewer actions
         self.image_viewer_controls = ImageViewerControls()
         self.image_viewer_controls.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Fixed)
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.image_viewer_controls.setVisible(False)
         hbox.addWidget(self.image_viewer_controls)
 
@@ -498,13 +498,13 @@ class ActionBar(QFrame):
         self.lbl_position.setObjectName("position")
         self.lbl_position.setText(self._pos_text % (0, 0))
         margin = self.style().pixelMetric(
-            QStyle.PM_LayoutHorizontalSpacing) // 2
+            QStyle.PixelMetric.PM_LayoutHorizontalSpacing) // 2
         self.lbl_position.setContentsMargins(margin, 0, margin, 0)
-        self.lbl_position.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.lbl_position.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         hbox.addWidget(self.lbl_position)
         self.btn_close = QPushButton()
         self.btn_close.setIcon(
-            self.style().standardIcon(QStyle.SP_DialogCloseButton))
+            self.style().standardIcon(QStyle.StandardPixmap.SP_DialogCloseButton))
 
         if main_combo:
             self.btn_close.setObjectName('close_button_combo')
@@ -514,7 +514,7 @@ class ActionBar(QFrame):
             self.btn_close.setObjectName('close_split')
             self.btn_close.setToolTip(translations.TR_CLOSE_SPLIT)
             self.btn_close.clicked.connect(lambda: self.closeSplit.emit())
-        self.btn_close.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
+        self.btn_close.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
         hbox.addWidget(self.btn_close)
 
         # Added for set language
@@ -627,7 +627,7 @@ class ActionBar(QFrame):
         # self.connect(actionSplitV, SIGNAL("triggered()"),
         #             lambda: self._split(True))
 
-        menu.exec_(QCursor.pos())
+        menu.exec(QCursor.pos())
 
     def _set_list_languages(self, menu_set_language):
         for lang in self._setter_language.get_list_of_language():
@@ -730,7 +730,7 @@ class ActionBar(QFrame):
 
         neditable = self.combo_files.itemData(self.combo_files.currentIndex())
         QApplication.clipboard().setText(neditable.file_path,
-                                         QClipboard.Clipboard)
+                                         QClipboard.Mode.Clipboard)
 
     def _close_all_files(self):
         """Close all the files opened."""
@@ -799,8 +799,8 @@ class CodeNavigator(QWidget):
 
     def __init__(self):
         super(CodeNavigator, self).__init__()
-        self.setContextMenuPolicy(Qt.DefaultContextMenu)
-        self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.DefaultContextMenu)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
         hbox = QHBoxLayout(self)
         hbox.setContentsMargins(0, 0, 0, 0)
         if settings.IS_MAC_OS:
@@ -808,13 +808,13 @@ class CodeNavigator(QWidget):
         else:
             hbox.setSpacing(0)
         self.btnPrevious = QPushButton()
-        self.btnPrevious.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
+        self.btnPrevious.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
         self.btnPrevious.setObjectName('navigation_button')
         self.btnPrevious.clicked.connect(self._on_previous_pressed)
         self.btnPrevious.setIcon(ui_tools.get_icon('code-left'))
         self.btnPrevious.setToolTip(translations.TR_TOOLTIP_NAV_BUTTONS)
         self.btnNext = QPushButton()
-        self.btnNext.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Minimum)
+        self.btnNext.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Minimum)
         self.btnNext.setObjectName('navigation_button')
         self.btnNext.clicked.connect(self._on_next_pressed)
         self.btnNext.setIcon(ui_tools.get_icon('code-right'))
@@ -846,7 +846,7 @@ class CodeNavigator(QWidget):
         self.show_menu_navigation()
 
     def show_menu_navigation(self):
-        self.menuNavigate.exec_(QCursor.pos())
+        self.menuNavigate.exec(QCursor.pos())
 
     @pyqtSlot()
     def _on_previous_pressed(self):
@@ -886,8 +886,8 @@ class InfoBar(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
         pal = QPalette()
-        pal.setColor(QPalette.Window, QColor("#6a6ea9"))
-        pal.setColor(QPalette.WindowText, QColor("white"))
+        pal.setColor(QPalette.ColorRole.Window, QColor("#6a6ea9"))
+        pal.setColor(QPalette.ColorRole.WindowText, QColor("white"))
         self.setAutoFillBackground(True)
         self.setPalette(pal)
         self._state = "reload"
@@ -934,14 +934,14 @@ class Model(QAbstractItemModel):
         if not index.isValid():
             return
         if not index.parent().isValid() and index.row() == 0:
-            if role == Qt.DisplayRole:
+            if role == Qt.ItemDataRole.DisplayRole:
                 if self.rowCount(index) > 1:
                     return '<Select Symbol>'
                 return '<No Symbols>'
             return
-        if role == Qt.DisplayRole:
+        if role == Qt.ItemDataRole.DisplayRole:
             return self.__data[index.row() - 1][1][0]
-        elif role == Qt.DecorationRole:
+        elif role == Qt.ItemDataRole.DecorationRole:
             _type = self.__data[index.row() - 1][1][1]
             if _type == 'f':
                 icon = QIcon(":img/function")

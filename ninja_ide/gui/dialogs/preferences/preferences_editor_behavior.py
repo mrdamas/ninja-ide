@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QCheckBox,
     QVBoxLayout,
@@ -61,7 +61,7 @@ class Behavior(QWidget):
         hbox = QHBoxLayout(group_box_indentation)
         self._combo_tab_policy = QComboBox()
         self._combo_tab_policy.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Fixed)
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._combo_tab_policy.addItems([
             translations.TR_PREFERENCES_EDITOR_BEHAVIOR_SPACES_ONLY,
             translations.TR_PREFERENCES_EDITOR_BEHAVIOR_TABS_ONLY
@@ -85,7 +85,7 @@ class Behavior(QWidget):
             QLabel(translations.TR_PREFERENCES_EDITOR_BEHAVIOR_SHOW_TOOLTIPS))
         self._combo_tooltips = QComboBox()
         self._combo_tooltips.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Fixed)
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._combo_tooltips.addItems([
             translations.TR_PREFERENCES_EDITOR_BEHAVIOR_TOOLTIPS_MOUSE_OVER,
             translations.TR_PREFERENCES_EDITOR_BEHAVIOR_TOOLTIPS_SHIFT

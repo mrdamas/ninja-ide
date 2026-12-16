@@ -17,19 +17,19 @@
 
 from collections.abc import Callable
 
-from PyQt5.QtWidgets import QMainWindow
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QToolTip
+from PyQt6.QtWidgets import QMainWindow
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QToolTip
 
-from PyQt5.QtGui import QFont
+from PyQt6.QtGui import QFont
 
-from PyQt5.QtCore import QSettings
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QPointF
-from PyQt5.QtCore import QSizeF
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import QSettings
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPointF
+from PyQt6.QtCore import QSizeF
+from PyQt6.QtCore import pyqtSignal
 
-from PyQt5.QtNetwork import QLocalServer
+from PyQt6.QtNetwork import QLocalServer
 
 from ninja_ide import resources
 from ninja_ide import translations
@@ -539,10 +539,10 @@ class IDE(QMainWindow):
 
     def wheelEvent(self, event):
         """Change the opacity of the application."""
-        if event.modifiers() == Qt.ShiftModifier:
-            if event.delta() == 120 and self.opacity < settings.MAX_OPACITY:
+        if event.modifiers() == Qt.KeyboardModifier.ShiftModifier:
+            if event.angleDelta().y() == 120 and self.opacity < settings.MAX_OPACITY:
                 self.opacity += 0.1
-            elif event.delta() == -120 and self.opacity > settings.MIN_OPACITY:
+            elif event.angleDelta().y() == -120 and self.opacity > settings.MIN_OPACITY:
                 self.opacity -= 0.1
             self.setWindowOpacity(self.opacity)
             event.ignore()
@@ -551,7 +551,7 @@ class IDE(QMainWindow):
 
     @classmethod
     def ninja_settings(cls):
-        qsettings = QSettings(resources.SETTINGS_PATH, QSettings.IniFormat)
+        qsettings = QSettings(resources.SETTINGS_PATH, QSettings.Format.IniFormat)
         return qsettings
 
     @classmethod
@@ -565,7 +565,7 @@ class IDE(QMainWindow):
     @classmethod
     def data_settings(cls):
         qsettings = QSettings(
-            resources.DATA_SETTINGS_PATH, QSettings.IniFormat)
+            resources.DATA_SETTINGS_PATH, QSettings.Format.IniFormat)
         return qsettings
 
     # @classmethod
@@ -669,9 +669,9 @@ class IDE(QMainWindow):
 
     def load_window_geometry(self):
         """Load from QSettings the window size of Ninja IDE"""
-        qsettings = QSettings(resources.SETTINGS_PATH, QSettings.IniFormat)
+        qsettings = QSettings(resources.SETTINGS_PATH, QSettings.Format.IniFormat)
         if qsettings.value("window/maximized", True, type=bool):
-            self.setWindowState(Qt.WindowMaximized)
+            self.setWindowState(Qt.WindowState.WindowMaximized)
         else:
             self.resize(qsettings.value("window/size", QSizeF(800, 600)))
             self.move(qsettings.value("window/pos", QPointF(100, 100)))

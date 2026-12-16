@@ -1,6 +1,7 @@
 import pytest
 
-from PyQt5.QtWidgets import QPlainTextEdit
+from PyQt6.QtWidgets import QPlainTextEdit
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide.gui.editor.indenter import base
 
@@ -34,7 +35,7 @@ def test_basic_indenter(code_editor, text, expected):
     editor, indenter = code_editor
     editor.setPlainText(text)
     cursor = editor.textCursor()
-    cursor.movePosition(cursor.EndOfLine)
+    cursor.movePosition(QTextCursor.MoveOperation.EndOfLine)
     editor.setTextCursor(cursor)
     indenter.indent_block(cursor)
     assert editor.toPlainText() == expected
@@ -51,7 +52,7 @@ def test_text(code_editor, text, use_tab, expected):
     editor, indenter = code_editor
     editor.setPlainText(text)
     cursor = editor.textCursor()
-    cursor.movePosition(cursor.EndOfLine)
+    cursor.movePosition(QTextCursor.MoveOperation.EndOfLine)
     editor.setTextCursor(cursor)
 
     indenter.use_tabs = use_tab
@@ -77,7 +78,7 @@ def test_indent(code_editor, text, width, expected, use_tab):
     editor, indenter = code_editor
     editor.setPlainText(text)
     cursor = editor.textCursor()
-    cursor.movePosition(cursor.EndOfLine)
+    cursor.movePosition(QTextCursor.MoveOperation.EndOfLine)
     editor.setTextCursor(cursor)
     indenter.width = width
     indenter.use_tabs = use_tab

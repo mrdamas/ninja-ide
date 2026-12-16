@@ -15,18 +15,18 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QGraphicsView
-from PyQt5.QtWidgets import QGraphicsScene
-from PyQt5.QtWidgets import QMenu
-from PyQt5.QtWidgets import QGraphicsPixmapItem
+from PyQt6.QtWidgets import QGraphicsView
+from PyQt6.QtWidgets import QGraphicsScene
+from PyQt6.QtWidgets import QMenu
+from PyQt6.QtWidgets import QGraphicsPixmapItem
 
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QPixmap
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QBrush
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QBrush
 
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide.core.file_handling import file_manager
@@ -43,13 +43,13 @@ class ImageViewer(QGraphicsView):
         super().__init__()
         self.image_filename = filename
         self.setScene(QGraphicsScene(self))
-        self.setTransformationAnchor(QGraphicsView.AnchorUnderMouse)
-        self.setDragMode(QGraphicsView.ScrollHandDrag)
-        self.setViewportUpdateMode(QGraphicsView.FullViewportUpdate)
-        self.setFrameShape(QGraphicsView.NoFrame)
-        self.setRenderHint(QPainter.SmoothPixmapTransform)
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.AnchorUnderMouse)
+        self.setDragMode(QGraphicsView.DragMode.ScrollHandDrag)
+        self.setViewportUpdateMode(QGraphicsView.ViewportUpdateMode.FullViewportUpdate)
+        self.setFrameShape(QGraphicsView.Shape.NoFrame)
+        self.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
         # Menu
-        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._show_menu)
         # Draw background
         pix = QPixmap(64, 64)
@@ -68,7 +68,7 @@ class ImageViewer(QGraphicsView):
         restore_action = menu.addAction(translations.TR_RESTORE_SIZE)
         restore_action.triggered.connect(self.restore_to_original_size)
 
-        menu.exec_(self.mapToGlobal(point))
+        menu.exec(self.mapToGlobal(point))
 
     def display_name(self):
         return file_manager.get_basename(self.image_filename)
@@ -78,7 +78,7 @@ class ImageViewer(QGraphicsView):
         size = pixmap.size()
         self.imageSizeChanged.emit(size)
         self._item = QGraphicsPixmapItem(pixmap)
-        self._item.setCacheMode(QGraphicsPixmapItem.NoCache)
+        self._item.setCacheMode(QGraphicsPixmapItem.CacheMode.NoCache)
         self._item.setZValue(0)
         self.scene().addItem(self._item)
         self.__emit_scale_factor()
@@ -116,7 +116,7 @@ class ImageViewer(QGraphicsView):
         self.__emit_scale_factor()
 
     def fit_to_screen(self):
-        self.fitInView(self._item, Qt.KeepAspectRatio)
+        self.fitInView(self._item, Qt.AspectRatioMode.KeepAspectRatio)
         self.__emit_scale_factor()
 
     def wheelEvent(self, event):

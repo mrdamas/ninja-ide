@@ -17,26 +17,27 @@
 
 import re
 
-from PyQt5.QtWidgets import QPlainTextEdit
-from PyQt5.QtWidgets import QTabWidget
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QMenu
+from PyQt6.QtWidgets import QPlainTextEdit
+from PyQt6.QtWidgets import QTabWidget
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QMenu
 
 
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QTextCharFormat
-from PyQt5.QtGui import QTextCursor
-from PyQt5.QtGui import QTextBlockFormat
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QTextCharFormat
+from PyQt6.QtGui import QTextCursor
+from PyQt6.QtGui import QTextBlockFormat
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QFile
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QProcess
-from PyQt5.QtCore import QProcessEnvironment
-from PyQt5.QtCore import QTime
-from PyQt5.QtCore import QElapsedTimer
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QFile
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QProcess
+from PyQt6.QtCore import QProcessEnvironment
+from PyQt6.QtCore import QTime
+from PyQt6.QtCore import QElapsedTimer
 
 from ninja_ide import translations
 from ninja_ide import resources
@@ -173,7 +174,7 @@ class Program(QObject):
 
     def is_running(self):
         running = False
-        if self.main_process.state() == QProcess.Running:
+        if self.main_process.state() == QProcess.ProcessState.Running:
             running = True
         return running
 
@@ -185,7 +186,7 @@ class Program(QObject):
 
     def _process_finished(self, code, status):
         frmt = OutputWidget.Format.NORMAL
-        if status == QProcess.NormalExit == code:
+        if status == QProcess.ExitStatus.NormalExit == code:
             text = translations.TR_PROCESS_EXITED_NORMALLY % code
         else:
             text = translations.TR_PROCESS_INTERRUPTED
@@ -293,7 +294,7 @@ class RunWidget(QWidget):
         self._tabs.setDocumentMode(True)
         vbox.addWidget(self._tabs)
         # Menu for tab
-        self._tabs.tabBar().setContextMenuPolicy(Qt.CustomContextMenu)
+        self._tabs.tabBar().setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._tabs.tabBar().customContextMenuRequested.connect(
             self._menu_for_tabbar)
         self._tabs.tabCloseRequested.connect(self.close_tab)
@@ -324,7 +325,7 @@ class RunWidget(QWidget):
         close_all_action = menu.addAction(translations.TR_CLOSE_ALL_TABS)
         close_other_action = menu.addAction(translations.TR_CLOSE_OTHER_TABS)
 
-        qaction = menu.exec_(self.mapToGlobal(position))
+        qaction = menu.exec(self.mapToGlobal(position))
 
         if qaction == close_action:
             index = self._tabs.tabBar().tabAt(position)
@@ -484,12 +485,12 @@ class OutputWidget(QPlainTextEdit):
         plain_format = QTextCharFormat()
         normal_format = QTextCharFormat()
         normal_format.setForeground(
-            QColor(resources.COLOR_SCHEME.get("editor.foreground")))
+            resources.get_qcolor("editor.foreground"))
         error_format = QTextCharFormat()
         error_format.setForeground(QColor('#ff6c6c'))
         error_format2 = QTextCharFormat()
         error_format2.setToolTip(translations.TR_CLICK_TO_SHOW_SOURCE)
-        error_format2.setUnderlineStyle(QTextCharFormat.DashUnderline)
+        error_format2.setUnderlineStyle(QTextCharFormat.UnderlineStyle.DashUnderline)
         error_format2.setForeground(QColor('#ff6c6c'))
         error_format2.setUnderlineColor(QColor('#ff6c6c'))
 
@@ -501,13 +502,13 @@ class OutputWidget(QPlainTextEdit):
         }
 
         self.blockCountChanged[int].connect(
-            lambda: self.moveCursor(QTextCursor.End))
+            lambda: self.moveCursor(QTextCursor.MoveOperation.End))
 
         # Style
         palette = self.palette()
         palette.setColor(
-            palette.Base,
-            QColor(resources.COLOR_SCHEME.get('editor.background')))
+            QPalette.ColorRole.Base,
+            resources.get_qcolor('editor.background'))
         self.setPalette(palette)
 
     def mousePressEvent(self, event):
@@ -523,9 +524,9 @@ class OutputWidget(QPlainTextEdit):
         text = cursor.block().text()
         if text:
             if self.patLink.match(text):
-                self.viewport().setCursor(Qt.PointingHandCursor)
+                self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
             else:
-                self.viewport().setCursor(Qt.IBeamCursor)
+                self.viewport().setCursor(Qt.CursorShape.IBeamCursor)
         QPlainTextEdit.mouseMoveEvent(self, event)
 
     def go_to_error(self, event):
@@ -557,7 +558,7 @@ class OutputWidget(QPlainTextEdit):
         cursor.insertBlock()
 
     def wheelEvent(self, event):
-        if event.modifiers() == Qt.ControlModifier:
+        if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             delta = event.angleDelta().y() / 120
             self.zoomIn(delta)
             return
@@ -567,13 +568,13 @@ class OutputWidget(QPlainTextEdit):
         if self.isReadOnly():
             return
         modifiers = event.modifiers()
-        if modifiers in (Qt.AltModifier, Qt.ControlModifier):
+        if modifiers in (Qt.KeyboardModifier.AltModifier, Qt.KeyboardModifier.ControlModifier):
             return
-        if modifiers == Qt.ShiftModifier:
+        if modifiers == Qt.KeyboardModifier.ShiftModifier:
             if not event.text():
                 return
         key = event.key()
-        if key == Qt.Key_Backspace:
+        if key == Qt.Key.Key_Backspace:
             text_selected = self.textCursor().selectedText()
             if text_selected:
                 del self.__input[-len(text_selected):]
@@ -582,10 +583,10 @@ class OutputWidget(QPlainTextEdit):
                     self.__input.pop()
                 except IndexError:
                     return
-        elif key in (Qt.Key_Left, Qt.Key_Right, Qt.Key_Up, Qt.Key_Down,
-                     Qt.Key_CapsLock):
+        elif key in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Up, Qt.Key.Key_Down,
+                     Qt.Key.Key_CapsLock):
             return
-        elif key in (Qt.Key_Enter, Qt.Key_Return):
+        elif key in (Qt.Key.Key_Enter, Qt.Key.Key_Return):
             data = "".join(self.__input)
             self.inputRequested.emit(data)
             self.__input.clear()
@@ -598,7 +599,7 @@ class OutputWidget(QPlainTextEdit):
 
         cursor = self.textCursor()
         end_format = cursor.charFormat()
-        cursor.select(QTextCursor.Document)
+        cursor.select(QTextCursor.SelectionType.Document)
         format_ = QTextCharFormat()
         backcolor = self.palette().base().color()
         forecolor = self.palette().text().color()
@@ -609,7 +610,7 @@ class OutputWidget(QPlainTextEdit):
         blue = backfactor * backcolor.blue() + forefactor * forecolor.blue()
         format_.setForeground(QColor(red, green, blue))
         cursor.mergeCharFormat(format_)
-        cursor.movePosition(QTextCursor.End)
+        cursor.movePosition(QTextCursor.MoveOperation.End)
         cursor.setCharFormat(end_format)
         cursor.insertBlock(QTextBlockFormat())
 

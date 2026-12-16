@@ -1,6 +1,6 @@
-from PyQt5.QtGui import QIcon
+from PyQt6.QtGui import QIcon
 
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
 
 from ninja_ide.core.file_handling import file_manager
 from ninja_ide.tools import ui_tools
@@ -30,7 +30,7 @@ class Mark(object):
             self.__icon = QIcon(":img/{}".format(icon))
 
     def paint_icon(self, painter, rect):
-        self.__icon.paint(painter, rect, Qt.AlignCenter)
+        self.__icon.paint(painter, rect, Qt.AlignmentFlag.AlignCenter)
 
 
 class Bookmark(Mark):

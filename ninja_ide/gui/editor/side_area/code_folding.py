@@ -16,17 +16,18 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 import re
 
-from PyQt5.QtWidgets import QStyleOptionViewItem
-from PyQt5.QtWidgets import QStyle
+from PyQt6.QtWidgets import QStyleOptionViewItem
+from PyQt6.QtWidgets import QStyle
 
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QTextBlock
-from PyQt5.QtGui import QColor
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QTextBlock
+from PyQt6.QtGui import QColor
 
-from PyQt5.QtCore import QSize
-from PyQt5.QtCore import QRect
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QTimer
+from PyQt6.QtCore import QSize
+from PyQt6.QtCore import QRect
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QTimer
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide import resources
 from ninja_ide.gui.editor import side_area
@@ -173,10 +174,10 @@ class CodeFoldingWidget(side_area.SideWidget):
         if self.code_folding.is_foldable(block):
             if self.__current_line_number == block.blockNumber():
                 return
-            self.setCursor(Qt.PointingHandCursor)
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
             self.__timer.start()
         else:
-            self.setCursor(Qt.ArrowCursor)
+            self.setCursor(Qt.CursorShape.ArrowCursor)
             self.__timer.stop()
         self.__current_line_number = block.blockNumber()
         self.update()
@@ -199,14 +200,14 @@ class CodeFoldingWidget(side_area.SideWidget):
                                 self.sizeHint().height())
             opt = QStyleOptionViewItem()
             opt.rect = branch_rect
-            opt.state = (QStyle.State_Active |
-                         QStyle.State_Item |
-                         QStyle.State_Children)
+            opt.state = (QStyle.StateFlag.State_Active |
+                         QStyle.StateFlag.State_Item |
+                         QStyle.StateFlag.State_Children)
             folded = self.user_data(block).get("folded", default=False)
             if not folded:
-                opt.state |= QStyle.State_Open
+                opt.state |= QStyle.StateFlag.State_Open
             # Draw item
-            self.style().drawPrimitive(QStyle.PE_IndicatorBranch, opt,
+            self.style().drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorBranch, opt,
                                        painter, self)
             # Draw folded region background
             if block == self.__mouse_over and not self.__timer.isActive():
@@ -238,7 +239,7 @@ class CodeFoldingWidget(side_area.SideWidget):
         if contains_cursor:
             cursor = self._neditor.textCursor()
             cursor.setPosition(block.position())
-            cursor.movePosition(cursor.EndOfBlock)
+            cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
             self._neditor.setTextCursor(cursor)
         self._neditor.repaint()
 

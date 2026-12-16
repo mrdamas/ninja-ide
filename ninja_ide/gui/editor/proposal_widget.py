@@ -15,29 +15,30 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QFrame
-from PyQt5.QtWidgets import QListView
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QAbstractItemView
-from PyQt5.QtWidgets import QApplication
-from PyQt5.QtWidgets import QStyle
-from PyQt5.QtWidgets import QStylePainter
-from PyQt5.QtWidgets import QStyleOptionFrame
-from PyQt5.QtWidgets import QSizePolicy
-from PyQt5.QtWidgets import QStyledItemDelegate
+from PyQt6.QtWidgets import QFrame
+from PyQt6.QtWidgets import QListView
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QAbstractItemView
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QStyle
+from PyQt6.QtWidgets import QStylePainter
+from PyQt6.QtWidgets import QStyleOptionFrame
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtGui import QPalette
+from PyQt6.QtWidgets import QStyledItemDelegate
 
-from PyQt5.QtGui import QIcon
-from PyQt5.QtGui import QColor
+from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QColor
 
-from PyQt5.QtCore import QAbstractListModel
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QModelIndex
-from PyQt5.QtCore import QEvent
-from PyQt5.QtCore import QTimer
-from PyQt5.QtCore import QPoint
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QSize
+from PyQt6.QtCore import QAbstractListModel
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QModelIndex
+from PyQt6.QtCore import QEvent
+from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QPoint
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QSize
 
 from ninja_ide.core import settings
 
@@ -112,17 +113,17 @@ class ProposalModel(QAbstractListModel):
             count = len(self.__current_proposals)
         return count
 
-    def data(self, index, role=Qt.DisplayRole):
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
         if not index.isValid() or index.row() >= len(self.__current_proposals):
             return None
         item = self.__current_proposals[index.row()]
-        if role == Qt.DisplayRole:
+        if role == Qt.ItemDataRole.DisplayRole:
             return item.text
-        elif role == Qt.DecorationRole:
+        elif role == Qt.ItemDataRole.DecorationRole:
             return item.icon
-        elif role == Qt.UserRole:
+        elif role == Qt.ItemDataRole.UserRole:
             return item.type
-        elif role == Qt.WhatsThisRole:
+        elif role == Qt.ItemDataRole.WhatsThisRole:
             return item.detail
         return None
 
@@ -153,21 +154,22 @@ class ProposalDelegate(QStyledItemDelegate):
         painter.save()
         widget = opt.widget
         widget.style().drawControl(
-            QStyle.CE_ItemViewItem, opt, painter, widget)
-        proposal_type = index.data(Qt.UserRole)
+            QStyle.ControlElement.CE_ItemViewItem, opt, painter, widget)
+        proposal_type = index.data(Qt.ItemDataRole.UserRole)
         font = painter.font()
         font.setItalic(True)
         font.setPointSize(font.pointSize() * 0.98)
         painter.setFont(font)
-        if opt.state & QStyle.State_Selected:
+        if opt.state & QStyle.StateFlag.State_Selected:
             painter.setPen(QColor(opt.palette.text()))
         else:
             painter.setPen(
-                opt.palette.color(opt.palette.Disabled, opt.palette.Text))
+                opt.palette.color(QPalette.ColorGroup.Disabled,
+                                  QPalette.ColorRole.Text))
         rect = opt.rect
         # Just a margin
         rect.setRight(rect.right() - 10)
-        painter.drawText(rect, Qt.AlignRight, proposal_type)
+        painter.drawText(rect, Qt.AlignmentFlag.AlignRight, proposal_type)
         painter.restore()
 
     def sizeHint(self, opt, index):
@@ -186,10 +188,10 @@ class ProposalView(QListView):
         super().__init__(parent)
         self.setFont(settings.FONT)
         self.setUniformItemSizes(True)
-        self.setSelectionBehavior(QAbstractItemView.SelectItems)
-        self.setSelectionMode(QAbstractItemView.SingleSelection)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.setVerticalScrollMode(QAbstractItemView.ScrollPerItem)
+        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerItem)
 
     def select_row(self, row):
         self.setCurrentIndex(self.model().index(row, 0))
@@ -239,17 +241,17 @@ class InfoFrame(QFrame):
     """Widget to show call tips"""
 
     def __init__(self, parent):
-        super().__init__(parent, Qt.ToolTip | Qt.WindowStaysOnTopHint)
+        super().__init__(parent, Qt.WindowType.ToolTip | Qt.WindowType.WindowStaysOnTopHint)
         self.setObjectName("custom_tip")
-        self.setFocusPolicy(Qt.NoFocus)
-        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self._label = QLabel()
         self._label.setStyleSheet("border: none")
         font = parent.font()
         font.setPointSize(font.pointSize() * 0.9)
         self._label.setFont(font)
         self._label.setSizePolicy(
-            QSizePolicy.Fixed, self._label.sizePolicy().verticalPolicy())
+            QSizePolicy.Policy.Fixed, self._label.sizePolicy().verticalPolicy())
         layout = QVBoxLayout(self)
         layout.setContentsMargins(3, 3, 3, 3)
         layout.addWidget(self._label)
@@ -261,14 +263,12 @@ class InfoFrame(QFrame):
         p = QStylePainter(self)
         opt = QStyleOptionFrame()
         opt.initFrom(self)
-        p.drawPrimitive(QStyle.PE_PanelTipLabel, opt)
+        p.drawPrimitive(QStyle.PrimitiveElement.PE_PanelTipLabel, opt)
         p.end()
 
     def calculate_width(self):
-        desk = QApplication.desktop()
-        desk_width = desk.availableGeometry(desk.primaryScreen()).width()
-        if desk.isVirtualDesktop():
-            desk_width = desk.width()
+        desk = QApplication.primaryScreen()
+        desk_width = desk.availableGeometry().width()
         widget_margins = self.contentsMargins()
         layout_margins = self.layout().contentsMargins()
         margins = widget_margins.left() + widget_margins.right() + \
@@ -285,7 +285,7 @@ class ProposalWidget(QFrame):
 
     def __init__(self, parent):
         super().__init__(parent)
-        self.setAttribute(Qt.WA_DeleteOnClose)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self._editor = parent
         self._model = None
         self._prefix = None
@@ -299,7 +299,7 @@ class ProposalWidget(QFrame):
         vbox.setContentsMargins(0, 0, 0, 0)
         self._proposal_view = ProposalView()
         self.setFrameStyle(self._proposal_view.frameStyle())
-        self._proposal_view.setFrameStyle(QFrame.NoFrame)
+        self._proposal_view.setFrameStyle(QFrame.Shape.NoFrame)
 
         self._proposal_view.installEventFilter(self)
         vbox.addWidget(self._proposal_view)
@@ -320,7 +320,7 @@ class ProposalWidget(QFrame):
         current = self._proposal_view.currentIndex()
         if not current.isValid():
             return
-        info = current.data(Qt.WhatsThisRole)
+        info = current.data(Qt.ItemDataRole.WhatsThisRole)
         if not info:
             if self._info_frame is not None:
                 self._info_frame.close()
@@ -367,11 +367,10 @@ class ProposalWidget(QFrame):
         frame_width = self.frameWidth()
         width = size_hint.width() + frame_width * 2 + 30
         height = size_hint.height() + frame_width * 2
-        desktop = QApplication.instance().desktop()
-        screen = desktop.screenGeometry(desktop.screenNumber(self._editor))
+        desktop = self._editor.screen()
+        screen = desktop.geometry()
         if settings.IS_MAC_OS:
-            screen = desktop.availableGeometry(
-                desktop.screenNumber(self._editor))
+            screen = desktop.availableGeometry()
         cr = self._editor.cursorRect()
         pos = cr.bottomLeft()
         rx = pos.x() + 60  # FIXME: why 60?
@@ -384,32 +383,32 @@ class ProposalWidget(QFrame):
                          min(height, screen.height()))
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.FocusOut:
+        if event.type() == QEvent.Type.FocusOut:
             self.abort()
             if self._info_frame is not None:
                 self._info_frame.close()
             return True
-        elif event.type() == QEvent.KeyPress:
-            if event.key() == Qt.Key_Escape:
+        elif event.type() == QEvent.Type.KeyPress:
+            if event.key() == Qt.Key.Key_Escape:
                 self.abort()
                 event.accept()
                 return True
-            elif event.key() in (Qt.Key_Return, Qt.Key_Enter, Qt.Key_Tab):
+            elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Tab):
                 self.abort()
                 self.insert_proposal()
                 return True
-            elif event.key() == Qt.Key_Up:
+            elif event.key() == Qt.Key.Key_Up:
                 if self._proposal_view.is_first_selected():
                     self._proposal_view.select_last()
                     return True
                 return False
-            elif event.key() == Qt.Key_Down:
+            elif event.key() == Qt.Key.Key_Down:
                 if self._proposal_view.is_last_selected():
                     self._proposal_view.select_first()
                     return True
                 return False
-            elif event.key() in (Qt.Key_Left, Qt.Key_Right, Qt.Key_Home,
-                                 Qt.Key_End):
+            elif event.key() in (Qt.Key.Key_Left, Qt.Key.Key_Right, Qt.Key.Key_Home,
+                                 Qt.Key.Key_End):
                 self.abort()
             else:
                 pass

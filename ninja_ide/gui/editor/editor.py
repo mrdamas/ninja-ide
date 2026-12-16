@@ -20,18 +20,18 @@ import sys
 import sre_constants
 from collections import OrderedDict
 
-from PyQt5.QtWidgets import QFrame
-from PyQt5.QtWidgets import QToolTip
+from PyQt6.QtWidgets import QFrame
+from PyQt6.QtWidgets import QToolTip
 
-from PyQt5.QtGui import QTextCursor
-from PyQt5.QtGui import QFontMetrics
-from PyQt5.QtGui import QKeySequence
+from PyQt6.QtGui import QTextCursor
+from PyQt6.QtGui import QFontMetrics
+from PyQt6.QtGui import QKeySequence
 
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import pyqtSlot
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QTimer
-from PyQt5.QtCore import QEvent
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import pyqtSlot
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QEvent
 
 from ninja_ide import resources
 from ninja_ide.tools import utils
@@ -76,7 +76,7 @@ class NEditor(base_editor.BaseEditor):
 
     def __init__(self, neditable):
         super().__init__()
-        self.setFrameStyle(QFrame.NoFrame)
+        self.setFrameStyle(QFrame.Shape.NoFrame)
         self._neditable = neditable
         self.allow_word_wrap(False)
         self.setMouseTracking(True)
@@ -132,9 +132,9 @@ class NEditor(base_editor.BaseEditor):
             self.highlight_selected_word)
         # Install custom scrollbar
         self._scrollbar = scrollbar.NScrollBar(self)
-        self._scrollbar.setAttribute(Qt.WA_OpaquePaintEvent, False)
+        self._scrollbar.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
         self.setVerticalScrollBar(self._scrollbar)
-        self.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOn)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
         self.additional_builtins = None
         # Set the editor after initialization
         if self._neditable is not None:
@@ -408,7 +408,7 @@ class NEditor(base_editor.BaseEditor):
         self.default_font = font
 
     def viewportEvent(self, event):
-        if event.type() == QEvent.ToolTip:
+        if event.type() == QEvent.Type.ToolTip:
             pos = event.pos()
             tc = self.cursorForPosition(pos)
             block = tc.block()
@@ -434,11 +434,11 @@ class NEditor(base_editor.BaseEditor):
 
     def focusInEvent(self, event):
         super().focusInEvent(event)
-        if event.reason() == Qt.MouseFocusReason:
+        if event.reason() == Qt.FocusReason.MouseFocusReason:
             self.editorFocusObtained.emit()
 
     def dropEvent(self, event):
-        if event.type() == Qt.ControlModifier and self.has_selection:
+        if event.type() == Qt.KeyboardModifier.ControlModifier and self.has_selection:
             insertion_cursor = self.cursorForPosition(event.pos())
             insertion_cursor.insertText(self.selected_text())
         else:
@@ -469,7 +469,7 @@ class NEditor(base_editor.BaseEditor):
             if to_remove == 0:
                 to_remove = len(indentation)
             cursor.setPosition(cursor.position() - to_remove,
-                               QTextCursor.KeepAnchor)
+                               QTextCursor.MoveMode.KeepAnchor)
             cursor.removeSelectedText()
             accepted = True
         return accepted
@@ -479,16 +479,16 @@ class NEditor(base_editor.BaseEditor):
         cursor = self.textCursor()
         indent = self.line_indent()
         # For selection
-        move = QTextCursor.MoveAnchor
-        if event.modifiers() == Qt.ShiftModifier:
-            move = QTextCursor.KeepAnchor
+        move = QTextCursor.MoveMode.MoveAnchor
+        if event.modifiers() == Qt.KeyboardModifier.ShiftModifier:
+            move = QTextCursor.MoveMode.KeepAnchor
         # Operation
         if cursor.positionInBlock() == indent:
-            cursor.movePosition(QTextCursor.StartOfBlock, move)
+            cursor.movePosition(QTextCursor.MoveOperation.StartOfBlock, move)
         elif cursor.atBlockStart():
             cursor.setPosition(cursor.block().position() + indent, move)
         elif cursor.positionInBlock() > indent:
-            cursor.movePosition(QTextCursor.StartOfLine, move)
+            cursor.movePosition(QTextCursor.MoveOperation.StartOfLine, move)
             cursor.setPosition(cursor.block().position() + indent, move)
         self.setTextCursor(cursor)
         event.accept()
@@ -499,8 +499,8 @@ class NEditor(base_editor.BaseEditor):
 
     def mouseReleaseEvent(self, event):
         super().mouseReleaseEvent(event)
-        if event.modifiers() == Qt.ControlModifier:
-            if event.button() == Qt.LeftButton:
+        if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
+            if event.button() == Qt.MouseButton.LeftButton:
                 if self.__link_pressed:
                     cursor = self.cursorForPosition(event.pos())
                     self._go_to_definition_requested(cursor)
@@ -511,7 +511,7 @@ class NEditor(base_editor.BaseEditor):
             self._iassistant.invoke("definitions")
 
     def _update_link(self, mouse_event):
-        if mouse_event.modifiers() == Qt.ControlModifier:
+        if mouse_event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             cursor = self.cursorForPosition(mouse_event.pos())
             text = self.word_under_cursor(cursor).selectedText()
             if self.inside_string_or_comment(cursor) or self.is_keyword(text):
@@ -520,7 +520,7 @@ class NEditor(base_editor.BaseEditor):
                 self.clear_link()
                 return
             self.show_link(cursor)
-            self.viewport().setCursor(Qt.PointingHandCursor)
+            self.viewport().setCursor(Qt.CursorShape.PointingHandCursor)
             return
 
         self.clear_link()
@@ -540,7 +540,7 @@ class NEditor(base_editor.BaseEditor):
 
     def clear_link(self):
         self._extra_selections.remove("link")
-        self.viewport().setCursor(Qt.IBeamCursor)
+        self.viewport().setCursor(Qt.CursorShape.IBeamCursor)
         self.__link_pressed = False
 
     def wheelEvent(self, event):
@@ -558,20 +558,20 @@ class NEditor(base_editor.BaseEditor):
         if self._highlighter is not None:
             self._update_link(event)
         # Restore mouse cursor if settings say hide while typing
-        if self.viewport().cursor().shape() == Qt.BlankCursor:
-            self.viewport().setCursor(Qt.IBeamCursor)
+        if self.viewport().cursor().shape() == Qt.CursorShape.BlankCursor:
+            self.viewport().setCursor(Qt.CursorShape.IBeamCursor)
         super(NEditor, self).mouseMoveEvent(event)
 
     def is_modifier(self, key_event):
         key = key_event.key()
-        modifiers = (Qt.Key_Shift, Qt.Key_Control, Qt.Key_Meta, Qt.Key_Alt)
+        modifiers = (Qt.Key.Key_Shift, Qt.Key.Key_Control, Qt.Key.Key_Meta, Qt.Key.Key_Alt)
         if key in modifiers:
             return True
         return False
 
     def keyReleaseEvent(self, event):
         self.keyReleased.emit(event)
-        if event.key() == Qt.Key_Control:
+        if event.key() == Qt.Key.Key_Control:
             self.clear_link()
         super().keyReleaseEvent(event)
 
@@ -665,7 +665,7 @@ class NEditor(base_editor.BaseEditor):
 
     def keyPressEvent(self, event):
         if not self.is_modifier(event) and settings.HIDE_MOUSE_CURSOR:
-            self.viewport().setCursor(Qt.BlankCursor)
+            self.viewport().setCursor(Qt.CursorShape.BlankCursor)
         if self.isReadOnly():
             return
         text = event.text()
@@ -674,22 +674,22 @@ class NEditor(base_editor.BaseEditor):
         event.ignore()
         # Emit a signal then plugins can do something
         self.keyPressed.emit(event)
-        if event.matches(QKeySequence.InsertParagraphSeparator):
+        if event.matches(QKeySequence.StandardKey.InsertParagraphSeparator):
             cursor = self.textCursor()
             if not self.inside_string_or_comment(cursor):
                 self._indenter.indent_block(self.textCursor())
                 self._complete_declaration()
                 return
-        if event.key() == Qt.Key_Home:
+        if event.key() == Qt.Key.Key_Home:
             self.__manage_key_home(event)
             return
-        elif event.key() == Qt.Key_Tab:
+        elif event.key() == Qt.Key.Key_Tab:
             if self.textCursor().hasSelection():
                 self._indenter.indent_selection()
             else:
                 self._indenter.indent()
             event.accept()
-        elif event.key() == Qt.Key_Backspace:
+        elif event.key() == Qt.Key.Key_Backspace:
             if not event.isAccepted():
                 if self.__smart_backspace():
                     event.accept()
@@ -747,9 +747,9 @@ class NEditor(base_editor.BaseEditor):
             start_pos, end_pos = cursor.selectionStart(), cursor.selectionEnd()
         else:
             # If no selected text, highlight current line
-            cursor.movePosition(QTextCursor.StartOfLine)
+            cursor.movePosition(QTextCursor.MoveOperation.StartOfLine)
             start_pos = cursor.position()
-            cursor.movePosition(QTextCursor.EndOfLine)
+            cursor.movePosition(QTextCursor.MoveOperation.EndOfLine)
             end_pos = cursor.position()
         # Create extra selection
         selection = extra_selection.ExtraSelection(
@@ -818,21 +818,21 @@ class NEditor(base_editor.BaseEditor):
             # Comment/uncomment blocks
             while block_start != block_end:
                 cursor.setPosition(block_start.position())
-                cursor.movePosition(QTextCursor.StartOfLine)
-                cursor.movePosition(QTextCursor.Right,
-                                    QTextCursor.MoveAnchor, min_indent)
+                cursor.movePosition(QTextCursor.MoveOperation.StartOfLine)
+                cursor.movePosition(QTextCursor.MoveOperation.Right,
+                                    QTextCursor.MoveMode.MoveAnchor, min_indent)
                 if block_start.text().lstrip():
                     if comment:
                         cursor.insertText(card)
                     else:
-                        cursor.movePosition(QTextCursor.Right,
-                                            QTextCursor.KeepAnchor,
+                        cursor.movePosition(QTextCursor.MoveOperation.Right,
+                                            QTextCursor.MoveMode.KeepAnchor,
                                             card_lenght)
                         cursor.removeSelectedText()
                 block_start = block_start.next()
 
             if not has_selection:
-                cursor.movePosition(QTextCursor.Down)
+                cursor.movePosition(QTextCursor.MoveOperation.Down)
                 self.setTextCursor(cursor)
 
 

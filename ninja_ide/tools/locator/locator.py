@@ -26,8 +26,8 @@ try:
 except BaseException:
     import queue as Queue  # lint:ok
 
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtCore import (
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtCore import (
     QObject,
     QThread,
     QDir,
@@ -251,8 +251,8 @@ class LocateSymbolsThread(QThread):
         self.get_locations()
 
     def __locate_code_in_project(self, queue_folders, nproject):
-        file_filter = QDir.Files | QDir.NoDotAndDotDot | QDir.Readable
-        dir_filter = QDir.Dirs | QDir.NoDotAndDotDot | QDir.Readable
+        file_filter = QDir.Filter.Files | QDir.Filter.NoDotAndDotDot | QDir.Filter.Readable
+        dir_filter = QDir.Filter.Dirs | QDir.Filter.NoDotAndDotDot | QDir.Filter.Readable
         while not self._cancel and not queue_folders.empty():
             current_dir = QDir(queue_folders.get())
             # Skip not readable dirs!
@@ -309,7 +309,7 @@ class LocateSymbolsThread(QThread):
                    (x.name.startswith(self._search))]
         for data in preResults:
             file_object = QFile(data[1])
-            if not file_object.open(QFile.ReadOnly):
+            if not file_object.open(QFile.OpenModeFlag.ReadOnly):
                 return
 
             stream = QTextStream(file_object)

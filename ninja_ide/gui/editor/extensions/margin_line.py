@@ -17,12 +17,12 @@
 
 """ Right margin """
 
-from PyQt5.QtGui import (
+from PyQt6.QtGui import (
     QPainter,
     QColor,
     QFontMetricsF
 )
-from PyQt5.QtCore import QRect
+from PyQt6.QtCore import QRect
 from ninja_ide.gui.editor.extensions import base
 
 

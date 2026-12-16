@@ -16,11 +16,11 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
 import difflib
-from PyQt5.QtGui import (
+from PyQt6.QtGui import (
     QPainter,
     QColor
 )
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     pyqtSlot,
     QSize,
     QTimer
@@ -67,10 +67,10 @@ class TextChangeWidget(SideWidget):
         self.__saved_markers = []
         self.__saved = False
         # Default properties
-        self.__unsaved_color = QColor(
-            resources.COLOR_SCHEME.get("editor.markarea.modified"))
-        self.__saved_color = QColor(
-            resources.COLOR_SCHEME.get("editor.markarea.saved"))
+        self.__unsaved_color = resources.get_qcolor(
+            "editor.markarea.modified")
+        self.__saved_color = resources.get_qcolor(
+            "editor.markarea.saved")
         self.__delay = 300
         # Delay Timer
         self._timer = QTimer(self)

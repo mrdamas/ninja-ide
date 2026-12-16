@@ -21,21 +21,21 @@ from __future__ import unicode_literals
 
 import os
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QGroupBox
-from PyQt5.QtWidgets import QCheckBox
-from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtWidgets import QLineEdit
-from PyQt5.QtWidgets import QStyle
-from PyQt5.QtWidgets import QToolBar
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QSizePolicy
-from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QSize
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QGroupBox
+from PyQt6.QtWidgets import QCheckBox
+from PyQt6.QtWidgets import QComboBox
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QStyle
+from PyQt6.QtWidgets import QToolBar
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize
 
 from ninja_ide import resources
 from ninja_ide import translations
@@ -98,7 +98,7 @@ class Interface(QWidget):
             translations.TR_PREFERENCES_SCREEN_CUSTOM_HDPI
         ])
         self._combo_resolution.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Fixed)
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         hbox.addWidget(self._combo_resolution)
         self._line_custom_hdpi = QLineEdit()
         self._line_custom_hdpi.setPlaceholderText("1.5")

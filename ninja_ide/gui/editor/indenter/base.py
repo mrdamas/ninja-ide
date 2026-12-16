@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtGui import QTextCursor
 from ninja_ide.core import settings
 
 
@@ -89,7 +89,7 @@ class BaseIndenter(object):
                 new_cursor = QTextCursor(start_block)
                 new_cursor.setPosition(
                     end_block.position() + len(end_block.text()),
-                    QTextCursor.KeepAnchor)
+                    QTextCursor.MoveMode.KeepAnchor)
                 self._neditor.setTextCursor(new_cursor)
             else:
                 # Indent one line

@@ -15,9 +15,9 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QPen
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QPen
 
 from ninja_ide.gui.editor.extensions import base
 from ninja_ide.gui.editor.extra_selection import ExtraSelection
@@ -56,7 +56,7 @@ class CurrentLineHighlighter(base.Extension):
 
     def __init__(self):
         super().__init__()
-        self.__background = QColor(resources.COLOR_SCHEME.get('editor.line'))
+        self.__background = resources.get_qcolor('editor.line')
         self.__background.setAlpha(20)
         self.__mode = settings.HIGHLIGHT_CURRENT_LINE_MODE
 

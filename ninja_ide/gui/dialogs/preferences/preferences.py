@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QDialog,
     QWidget,
     QVBoxLayout,
@@ -31,7 +31,7 @@ from PyQt5.QtWidgets import (
     QStackedLayout,
     QDialogButtonBox
 )
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     Qt,
     pyqtSignal,
     pyqtSlot
@@ -53,7 +53,7 @@ class Preferences(QDialog):
     savePreferences = pyqtSignal()
 
     def __init__(self, parent=None):
-        super().__init__(parent, Qt.Dialog)
+        super().__init__(parent, Qt.WindowType.Dialog)
         self.setWindowTitle(translations.TR_PREFERENCES_TITLE)
         self.setMinimumSize(900, 650)
         box = QVBoxLayout(self)
@@ -71,10 +71,10 @@ class Preferences(QDialog):
 
         self.tree = QTreeWidget()
         self.tree.header().setHidden(True)
-        self.tree.setSelectionMode(QTreeWidget.SingleSelection)
+        self.tree.setSelectionMode(QTreeWidget.SelectionMode.SingleSelection)
         self.tree.setAnimated(True)
         self.tree.header().setSectionResizeMode(
-            0, QHeaderView.ResizeToContents)
+            0, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.setFixedWidth(200)
         hbox.addWidget(self.tree)
 
@@ -88,7 +88,7 @@ class Preferences(QDialog):
 
         # Footer buttons
         button_box = QDialogButtonBox(
-            QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         box.addWidget(button_box)
 
         # Connections
@@ -118,7 +118,7 @@ class Preferences(QDialog):
             self.stacked.addWidget(area)
             index = self.stacked.indexOf(area)
             item = QTreeWidgetItem([text])
-            item.setData(0, Qt.UserRole, index)
+            item.setData(0, Qt.ItemDataRole.UserRole, index)
             self.tree.addTopLevelItem(item)
 
             # Sort Item Children
@@ -136,7 +136,7 @@ class Preferences(QDialog):
                 self.stacked.addWidget(area)
                 index = self.stacked.indexOf(area)
                 subitem = QTreeWidgetItem([text])
-                subitem.setData(0, Qt.UserRole, index)
+                subitem.setData(0, Qt.ItemDataRole.UserRole, index)
                 item.addChild(subitem)
 
         self.tree.expandAll()
@@ -144,7 +144,7 @@ class Preferences(QDialog):
 
     def _change_current(self):
         item = self.tree.currentItem()
-        index = item.data(0, Qt.UserRole)
+        index = item.data(0, Qt.ItemDataRole.UserRole)
         self.stacked.setCurrentIndex(index)
         self._header_label.setText(item.text(0))
 

@@ -17,13 +17,13 @@
 
 import sys
 
-from PyQt5.QtWidgets import QSplashScreen
+from PyQt6.QtWidgets import QSplashScreen
 
-from PyQt5.QtGui import QPixmap
-from PyQt5.QtGui import QIcon
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtGui import QIcon
 
-from PyQt5.QtCore import QCoreApplication
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtCore import Qt
 
 from ninja_ide import resources
 from ninja_ide.core import ipc
@@ -46,7 +46,7 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
 
     def _add_splash(message):
         splash.showMessage(
-            message, Qt.AlignTop | Qt.AlignRight | Qt.AlignAbsolute, Qt.black)
+            message, Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignAbsolute, Qt.GlobalColor.black)
         QCoreApplication.processEvents()
 
     QCoreApplication.setOrganizationName('NINJA-IDE')
@@ -67,7 +67,7 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
 
     # Create and display the splash screen
     splash_pix = QPixmap(":img/splash")
-    splash = QSplashScreen(splash_pix, Qt.WindowStaysOnTopHint)
+    splash = QSplashScreen(splash_pix, Qt.WindowType.WindowStaysOnTopHint)
     splash.setMask(splash_pix.mask())
     splash.show()
 
@@ -169,7 +169,7 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
 
 def load_fonts():
     import os
-    from PyQt5.QtGui import QFontDatabase
+    from PyQt6.QtGui import QFontDatabase
 
     fonts = [f for f in os.listdir(resources.FONTS)
              if f.endswith(".ttf")]

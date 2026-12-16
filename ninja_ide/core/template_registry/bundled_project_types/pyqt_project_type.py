@@ -16,7 +16,7 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
 import os
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWizardPage,
     QVBoxLayout,
     QFrame,
@@ -33,7 +33,7 @@ from ninja_ide.tools import json_manager
 
 MAIN = """
 import sys
-from PyQt5.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication
 from {module} import {classname}
 
 
@@ -41,12 +41,12 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     widget = {classname}()
     widget.show()
-    sys.exit(app.exec_())
+    sys.exit(app.exec())
 
 """
 
 WIDGET = """
-from PyQt5.QtWidgets import {baseclass}
+from PyQt6.QtWidgets import {baseclass}
 
 
 class {classname}({baseclass}):
@@ -111,7 +111,7 @@ class SecondPage(QWizardPage):
             translations.TR_WIZARD_PYQT_PROJECT_SUBTITLE_SECOND_PAGE)
         vbox = QVBoxLayout(self)
         frame = QFrame(self)
-        frame.setFrameShape(QFrame.StyledPanel)
+        frame.setFrameShape(QFrame.Shape.StyledPanel)
         vbox.addWidget(frame)
         # Fields
         fields_box = QGridLayout(frame)

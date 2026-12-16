@@ -15,20 +15,20 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QDialog,
     QWidget,
     QVBoxLayout,
     QHBoxLayout
 )
-from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import (
+from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import (
     pyqtSignal,
     QModelIndex,
     QAbstractItemModel,
     Qt
 )
-from PyQt5.QtQuickWidgets import QQuickWidget
+from PyQt6.QtQuickWidgets import QQuickWidget
 from ninja_ide.core import settings
 from ninja_ide import resources
 from ninja_ide.gui.ide import IDE
@@ -43,7 +43,7 @@ class ErrorsWidget(QDialog):
     undockWidget = pyqtSignal('PyQt_PyObject')
 
     def __init__(self, parent=None):
-        super().__init__(parent, Qt.WindowStaysOnTopHint)
+        super().__init__(parent, Qt.WindowType.WindowStaysOnTopHint)
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 0, 0, 0)
         box.setSpacing(0)
@@ -95,7 +95,7 @@ class ErrorsList(QWidget):
         warn_bug_colors["warning"] = resources.COLOR_SCHEME.get("editor.pep8")
         warn_bug_colors["bug"] = resources.COLOR_SCHEME.get("editor.checker")
         self.view.rootContext().setContextProperty("colors", warn_bug_colors)
-        self.view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        self.view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         self.view.setSource(ui_tools.get_qml_resource("ErrorsList.qml"))
         self._root = self.view.rootObject()
         vbox = QVBoxLayout(self)
@@ -137,15 +137,15 @@ class ModelWarningsErrors(QAbstractItemModel):
         if not index.isValid():
             return
         if not index.parent().isValid() and index.row() == 0:
-            if role == Qt.DisplayRole:
+            if role == Qt.ItemDataRole.DisplayRole:
                 if self.rowCount(index) > 1:
                     return '<Select Symbol>'
                 return '<No Symbols>'
             return
 
-        if role == Qt.DisplayRole:
+        if role == Qt.ItemDataRole.DisplayRole:
             return self.__data[index.row() - 1][1][0]
-        elif role == Qt.DecorationRole:
+        elif role == Qt.ItemDataRole.DecorationRole:
             _type = self.__data[index.row() - 1][1][1]
             if _type == 'f':
                 icon = QIcon(":img/function")

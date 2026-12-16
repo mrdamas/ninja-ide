@@ -15,10 +15,10 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QSplitter
+from PyQt6.QtWidgets import QSplitter
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide.gui.main_panel import combo_editor
 
@@ -28,7 +28,7 @@ class DynamicSplitter(QSplitter):
     closeDynamicSplit = pyqtSignal("PyQt_PyObject", "PyQt_PyObject")
     needUpdateSizes = pyqtSignal()
 
-    def __init__(self, orientation=Qt.Horizontal):
+    def __init__(self, orientation=Qt.Orientation.Horizontal):
         super().__init__(orientation)
         self.setOpaqueResize(False)
 
@@ -78,7 +78,7 @@ class DynamicSplitter(QSplitter):
 
     def _get_sizes(self, widget, orientation):
         sizes = [1, 1]
-        if orientation == Qt.Vertical:
+        if orientation == Qt.Orientation.Vertical:
             height = widget.height() / 2
             sizes = [height, height]
         else:

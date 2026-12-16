@@ -15,14 +15,14 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QSizePolicy
-from PyQt5.QtWidgets import QStyleOption
-from PyQt5.QtWidgets import QStyle
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QStyleOption
+from PyQt6.QtWidgets import QStyle
 
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QColor
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QColor
 
 from ninja_ide.tools import ui_tools
 from ninja_ide.gui.ide import IDE
@@ -33,7 +33,7 @@ class ToolBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("toolbar")
-        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         self._action_layout = QVBoxLayout()
         self._action_layout.setContentsMargins(0, 0, 0, 0)
         spacer = QVBoxLayout(self)
@@ -50,7 +50,7 @@ class ToolBar(QWidget):
         opt = QStyleOption()
         opt.initFrom(self)
         painter = QPainter(self)
-        self.style().drawPrimitive(QStyle.PE_Widget, opt, painter, self)
+        self.style().drawPrimitive(QStyle.PrimitiveElement.PE_Widget, opt, painter, self)
 
 
 class NToolBar(QWidget):
@@ -101,7 +101,7 @@ class ActionBar(QWidget):
         opt = QStyleOption()
         opt.initFrom(self)
         painter = QPainter(self)
-        self.style().drawPrimitive(QStyle.PE_Widget, opt, painter, self)
+        self.style().drawPrimitive(QStyle.PrimitiveElement.PE_Widget, opt, painter, self)
 
     def minimumSizeHint(self):
         return self.sizeHint()

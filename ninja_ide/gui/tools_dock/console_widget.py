@@ -15,18 +15,18 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QMenu
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QMenu
 
-from PyQt5.QtGui import QTextCursor
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QFontMetrics
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QKeyEvent
+from PyQt6.QtGui import QTextCursor
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QFontMetrics
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QKeyEvent
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QSize
-from PyQt5.QtCore import QEvent
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize
+from PyQt6.QtCore import QEvent
 
 from ninja_ide import translations
 from ninja_ide import resources
@@ -67,8 +67,7 @@ class ConsoleSideBar(QWidget):
         self._console_widget = console_widget
         self.setFixedHeight(self._console_widget.height())
         self.user_data = console_widget.user_data
-        self._background_color = QColor(
-            resources.COLOR_SCHEME.get("editor.background"))
+        self._background_color = resources.get_qcolor("editor.background")
         console_widget.updateRequest.connect(self.update)
 
     def paintEvent(self, event):
@@ -76,7 +75,7 @@ class ConsoleSideBar(QWidget):
         rect = event.rect()
         rect.setWidth(self.__width())
         painter.fillRect(rect, self._background_color)
-        painter.setPen(Qt.white)
+        painter.setPen(Qt.GlobalColor.white)
 
         font = self._console_widget.font()
         painter.setFont(font)
@@ -87,18 +86,18 @@ class ConsoleSideBar(QWidget):
             data = self.user_data(block)
             prompt = data.get("prompt")
             text = self.PROMPT_IN
-            color = Qt.white
+            color = Qt.GlobalColor.white
             if prompt is not None:
                 if prompt == self.PROMPT_INCOMPLETE:
                     text = self.PROMPT_INCOMPLETE
-                    color = Qt.yellow
+                    color = Qt.GlobalColor.yellow
                 else:
                     text = self.PROMPT_OUT
-                    color = Qt.gray
+                    color = Qt.GlobalColor.gray
 
             painter.setPen(color)
             painter.drawText(0, top, width, height,
-                             Qt.AlignCenter, text)
+                             Qt.AlignmentFlag.AlignCenter, text)
 
     def sizeHint(self):
         return QSize(self.__width(), 0)
@@ -126,7 +125,7 @@ class ConsoleWidget(base_editor.BaseEditor):
         self.setUndoRedoEnabled(False)
         self.setCursorWidth(10)
         self.setFrameShape(0)
-        self.moveCursor(QTextCursor.EndOfLine)
+        self.moveCursor(QTextCursor.MoveOperation.EndOfLine)
         self.__incomplete = False
         # History
         self._history_index = 0
@@ -150,15 +149,15 @@ class ConsoleWidget(base_editor.BaseEditor):
         self.setViewportMargins(self.sidebar.sizeHint().width(), 0, 0, 0)
         # Key operations
         self._key_operations = {
-            Qt.Key_Enter: self.__manage_enter,
-            Qt.Key_Return: self.__manage_enter,
-            Qt.Key_Left: self.__manage_left,
-            Qt.Key_Up: self.__up_pressed,
-            Qt.Key_Down: self.__down_pressed,
-            Qt.Key_Home: self.__manage_home,
-            Qt.Key_Backspace: self.__manage_backspace
+            Qt.Key.Key_Enter: self.__manage_enter,
+            Qt.Key.Key_Return: self.__manage_enter,
+            Qt.Key.Key_Left: self.__manage_left,
+            Qt.Key.Key_Up: self.__up_pressed,
+            Qt.Key.Key_Down: self.__down_pressed,
+            Qt.Key.Key_Home: self.__manage_home,
+            Qt.Key.Key_Backspace: self.__manage_backspace
         }
-        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._context_menu)
 
         _ToolsDock.register_widget("Interpreter", self)
@@ -176,14 +175,14 @@ class ConsoleWidget(base_editor.BaseEditor):
         paste_action.triggered.connect(self._paste)
         clear_action.triggered.connect(self.clear)
 
-        menu.exec_(self.mapToGlobal(pos))
+        menu.exec(self.mapToGlobal(pos))
 
     def _cut(self):
-        event = QKeyEvent(QEvent.KeyPress, Qt.Key_X, Qt.ControlModifier, "x")
+        event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_X, Qt.KeyboardModifier.ControlModifier, "x")
         self.keyPressEvent(event)
 
     def _paste(self):
-        self.moveCursor(QTextCursor.End)
+        self.moveCursor(QTextCursor.MoveOperation.End)
         self.paste()
 
     def install_widget(self):
@@ -229,28 +228,28 @@ class ConsoleWidget(base_editor.BaseEditor):
         self._history_index = len(self._history)
 
     def _set_command(self, command):
-        self.moveCursor(QTextCursor.End)
+        self.moveCursor(QTextCursor.MoveOperation.End)
         cursor = self.textCursor()
-        cursor.movePosition(QTextCursor.StartOfLine)
-        cursor.movePosition(QTextCursor.EndOfLine, QTextCursor.KeepAnchor)
+        cursor.movePosition(QTextCursor.MoveOperation.StartOfLine)
+        cursor.movePosition(QTextCursor.MoveOperation.EndOfLine, QTextCursor.MoveMode.KeepAnchor)
         cursor.insertText(command)
 
     def __manage_home(self, event):
-        if event.modifiers() == Qt.ShiftModifier:
-            self.set_cursor_position(0, QTextCursor.KeepAnchor)
+        if event.modifiers() == Qt.KeyboardModifier.ShiftModifier:
+            self.set_cursor_position(0, QTextCursor.MoveMode.KeepAnchor)
         else:
             self.set_cursor_position(0)
         return True
 
-    def set_cursor_position(self, position, mode=QTextCursor.MoveAnchor):
-        self.moveCursor(QTextCursor.StartOfLine, mode)
+    def set_cursor_position(self, position, mode=QTextCursor.MoveMode.MoveAnchor):
+        self.moveCursor(QTextCursor.MoveOperation.StartOfLine, mode)
         for i in range(position):
-            self.moveCursor(QTextCursor.Right, mode)
+            self.moveCursor(QTextCursor.MoveOperation.Right, mode)
 
     def __manage_backspace(self, event):
         cursor = self.textCursor()
         selected_text = cursor.selectedText()
-        cursor.movePosition(QTextCursor.StartOfLine, QTextCursor.KeepAnchor)
+        cursor.movePosition(QTextCursor.MoveOperation.StartOfLine, QTextCursor.MoveMode.KeepAnchor)
         selected_text = cursor.selectedText()
         if selected_text == self.document().lastBlock():
             self.textCursor().removeSelectedText()
@@ -264,7 +263,7 @@ class ConsoleWidget(base_editor.BaseEditor):
             start, end = cursor.selectionStart(), cursor.selectionEnd()
             if cursor.hasSelection() and (end < begin_last_block) or (
                     start < begin_last_block):
-                self.moveCursor(QTextCursor.End)
+                self.moveCursor(QTextCursor.MoveOperation.End)
 
     def __manage_enter(self, event):
         """After enter or return pressed"""
@@ -272,7 +271,7 @@ class ConsoleWidget(base_editor.BaseEditor):
         self._write_command()
         if not self.__incomplete:
             self.textCursor().insertBlock()
-        self.moveCursor(QTextCursor.End)
+        self.moveCursor(QTextCursor.MoveOperation.End)
         return True
 
     def _write_command(self):
@@ -307,7 +306,7 @@ class ConsoleWidget(base_editor.BaseEditor):
         super().keyPressEvent(event)
 
     def wheelEvent(self, event):
-        if event.modifiers() == Qt.ControlModifier:
+        if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             delta = event.angleDelta().y() / 120.
             if delta != 0:
                 self.zoom(delta)

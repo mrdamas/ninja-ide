@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     QObject,
     QDir,
     pyqtSignal
@@ -121,7 +121,7 @@ class NProject(QObject):
     def model(self, model):
         self.__model = model
         self.__model.setFilter(
-            QDir.AllDirs | QDir.NoDotAndDotDot | QDir.AllEntries)
+            QDir.Filter.AllDirs | QDir.Filter.NoDotAndDotDot | QDir.Filter.AllEntries)
         self.__model.setNameFilters(self.extensions)
 
     @model.deleter

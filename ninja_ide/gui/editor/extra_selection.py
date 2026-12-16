@@ -15,8 +15,8 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QTextEdit
-from PyQt5.QtGui import (
+from PyQt6.QtWidgets import QTextEdit
+from PyQt6.QtGui import (
     QTextCursor,
     QColor,
     QPen,
@@ -36,19 +36,19 @@ class ExtraSelection(QTextEdit.ExtraSelection):
         if start_pos is not None:
             self.cursor.setPosition(start_pos)
         if end_pos is not None:
-            self.cursor.setPosition(end_pos, QTextCursor.KeepAnchor)
+            self.cursor.setPosition(end_pos, QTextCursor.MoveMode.KeepAnchor)
         if start_line is not None:
-            self.cursor.movePosition(QTextCursor.Start,
-                                     QTextCursor.MoveAnchor)
-            self.cursor.movePosition(QTextCursor.Down,
-                                     QTextCursor.MoveAnchor, start_line)
-            self.cursor.movePosition(QTextCursor.Right,
-                                     QTextCursor.MoveAnchor, col_end - 1)
-            self.cursor.movePosition(QTextCursor.Left,
-                                     QTextCursor.KeepAnchor,
+            self.cursor.movePosition(QTextCursor.MoveOperation.Start,
+                                     QTextCursor.MoveMode.MoveAnchor)
+            self.cursor.movePosition(QTextCursor.MoveOperation.Down,
+                                     QTextCursor.MoveMode.MoveAnchor, start_line)
+            self.cursor.movePosition(QTextCursor.MoveOperation.Right,
+                                     QTextCursor.MoveMode.MoveAnchor, col_end - 1)
+            self.cursor.movePosition(QTextCursor.MoveOperation.Left,
+                                     QTextCursor.MoveMode.KeepAnchor,
                                      col_end - col_start)
 
-    def set_underline(self, color, style=QTextCharFormat.DashUnderline):
+    def set_underline(self, color, style=QTextCharFormat.UnderlineStyle.DashUnderline):
         if isinstance(color, str):
             color = QColor(color)
         self.format.setUnderlineStyle(style)
@@ -65,7 +65,7 @@ class ExtraSelection(QTextEdit.ExtraSelection):
         self.format.setBackground(color)
 
     def set_outline(self, color):
-        self.format.setProperty(QTextFormat.OutlinePen, QPen(QColor(color)))
+        self.format.setProperty(QTextFormat.Property.OutlinePen, QPen(QColor(color)))
 
     def set_full_width(self):
-        self.format.setProperty(QTextFormat.FullWidthSelection, True)
+        self.format.setProperty(QTextFormat.Property.FullWidthSelection, True)

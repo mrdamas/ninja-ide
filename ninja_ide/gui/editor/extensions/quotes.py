@@ -1,13 +1,13 @@
-from PyQt5.QtGui import QTextCursor
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
+from PyQt6.QtCore import Qt
 from ninja_ide.gui.editor.extensions import base
 
 
 class AutocompleteQuotes(base.Extension):
 
     QUOTES = {
-        Qt.Key_QuoteDbl: '"',
-        Qt.Key_Apostrophe: "'"
+        Qt.Key.Key_QuoteDbl: '"',
+        Qt.Key.Key_Apostrophe: "'"
     }
 
     def install(self):
@@ -29,7 +29,7 @@ class AutocompleteQuotes(base.Extension):
         chars = None
         for i in range(nchars):
             if not cursor.atBlockStart():
-                cursor.movePosition(QTextCursor.Left, QTextCursor.KeepAnchor)
+                cursor.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor)
                 chars = cursor.selectedText()
         return chars
 
@@ -42,19 +42,19 @@ class AutocompleteQuotes(base.Extension):
             text = self._neditor.selected_text()
             cursor.insertText("{0}{1}{0}".format(char, text))
             # Keep selection
-            cursor.movePosition(QTextCursor.Left, QTextCursor.MoveAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.MoveAnchor)
             cursor.movePosition(
-                QTextCursor.Left, QTextCursor.KeepAnchor, len(text))
+                QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor, len(text))
         elif self._neditor.get_right_character() == char:
             cursor.movePosition(
-                QTextCursor.NextCharacter, QTextCursor.KeepAnchor)
+                QTextCursor.MoveOperation.NextCharacter, QTextCursor.MoveMode.KeepAnchor)
             cursor.clearSelection()
         elif three == char * 3:
             cursor.insertText(char * 3)
-            cursor.movePosition(QTextCursor.Left, QTextCursor.MoveAnchor, 3)
+            cursor.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.MoveAnchor, 3)
         elif two == char * 2:
             cursor.insertText(char)
         else:
             cursor.insertText(char * 2)
-            cursor.movePosition(QTextCursor.PreviousCharacter)
+            cursor.movePosition(QTextCursor.MoveOperation.PreviousCharacter)
         self._neditor.setTextCursor(cursor)

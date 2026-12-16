@@ -18,16 +18,15 @@
 from __future__ import absolute_import
 from __future__ import unicode_literals
 
-from PyQt4.QtGui import QWidget
-from PyQt4.QtGui import QVBoxLayout
-from PyQt4.QtGui import QGroupBox
-from PyQt4.QtGui import QCheckBox
-from PyQt4.QtGui import QGridLayout
-from PyQt4.QtGui import QSpacerItem
-from PyQt4.QtGui import QSizePolicy
-from PyQt4.QtGui import QKeySequence
-from PyQt4.QtCore import Qt
-from PyQt4.QtCore import SIGNAL
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QGroupBox
+from PyQt6.QtWidgets import QCheckBox
+from PyQt6.QtWidgets import QGridLayout
+from PyQt6.QtWidgets import QSpacerItem
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide import resources
@@ -63,17 +62,17 @@ class EditorCompletion(QWidget):
         self._checkCompleteDeclarations = QCheckBox(
             translations.TR_PREF_EDITOR_COMPLETE_DECLARATIONS.format(
                 resources.get_shortcut("Complete-Declarations").toString(
-                    QKeySequence.NativeText)))
+                    QKeySequence.SequenceFormat.NativeText)))
         self._checkCompleteDeclarations.setChecked(
             settings.COMPLETE_DECLARATIONS)
         formClose.addWidget(self._checkParentheses, 1, 1,
-                            alignment=Qt.AlignTop)
-        formClose.addWidget(self._checkKeys, 1, 2, alignment=Qt.AlignTop)
-        formClose.addWidget(self._checkBrackets, 2, 1, alignment=Qt.AlignTop)
+                            alignment=Qt.AlignmentFlag.AlignTop)
+        formClose.addWidget(self._checkKeys, 1, 2, alignment=Qt.AlignmentFlag.AlignTop)
+        formClose.addWidget(self._checkBrackets, 2, 1, alignment=Qt.AlignmentFlag.AlignTop)
         formClose.addWidget(self._checkSimpleQuotes, 2, 2,
-                            alignment=Qt.AlignTop)
+                            alignment=Qt.AlignmentFlag.AlignTop)
         formClose.addWidget(self._checkDoubleQuotes, 3, 1,
-                            alignment=Qt.AlignTop)
+                            alignment=Qt.AlignmentFlag.AlignTop)
         vbox.addWidget(groupBoxClose)
 
         groupBoxCode = QGroupBox(translations.TR_PREF_EDITOR_CODE_COMPLETION)
@@ -83,14 +82,14 @@ class EditorCompletion(QWidget):
             translations.TR_PREF_EDITOR_ACTIVATE_COMPLETION)
         self._checkCodeDot.setChecked(settings.CODE_COMPLETION)
         formCode.addWidget(self._checkCompleteDeclarations, 5, 1,
-                           alignment=Qt.AlignTop)
+                           alignment=Qt.AlignmentFlag.AlignTop)
 
-        formCode.addWidget(self._checkCodeDot, 6, 1, alignment=Qt.AlignTop)
+        formCode.addWidget(self._checkCodeDot, 6, 1, alignment=Qt.AlignmentFlag.AlignTop)
         vbox.addWidget(groupBoxCode)
-        vbox.addItem(QSpacerItem(0, 10, QSizePolicy.Expanding,
-                                 QSizePolicy.Expanding))
+        vbox.addItem(QSpacerItem(0, 10, QSizePolicy.Policy.Expanding,
+                                 QSizePolicy.Policy.Expanding))
 
-        self.connect(self._preferences, SIGNAL("savePreferences()"), self.save)
+        self._preferences.savePreferences.connect(self.save)
 
     def save(self):
         qsettings = IDE.ninja_settings()

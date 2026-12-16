@@ -20,15 +20,16 @@ from sys import builtin_module_names
 
 from pkgutil import iter_modules
 
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QGridLayout
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QLineEdit
-from PyQt5.QtWidgets import QCompleter
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtWidgets import QSpinBox
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QGridLayout
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QCompleter
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QSpinBox
 
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide import translations
 from ninja_ide.tools import introspection
@@ -55,7 +56,7 @@ class FromImportDialog(QDialog):
     """From Import dialog class."""
 
     def __init__(self, editorWidget, parent=None):
-        QDialog.__init__(self, parent, Qt.Dialog | Qt.FramelessWindowHint)
+        QDialog.__init__(self, parent, Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         self.setWindowTitle('from ... import ...')
         self._editorWidget = editorWidget
 
@@ -117,8 +118,8 @@ class FromImportDialog(QDialog):
             importLine += "  # " + importComment
 
         cursor = self._editorWidget.textCursor()
-        cursor.movePosition(cursor.Start)
-        cursor.movePosition(cursor.Down,
-                            cursor.MoveAnchor, self._insertAt.value() - 1)
+        cursor.movePosition(QTextCursor.MoveOperation.Start)
+        cursor.movePosition(QTextCursor.MoveOperation.Down,
+                            QTextCursor.MoveMode.MoveAnchor, self._insertAt.value() - 1)
         cursor.insertText(importLine + "\n")
         self.close()
