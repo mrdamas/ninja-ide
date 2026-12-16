@@ -779,11 +779,13 @@ class IDE(QMainWindow):
         self._shuriken_timer.timeout.connect(self._spin_shuriken)
 
     def _spin_shuriken(self):
+        from PyQt6.QtGui import QIcon
         self._shuriken_angle = (self._shuriken_angle + 24) % 360
         self._ai_pill.setIcon(QIcon(self._shuriken_pixmap(self._shuriken_angle)))
 
     def _ask_the_ninja(self):
         """Pill click: spin the shuriken while 'thinking' (panel IA = Fase 3)."""
+        from PyQt6.QtCore import QTimer
         self._shuriken_timer.start()
         bar = self.statusBar()
         if bar is not None:
