@@ -43,7 +43,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt -r requirements-dev.txt
-          pip install pyinstaller
+          # Pillow: PyInstaller solo acepta .ico en Windows (y .icns en macOS);
+          # con Pillow convierte icon.png automaticamente.
+          pip install pyinstaller pillow
 
       - name: Suite de pruebas
         run: pytest ninja_tests -q
