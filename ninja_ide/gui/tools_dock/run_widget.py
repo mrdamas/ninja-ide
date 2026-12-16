@@ -472,7 +472,8 @@ class OutputWidget(QPlainTextEdit):
     def __init__(self, parent):
         super(OutputWidget, self).__init__(parent)
         self._parent = parent
-        self.setWordWrapMode(0)
+        from PyQt6.QtGui import QTextOption
+        self.setWordWrapMode(QTextOption.WrapMode.WordWrap)
         self.setMouseTracking(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setUndoRedoEnabled(False)
