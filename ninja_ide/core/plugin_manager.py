@@ -14,6 +14,36 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
+"""NINJA-IDE Plugin Manager.
+
+A plugin is described by a my_plugin.plugin descriptor file::
+
+    {
+      "module": "my_plugin",
+      "class": "MyPluginExample",
+      "authors": "Martin Alderete <malderete@gmail.com>",
+      "version": "0.1",
+      "description": "Este plugin es de prueba"
+    }
+
+Example plugin::
+
+    class MyPluginExample(Plugin):
+
+        def initialize(self):
+            # Configure the plugin using the NINJA-IDE API!!!
+            self.editor_s = self.service_locator.get_service('editor')
+            self.toolbar_s = self.service_locator.get_service('toolbar')
+            self.toolbar_s.add_action(QAction(...........))
+            self.appmenu_s = self.service_locator.get_service('appmenu')
+            self.appmenu_s.add_menu(QMenu(......))
+            # connect events!
+            self.editor_s.editorKeyPressEvent.connect(
+                self.my_plugin_key_pressed)
+
+        def my_plugin_key_pressed(self, ...):
+            print('se apreto alguna tecla en el ide...')
+"""
 
 from __future__ import absolute_import
 from __future__ import unicode_literals
@@ -52,34 +82,6 @@ class ServiceLocator(object):
         return list(self.__services.keys())
 
 
-'''
-NINJA-IDE Plugin
-my_plugin.plugin
-
-{
-  "module": "my_plugin",
-  "class": "MyPluginExample",
-  "authors": "Martin Alderete <malderete@gmail.com>",
-  "version": "0.1",
-  "description": "Este plugin es de prueba"
-}
-
-class MyPluginExample(Plugin):
-
-    def initialize(self):
-        #Configure the plugin using the NINJA-IDE API!!!
-        self.editor_s = self.service_locator.get_service('editor')
-        self.toolbar_s = self.service_locator.get_service('toolbar')
-        self.toolbar_s.add_action(QAction(...........))
-        self.appmenu_s = self.service_locator.get_service('appmenu')
-        self.appmenu_s.add_menu(QMenu(......))
-        #connect events!
-        self.editor_s.editorKeyPressEvent.connect(self.my_plugin_key_pressed)
-
-    def my_plugin_key_pressed(self, ...):
-        print 'se apreto alguna tecla en el ide...'
-
-'''
 ###############################################################################
 # NINJA-IDE Plugin Manager
 ###############################################################################
