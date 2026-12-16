@@ -201,9 +201,13 @@ class NFile(QObject):
         # Qt6: QTextStream.setCodec()/codec() were removed; encode with
         # Python's codec registry instead (same resulting bytes).
         encoded_stream = content.encode(encoding or "UTF-8")
-        f.write(encoded_stream)
-        f.flush()
-        f.close()
+        try:
+            f.write(encoded_stream)
+            f.flush()
+        finally:
+            # Close the handle before shutil.move: on Windows an open QFile
+            # keeps the file locked and the move/replace fails.
+            f.close()
         # SIGNAL: Will save (temp, definitive) to warn folder to do something
         self.willSave.emit(swap_save_path, save_path)
         self.__mtime = os.path.getmtime(swap_save_path)
@@ -238,7 +242,7 @@ class NFile(QObject):
             raise NinjaNoFileNameException("I am asked to read a file "
                                            "but no one told me from where")
         try:
-            with open(open_path, 'r') as f:
+            with open(open_path, 'r', encoding='utf-8') as f:
                 content = f.read()
         except (IOError, UnicodeDecodeError) as reason:
             raise NinjaIOException(reason)

@@ -67,7 +67,7 @@ def create_init_file(folderName):
     name = os.path.join(folderName, '__init__.py')
     if file_exists(name):
         raise NinjaFileExistsException(name)
-    f = open(name, 'w')
+    f = open(name, 'w', encoding='utf-8')
     f.flush()
     f.close()
 
@@ -86,12 +86,12 @@ def create_init_file_complete(folderName):
     files = sorted(filter(patExt.match, files))
     imports_ = []
     for f in files:
-        read = open(os.path.join(folderName, f), 'r')
+        read = open(os.path.join(folderName, f), 'r', encoding='utf-8')
         imp = [re.split('\\s|\\(', line)[1] for line in read.readlines()
                if patDef.match(line) or patClass.match(line)]
         imports_ += ['from ' + f[:-3] + ' import ' + i for i in imp]
     name = os.path.join(folderName, '__init__.py')
-    fi = open(name, 'w')
+    fi = open(name, 'w', encoding='utf-8')
     for import_ in imports_:
         fi.write(import_ + '\n')
     fi.flush()
@@ -161,7 +161,7 @@ def get_file_encoding(content):
 def read_file_content(fileName):
     """Read a file content, this function is used to load Editor content."""
     try:
-        with open(fileName, 'r') as f:
+        with open(fileName, 'r', encoding='utf-8') as f:
             content = f.read()
     except IOError as reason:
         raise NinjaIOException(reason)

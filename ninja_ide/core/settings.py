@@ -39,15 +39,22 @@ from ninja_ide import resources
 IS_WINDOWS = IS_MAC_OS = False
 
 
-OS_KEY = "Ctrl"
+def os_key_for(platform):
+    """Primary modifier label used to compose shortcut strings.
+
+    PyQt6 raises TypeError on QKeySequence(Qt.Modifier.CTRL) (bare modifier
+    flags are not a valid QKeySequence argument). OS_KEY is only used as the
+    text fragment of shortcut strings ("Ctrl+O"), so a plain per-platform
+    label is the right format.
+    """
+    return "Cmd" if platform == "darwin" else "Ctrl"
+
+
+OS_KEY = os_key_for(sys.platform)
 # Font
 FONT = QFont("Source Code Pro")
 if sys.platform == "darwin":
-    from PyQt6.QtGui import QKeySequence
-    from PyQt6.QtCore import Qt
-
     FONT = QFont("Monaco")
-    OS_KEY = QKeySequence(Qt.Modifier.CTRL).toString(QKeySequence.SequenceFormat.NativeText)
     IS_MAC_OS = True
 elif sys.platform == "win32":
     FONT = QFont("Courier")
