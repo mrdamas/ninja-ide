@@ -119,13 +119,18 @@ def test_copy_flag_saves_to_path_only():
 
 
 def test_file_is_read_properly():
-    to_load_file = tempfile.NamedTemporaryFile()
     load_text = "Something to load"
-    to_load_file.write(load_text.encode())
-    to_load_file.seek(0)
-    a_nfile = nfile.NFile(to_load_file.name)
-    content = a_nfile.read()
-    assert content == load_text
+    # Windows no permite reabrir un NamedTemporaryFile mientras su handle
+    # sigue abierto: cerrar la escritura (context manager) antes de leer.
+    with tempfile.NamedTemporaryFile(delete=False) as to_load_file:
+        temp_name = to_load_file.name
+        to_load_file.write(load_text.encode())
+    try:
+        a_nfile = nfile.NFile(temp_name)
+        content = a_nfile.read()
+        assert content == load_text
+    finally:
+        os.remove(temp_name)
 
 
 def test_file_read_blows_when_nonexistent_path():
