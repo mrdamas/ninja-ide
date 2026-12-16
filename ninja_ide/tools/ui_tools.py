@@ -242,7 +242,7 @@ class ToolBar(QWidget):
         event.accept()
         for index in range(len(self)):
             rect = self._tab_rect(index)
-            if rect.contains(event.pos()):
+            if rect.contains(event.position().toPoint()):
                 if self._is_enabled(index):
                     self.__current_index = index
                     self.update()
@@ -253,7 +253,7 @@ class ToolBar(QWidget):
         new_hover = -1
         for index in range(len(self)):
             area = self._tab_rect(index)
-            if area.contains(event.pos()):
+            if area.contains(event.position().toPoint()):
                 new_hover = index
                 break
 
@@ -277,7 +277,7 @@ class ToolBar(QWidget):
     def _tab_rect(self, index):
         sh = self._tab_size_hint()
         if sh.height() * len(self.__tabs) > self.height():
-            sh.setHeight(self.height() / len(self.__tabs))
+            sh.setHeight(self.height() // len(self.__tabs))
         return QRect(0, index * sh.height(), sh.width(), sh.height())
 
     def _tab_size_hint(self, minimum=False):

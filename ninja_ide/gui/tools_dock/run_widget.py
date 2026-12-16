@@ -522,7 +522,7 @@ class OutputWidget(QPlainTextEdit):
         self.go_to_error(event)
 
     def mouseMoveEvent(self, event):
-        cursor = self.cursorForPosition(event.pos())
+        cursor = self.cursorForPosition(event.position().toPoint())
         text = cursor.block().text()
         if text:
             if self.patLink.match(text):
@@ -533,7 +533,7 @@ class OutputWidget(QPlainTextEdit):
 
     def go_to_error(self, event):
         """Resolve the link and take the user to the error line."""
-        cursor = self.cursorForPosition(event.pos())
+        cursor = self.cursorForPosition(event.position().toPoint())
         text = cursor.block().text()
         if self.patLink.match(text):
             file_path, lineno = self._parse_traceback(text)

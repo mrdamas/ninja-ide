@@ -145,11 +145,12 @@ class CodeFoldingWidget(side_area.SideWidget):
                 line_rect = line.naturalTextRect().translated(offset.x(), top)
                 bottom = line_rect.bottom()
                 painter.drawLine(
-                    line_rect.x(), bottom, line_rect.width(), bottom)
+                    int(line_rect.x()), int(bottom),
+                    int(line_rect.width()), int(bottom))
 
     def __block_under_mouse(self, event):
         """Returns QTextBlock under mouse"""
-        posy = event.pos().y()
+        posy = event.position().toPoint().y()
         height = self._neditor.fontMetrics().height()
         for top, _, block in self._neditor.visible_blocks:
             if posy >= top and posy <= top + height:
