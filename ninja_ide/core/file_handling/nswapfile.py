@@ -128,7 +128,7 @@ class NSwapFile(QObject):
         if os.path.exists(self.filename()):
             logger.debug("Reloaded...")
             self.__dirty = True
-            with open(self.filename()) as fp:
+            with open(self.filename(), encoding='utf-8') as fp:
                 content = fp.read()
             self._neditable.editor.text = content
             self._neditable.document.setModified(True)
