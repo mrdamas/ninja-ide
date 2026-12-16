@@ -445,18 +445,14 @@ class ProjectTreeColumn(QDialog):
 
 
 class TreeProjectsWidget(QTreeView):
+    """Tree view of the projects opened in the IDE.
+
+    Signals:
+    closeProject(PyQt_PyObject): emitted with the project to close.
+    """
 
     # Signals
     closeProject = pyqtSignal('PyQt_PyObject')
-    """
-    runProject()
-    setActiveProject(PyQt_PyObject)
-    closeProject(QString)
-    closeFilesFromProjectClosed(QString)
-    addProjectToConsole(QString)
-    removeProjectFromConsole(QString)
-    projectPropertiesUpdated(QTreeWidgetItem)
-    """
 
     # Extra context menu 'all' indicate a menu for ALL LANGUAGES!
     extra_menus = {'all': []}
