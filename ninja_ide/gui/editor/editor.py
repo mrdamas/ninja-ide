@@ -24,7 +24,9 @@ from PyQt6.QtWidgets import QFrame
 from PyQt6.QtWidgets import QToolTip
 
 from PyQt6.QtGui import QTextCursor
+from PyQt6.QtGui import QFont
 from PyQt6.QtGui import QFontMetrics
+from PyQt6.QtWidgets import QPlainTextEdit
 from PyQt6.QtGui import QKeySequence
 
 from PyQt6.QtCore import pyqtSignal
@@ -390,20 +392,21 @@ class NEditor(base_editor.BaseEditor):
     def _update_tab_stop_width(self):
         """Update the tab stop width"""
 
-        width = self.fontMetrics().width(' ') * self._indenter.width
-        self.setTabStopWidth(width)
+        width = self.fontMetrics().horizontalAdvance(' ') * \
+            self._indenter.width
+        self.setTabStopDistance(width)
 
     def allow_word_wrap(self, value):
-        wrap_mode = wrap_mode = self.NoWrap
+        wrap_mode = QPlainTextEdit.LineWrapMode.NoWrap
         if value:
-            wrap_mode = self.WidgetWidth
+            wrap_mode = QPlainTextEdit.LineWrapMode.WidgetWidth
         self.setLineWrapMode(wrap_mode)
 
     def font_antialiasing(self, value):
         font = self.default_font
-        style = font.PreferAntialias
+        style = QFont.StyleStrategy.PreferAntialias
         if not value:
-            style = font.NoAntialias
+            style = QFont.StyleStrategy.NoAntialias
         font.setStyleStrategy(style)
         self.default_font = font
 

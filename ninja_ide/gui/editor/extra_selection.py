@@ -49,23 +49,31 @@ class ExtraSelection(QTextEdit.ExtraSelection):
                                      col_end - col_start)
 
     def set_underline(self, color, style=QTextCharFormat.UnderlineStyle.DashUnderline):
-        if isinstance(color, str):
+        if color is None:
+            color = QColor()
+        elif isinstance(color, str):
             color = QColor(color)
         self.format.setUnderlineStyle(style)
         self.format.setUnderlineColor(color)
 
     def set_foreground(self, color):
-        if isinstance(color, str):
+        if color is None:
+            color = QColor()
+        elif isinstance(color, str):
             color = QColor(color)
         self.format.setForeground(color)
 
     def set_background(self, color):
-        if isinstance(color, str):
+        if color is None:
+            color = QColor()
+        elif isinstance(color, str):
             color = QColor(color)
         self.format.setBackground(color)
 
     def set_outline(self, color):
-        self.format.setProperty(QTextFormat.Property.OutlinePen, QPen(QColor(color)))
+        self.format.setProperty(
+            QTextFormat.Property.OutlinePen,
+            QPen(QColor(color) if color is not None else QColor()))
 
     def set_full_width(self):
         self.format.setProperty(QTextFormat.Property.FullWidthSelection, True)

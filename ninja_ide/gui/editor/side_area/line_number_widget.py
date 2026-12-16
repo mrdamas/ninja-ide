@@ -36,10 +36,9 @@ class LineNumberWidget(side_area.SideWidget):
     def __init__(self):
         side_area.SideWidget.__init__(self)
         self.__selecting = False
-        self._color_unselected = QColor(
-            resources.COLOR_SCHEME.get('editor.sidebar.foreground'))
-        self._color_selected = QColor(
-            resources.COLOR_SCHEME.get("editor.line"))
+        self._color_unselected = resources.get_qcolor(
+            'editor.sidebar.foreground')
+        self._color_selected = resources.get_qcolor("editor.line")
 
     def sizeHint(self):
         return QSize(self.__calculate_width(), 0)
@@ -74,7 +73,7 @@ class LineNumberWidget(side_area.SideWidget):
     def __calculate_width(self):
         digits = len(str(max(1, self._neditor.blockCount())))
         fmetrics_width = QFontMetrics(
-            self._neditor.document().defaultFont()).width('9')
+            self._neditor.document().defaultFont()).horizontalAdvance('9')
 
         return self.LEFT_MARGIN + fmetrics_width * digits + self.RIGHT_MARGIN
 

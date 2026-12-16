@@ -121,7 +121,8 @@ class CodeFoldingWidget(side_area.SideWidget):
         self.__timer.timeout.connect(self.update)
         reverse_color = get_inverted_color(
             resources.COLOR_SCHEME.get("editor.background"))
-        self.__line_fold_color = QColor(reverse_color)
+        self.__line_fold_color = QColor(reverse_color) \
+            if reverse_color is not None else QColor()
 
     def register(self, neditor):
         self.code_folding = IMPLEMENTATIONS.get(neditor.neditable.language())

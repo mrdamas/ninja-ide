@@ -104,7 +104,7 @@ class ConsoleSideBar(QWidget):
 
     def __width(self):
         fmetrics = QFontMetrics(
-            self._console_widget.font()).width(self.PROMPT_IN)
+            self._console_widget.font()).horizontalAdvance(self.PROMPT_IN)
         return fmetrics
 
     def resize_widget(self):

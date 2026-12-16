@@ -59,10 +59,10 @@ class SymbolHighlighter(base.Extension):
 
     def __init__(self):
         super().__init__()
-        self.__matched_background = QColor(
-            resources.COLOR_SCHEME.get("editor.brace.matched"))
-        self.__unmatched_background = QColor(
-            resources.COLOR_SCHEME.get('editor.brace.unmatched'))
+        self.__matched_background = resources.get_qcolor(
+            "editor.brace.matched")
+        self.__unmatched_background = resources.get_qcolor(
+            'editor.brace.unmatched')
 
     def install(self):
         self._neditor.cursorPositionChanged.connect(self._highlight)

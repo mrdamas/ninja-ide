@@ -55,7 +55,7 @@ class TreeSymbolsWidget(QDialog):
         self.tree.setFrameShape(0)
         vbox.addWidget(self.tree)
         self.tree.header().setHidden(True)
-        self.tree.setSelectionMode(self.tree.SingleSelection)
+        self.tree.setSelectionMode(QTreeWidget.SelectionMode.SingleSelection)
         self.tree.setAnimated(True)
         self.tree.header().setHorizontalScrollMode(
             QAbstractItemView.ScrollMode.ScrollPerPixel)

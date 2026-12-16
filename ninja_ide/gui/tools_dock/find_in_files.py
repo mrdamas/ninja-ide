@@ -294,7 +294,7 @@ class SearchResultDelegate(QItemDelegate):
             return 0
         is_selected = option.state & QStyle.StateFlag.State_Selected
         lineno_text = str(lineno)
-        font_width = painter.fontMetrics().width(lineno_text)
+        font_width = painter.fontMetrics().horizontalAdvance(lineno_text)
         lineno_width = padding + font_width + padding
         lineno_rect = QRect(rect)
         lineno_rect.setWidth(lineno_width)

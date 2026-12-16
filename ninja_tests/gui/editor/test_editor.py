@@ -48,7 +48,8 @@ def test_selection_range(editor_with_text):
     cursor.movePosition(QTextCursor.MoveOperation.Down, QTextCursor.MoveMode.KeepAnchor, 2)
     editor_with_text.setTextCursor(cursor)
     assert editor_with_text.selection_range() == (0, 1)
-    cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor. KeepAnchor)
+    cursor.movePosition(QTextCursor.MoveOperation.Right,
+                        QTextCursor.MoveMode.KeepAnchor)
     editor_with_text.setTextCursor(cursor)
     assert editor_with_text.selection_range() == (0, 2)
 

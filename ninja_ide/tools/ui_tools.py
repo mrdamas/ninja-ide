@@ -21,6 +21,7 @@ from collections.abc import Callable
 from urllib.parse import urlparse, urlunparse
 
 from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QBoxLayout
 from PyQt6.QtWidgets import QWidget
 from PyQt6.QtWidgets import QToolButton
 from PyQt6.QtWidgets import QMenu
@@ -288,7 +289,7 @@ class ToolBar(QWidget):
         width = 40 + spacing + 2
         max_label_width = 0
         for tab in self.__tabs:
-            _width = fm.width(tab.text)
+            _width = fm.horizontalAdvance(tab.text)
             if _width > max_label_width:
                 max_label_width = _width
         icon_height = 0 if minimum else 32
@@ -768,7 +769,7 @@ class ComboBoxButton(object):
 
     def __init__(self, combo, operation, icon=None):
         hbox = QHBoxLayout(combo)
-        hbox.setDirection(hbox.RightToLeft)
+        hbox.setDirection(QBoxLayout.Direction.RightToLeft)
         combo.setLayout(hbox)
         hbox.addStretch()
         btnOperation = QPushButton(combo)

@@ -343,7 +343,7 @@ class CodeEditor(BaseTextEditor):
         if not backward and not forward:
             self.moveCursor(QTextCursor.MoveOperation.StartOfWord)
 
-        flags = QTextDocument.FindFlags()
+        flags = QTextDocument.FindFlag(0)
         if case_sensitive:
             flags |= QTextDocument.FindFlag.FindCaseSensitively
         if whole_word:

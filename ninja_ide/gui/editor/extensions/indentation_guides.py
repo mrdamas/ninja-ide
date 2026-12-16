@@ -55,5 +55,5 @@ class IndentationGuide(base.Extension):
             previous = indentation
             for i in range(self._indentation_width, indentation,
                            self._indentation_width):
-                x = self._neditor.fontMetrics().width(i * '9') + offset
+                x = self._neditor.fontMetrics().horizontalAdvance(i * '9') + offset
                 painter.drawLine(x, top, x, bottom)

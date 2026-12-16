@@ -356,7 +356,7 @@ class ToolButton(QPushButton):
         else:
             fm = self.fontMetrics()
             base_line = (self.height() - fm.height()) // 2 + fm.ascent()
-            number_width = fm.width(self._number)
+            number_width = fm.horizontalAdvance(self._number)
 
             painter = QPainter(self)
             # Draw shortcut number
