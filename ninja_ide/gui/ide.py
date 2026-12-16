@@ -752,30 +752,32 @@ class IDE(QMainWindow):
         return pm
 
     def _build_top_bar(self):
-        """Top row: theme selector + 'Ask the ninja' pill (spinning shuriken)."""
-        from PyQt6.QtWidgets import QToolBar, QPushButton, QComboBox, QLabel
+        """Theme selector + ninja pill INSIDE the existing menu bar row
+        (corner widget) — the mockup keeps one single top row."""
+        from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QLabel, QComboBox,
+                                     QPushButton)
         from PyQt6.QtGui import QIcon
-        from PyQt6.QtCore import QTimer
-        bar = QToolBar("topBar", self)
-        bar.setObjectName("topBar")
-        bar.setMovable(False)
-        self.addToolBar(bar)
-        bar.addWidget(QLabel("  TEMA "))
+        from PyQt6.QtCore import QTimer, Qt
+        corner = QWidget()
+        corner.setObjectName('topCorner')
+        hlay = QHBoxLayout(corner)
+        hlay.setContentsMargins(6, 3, 10, 3)
+        hlay.setSpacing(9)
+        lbl = QLabel("TEMA")
+        lbl.setObjectName('topCornerLabel')
+        hlay.addWidget(lbl)
         self._theme_combo = QComboBox()
         self._theme_combo.setObjectName("themeCombo")
         self._theme_combo.addItems(["Ninja Rojo", "Kitty Eldritch", "Papel"])
         self._theme_combo.setCurrentText("Ninja Rojo")
         self._theme_combo.currentTextChanged.connect(self._set_theme)
-        bar.addWidget(self._theme_combo)
-        spacer = QLabel("")
-        from PyQt6.QtWidgets import QSizePolicy
-        spacer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-        bar.addWidget(spacer)
+        hlay.addWidget(self._theme_combo)
         self._ai_pill = QPushButton("  Pregúntale al ninja")
         self._ai_pill.setObjectName("aiPill")
         self._ai_pill.setIcon(QIcon(self._shuriken_pixmap()))
         self._ai_pill.clicked.connect(self._ask_the_ninja)
-        bar.addWidget(self._ai_pill)
+        hlay.addWidget(self._ai_pill)
+        self.menuBar().setCornerWidget(corner, Qt.Corner.TopRightCorner)
         self._shuriken_angle = 0
         self._shuriken_timer = QTimer(self)
         self._shuriken_timer.setInterval(80)
