@@ -79,7 +79,7 @@ class DynamicSplitter(QSplitter):
     def _get_sizes(self, widget, orientation):
         sizes = [1, 1]
         if orientation == Qt.Orientation.Vertical:
-            height = widget.height() / 2
+            height = widget.height() // 2
             sizes = [height, height]
         else:
             width = widget.width()

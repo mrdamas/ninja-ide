@@ -174,7 +174,7 @@ class ExplorerContainer(dynamic_splitter.DynamicSplitter):
         self._reset_size()
 
     def _reset_size(self):
-        sizes = [self.height() / self.count()] * self.count()
+        sizes = [self.height() // self.count()] * self.count()
         self.setSizes(sizes)
 
     def create_tab_widget(self):

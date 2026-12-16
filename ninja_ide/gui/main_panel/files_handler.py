@@ -153,14 +153,14 @@ class FilesHandler(QWidget):
         simple = False
         if editor_widget.height() < 400 or editor_widget.width() < 350:
             width = editor_widget.width()
-            height = self._main_container.height() / 3
+            height = self._main_container.height() // 3
             simple = True
         else:
-            width = max(editor_widget.width() / 3, 550)
-            height = max(editor_widget.height() / 2, 400)
+            width = max(editor_widget.width() // 3, 550)
+            height = max(editor_widget.height() // 2, 400)
 
-        self.setFixedWidth(width)
-        self.setFixedHeight(height)
+        self.setFixedWidth(int(width))
+        self.setFixedHeight(int(height))
 
         self._root.setMode(simple)
         super(FilesHandler, self).showEvent(event)

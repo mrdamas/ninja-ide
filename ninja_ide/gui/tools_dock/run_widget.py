@@ -472,7 +472,8 @@ class OutputWidget(QPlainTextEdit):
     def __init__(self, parent):
         super(OutputWidget, self).__init__(parent)
         self._parent = parent
-        self.setWordWrapMode(0)
+        from PyQt6.QtGui import QTextOption
+        self.setWordWrapMode(QTextOption.WrapMode.WordWrap)
         self.setMouseTracking(True)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setUndoRedoEnabled(False)
@@ -609,7 +610,7 @@ class OutputWidget(QPlainTextEdit):
         red = backfactor * backcolor.red() + forefactor * forecolor.red()
         green = backfactor * backcolor.green() + forefactor * forecolor.green()
         blue = backfactor * backcolor.blue() + forefactor * forecolor.blue()
-        format_.setForeground(QColor(red, green, blue))
+        format_.setForeground(QColor(int(red), int(green), int(blue)))
         cursor.mergeCharFormat(format_)
         cursor.movePosition(QTextCursor.MoveOperation.End)
         cursor.setCharFormat(end_format)

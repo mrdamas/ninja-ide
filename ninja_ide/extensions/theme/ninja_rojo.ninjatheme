@@ -1,6 +1,6 @@
 {
   "name": "Ninja Rojo",
-  "stylesheet": "default",
+  "stylesheet": "ninja_red",
   "palette": {
     "Window": "#0c0d10",
     "WindowText": "#e8e8ee",
@@ -50,6 +50,8 @@
     "SplitAssistantBackground": "#131418",
     "SplitAssistantHighlight": "#e00000",
     "SplitAssistantText": "#e8e8ee",
-    "RectangleBorder": "transparent"
+    "RectangleBorder": "transparent",
+    "StatusBarBackground": "#C00000",
+    "StatusBarText": "#ffffff"
   }
 }

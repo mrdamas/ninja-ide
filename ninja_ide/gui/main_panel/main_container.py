@@ -139,11 +139,18 @@ class _MainContainer(QWidget):
     def _add_to_project(self, filepath):
         self.addToProject.emit(filepath)
 
+    def _get_files_handler(self):
+        """Return the FilesHandler, recreating it if Qt already deleted it."""
+        from PyQt6 import sip
+        if sip.isdeleted(self._files_handler):
+            self._files_handler = files_handler.FilesHandler(self)
+        return self._files_handler
+
     def show_files_handler(self):
-        self._files_handler.next_item()
+        self._get_files_handler().next_item()
 
     def hide_files_handler(self):
-        self._files_handler.hide()
+        self._get_files_handler().hide()
 
     def import_from_everywhere(self):
         """Insert an import line from any place in the editor."""
