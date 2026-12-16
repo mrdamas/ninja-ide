@@ -165,9 +165,9 @@ class CentralWidget(QWidget):
             self._splitter_base.setOrientation(Qt.Orientation.Horizontal)
 
     def splitter_inside_rotate(self):
-        w1, w2 = self._splitterMain.widget(0), self._splitterMain.widget(1)
-        self._splitterMain.insertWidget(0, w2)
-        self._splitterMain.insertWidget(1, w1)
+        w1, w2 = self._splitter_inside.widget(0), self._splitter_inside.widget(1)
+        self._splitter_inside.insertWidget(0, w2)
+        self._splitter_inside.insertWidget(1, w1)
 
     def splitter_inside_orientation(self):
         if self._splitter_inside.orientation() == Qt.Orientation.Horizontal:

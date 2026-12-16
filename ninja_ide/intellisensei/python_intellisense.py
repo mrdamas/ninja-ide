@@ -31,28 +31,31 @@ class PythonProvider(intellisense_registry.Provider):
 
     def load(self):
         jedi.settings.case_insensitive_completion = False
-        for module in ("PyQt4", "PyQt5", "numpy"):
+        for module in ("PyQt6", "numpy"):
             jedi.preload_module(module)
 
     def __get_script(self):
+        # jedi >= 0.18: Script(code, path=...) only; the cursor position is
+        # passed to each query method instead of to the constructor.
         info = self._code_info
-        try:
-            script = jedi.Script(
-                source=info.source,
-                line=info.line,
-                column=info.col,
-                path=info.path,
-                sys_path=sys.path
-            )
-        except Exception as reason:
-            logger.debug("Jedi error: '%s'" % reason)
-        return script
+        project = jedi.Project(
+            path=os.path.dirname(info.path) if info.path else None,
+            added_sys_path=tuple(sys.path),
+        )
+        return jedi.Script(code=info.source, path=info.path, project=project)
+
+    def __get_position(self):
+        # CodeInfo stores the cursor as jedi expects it: 1-based line and
+        # 0-based column.
+        info = self._code_info
+        return info.line, info.col
 
     def completions(self):
         script = self.__get_script()
+        line, column = self.__get_position()
         completions = []
         append = completions.append
-        for completion in script.completions():
+        for completion in script.complete(line, column):
             append({
                 "text": completion.name,
                 "type": completion.type,
@@ -63,35 +66,40 @@ class PythonProvider(intellisense_registry.Provider):
 
     def definitions(self):
         script = self.__get_script()
-        func = getattr(script, "goto_assignments", None)
+        line, column = self.__get_position()
         _definitions = []
-        if func is not None:
-            definitions = func()
-            for definition in definitions:
-                if definition.type == "import":
-                    definition = self._get_top_definitions(definition)
-                _definitions.append({
-                    "text": definition.name,
-                    "filename": definition.module_path,
-                    "line": definition.line,
-                    "column": definition.column,
-                })
+        for definition in script.goto(line, column, follow_imports=True):
+            definition = self.__get_top_definitions(definition)
+            _definitions.append({
+                "text": definition.name,
+                "filename": self.__get_filename(definition),
+                "line": definition.line,
+                "column": definition.column,
+            })
         return _definitions
 
     def __get_top_definitions(self, definition):
-        for _def in definition.goto_assignments():
+        # Follow chains of rebindings (e.g. aliases and imports) until the
+        # real definition is reached; Name.goto() answers with the definition
+        # itself once the chain is over.
+        for _def in definition.goto():
             if _def == definition:
                 continue
-            if _def.type == "import":
-                return self.__get_top_definitions(_def)
-            return _def
+            return self.__get_top_definitions(_def)
         return definition
+
+    def __get_filename(self, definition):
+        # jedi >= 0.18 returns a pathlib.Path; the editor expects a str path
+        module_path = definition.module_path
+        if module_path is None:
+            return None
+        return os.fspath(module_path)
 
     def calltips(self):
         script = self.__get_script()
-        signatures = script.call_signatures()
+        line, column = self.__get_position()
         results = {}
-        for signature in signatures:
+        for signature in script.get_signatures(line, column):
             name = signature.name
             if not name:
                 continue
@@ -103,7 +111,9 @@ class PythonProvider(intellisense_registry.Provider):
     def _get_params(self, params):
         params_list = []
         for pos, param in enumerate(params):
-            name = param.full_name
+            # jedi >= 0.18: ParamName.full_name is None, the plain name
+            # lives in ParamName.name
+            name = param.name
             if not name:
                 continue
             if name == "self" and pos == 0:

@@ -148,7 +148,7 @@ class NScrollBar(QScrollBar):
         super().mousePressEvent(event)
         if event.button() == Qt.MouseButton.LeftButton:
             self._tooltip_pos = event.globalPosition().toPoint() - \
-                QPoint(event.pos().x(), 0)
+                QPoint(event.position().toPoint().x(), 0)
             from_line = self._neditor.first_visible_block().blockNumber() + 1
             to_line = self._neditor.last_visible_block().blockNumber()
             text = "<center>%d<br/>&#x2014;<br/>%d</center>"

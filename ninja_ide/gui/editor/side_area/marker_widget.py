@@ -110,12 +110,13 @@ class MarkerWidget(side_area.SideWidget):
         return size
 
     def mouseMoveEvent(self, event):
-        cursor = self._neditor.cursorForPosition(event.pos())
+        pos = event.position().toPoint()
+        cursor = self._neditor.cursorForPosition(pos)
         line = cursor.blockNumber()
         bookmarks = self._bookmark_manager.bookmarks(self._neditor.file_path)
         for book in bookmarks:
             if book.lineno == line and book.note:
-                QToolTip.showText(self.mapToGlobal(event.pos()), book.note)
+                QToolTip.showText(self.mapToGlobal(pos), book.note)
     #         # Get line number from position
     #             # Add marker
     #             # Remove marker

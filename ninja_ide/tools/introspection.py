@@ -28,11 +28,24 @@ logger_symbols = NinjaLogger(
 _map_type = {
     ast.Tuple: 'tuple',
     ast.List: 'list',
-    ast.Str: 'str',
     ast.Dict: 'dict',
-    ast.Num: 'int',
     ast.Call: 'function()',
 }
+
+
+def _map_type_of(value):
+    """Nombre del tipo de un nodo de valor (literal o llamada).
+
+    Los literales modernos son ast.Constant (ast.Str/ast.Num estan
+    deprecados); se resuelven con isinstance sobre value.value.
+    """
+    if isinstance(value, ast.Constant):
+        if isinstance(value.value, str):
+            return 'str'
+        if isinstance(value.value, (int, float, complex)) and \
+                not isinstance(value.value, bool):
+            return 'int'
+    return _map_type.get(value.__class__)
 
 
 def _parse_assign(symbol):
@@ -114,7 +127,7 @@ def _parse_function(symbol, with_docstrings):
         argument = arg.id
         if defaults:
             value = defaults.pop()
-            arg_default = _map_type.get(value.__class__, None)
+            arg_default = _map_type_of(value)
             if arg_default is None:
                 if isinstance(value, ast.Attribute):
                     arg_default = model.expand_attribute(value)
@@ -295,7 +308,7 @@ def _parse_function_simplified(symbol, member_of=""):
         argument = arg.id
         if defaults:
             value = defaults.pop()
-            arg_default = _map_type.get(value.__class__, None)
+            arg_default = _map_type_of(value)
             if arg_default is None:
                 if isinstance(value, ast.Attribute):
                     arg_default = model.expand_attribute(value)

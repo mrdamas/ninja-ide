@@ -79,7 +79,7 @@ class LineNumberWidget(side_area.SideWidget):
 
     def mousePressEvent(self, event):
         self.__selecting = True
-        self.__selection_start_pos = event.pos().y()
+        self.__selection_start_pos = event.position().toPoint().y()
         start = end = self._neditor.line_from_position(
             self.__selection_start_pos)
         self.__selection_start_line = start
@@ -87,7 +87,7 @@ class LineNumberWidget(side_area.SideWidget):
 
     def mouseMoveEvent(self, event):
         if self.__selecting:
-            end_pos = event.pos().y()
+            end_pos = event.position().toPoint().y()
             end_line = self._neditor.line_from_position(end_pos)
             if end_line == -1:
                 return

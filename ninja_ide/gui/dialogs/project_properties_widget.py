@@ -120,45 +120,6 @@ class ProjectProperties(QDialog):
         self.parent.refresh_file_filters()
         self.close()
 
-    '''def save_properties(self):
-        """Show warning message if Project Name is empty"""
-        if not len(self.projectData.name.text().strip()):
-            QMessageBox.critical(self, translations.TR_PROJECT_SAVE_INVALID,
-                                 translations.TR_PROJECT_INVALID_MESSAGE)
-            return
-
-        self.project.name = self.projectData.name.text()
-        self.project.description = self.projectData.description.toPlainText()
-        self.project.license = self.projectData._combo_license.currentText()
-        self.project.main_file = self.projectExecution.path.text()
-        self.project.url = self.projectData.url.text()
-        self.project.project_type = self.projectData.line_type.text()
-        # FIXME
-        self.project.python_exec = \
-            self.projectExecution.line_interpreter.text()
-        self.project.python_path = \
-            self.projectExecution.txt_python_path.toPlainText()
-        self.project.additional_builtins = [
-            e for e in
-            self.projectExecution.additional_builtins.text().split(' ') if e]
-        self.project.pre_exec_script = self.projectExecution._line_pre_exec.text()
-        self.project.post_exec_script = self.projectExecution._line_post_exec.text()
-        self.project.program_params = self.projectExecution._line_params.text()
-        self.project.venv = self.projectExecution.txtVenvPath.text()
-        extensions = self.projectData._line_extensions.text().split(', ')
-        self.project.extensions = tuple(extensions)
-        self.project.indentation = self.projectData._spin_indentation.value()
-        self.project.use_tabs = bool(
-            self.projectData._combo_tabs_or_spaces.currentIndex())
-        related = self.projectMetadata.txt_projects.toPlainText()
-        related = [_path for _path in related.split('\n') if len(_path.strip())]
-        self.project.related_projects = related
-        self.project.save_project_properties()
-
-        self.parent.refresh_file_filters()
-
-        self.close()'''
-
 
 class ProjectData(QWidget):
     """Project Data widget class"""

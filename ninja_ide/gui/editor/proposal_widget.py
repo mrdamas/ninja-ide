@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import QApplication
 from PyQt6.QtWidgets import QStyle
 from PyQt6.QtWidgets import QStylePainter
 from PyQt6.QtWidgets import QStyleOptionFrame
+from PyQt6.QtWidgets import QStyleOptionViewItem
 from PyQt6.QtWidgets import QSizePolicy
 from PyQt6.QtGui import QPalette
 from PyQt6.QtWidgets import QStyledItemDelegate
@@ -158,7 +159,7 @@ class ProposalDelegate(QStyledItemDelegate):
         proposal_type = index.data(Qt.ItemDataRole.UserRole)
         font = painter.font()
         font.setItalic(True)
-        font.setPointSize(font.pointSize() * 0.98)
+        font.setPointSize(int(font.pointSize() * 0.98))
         painter.setFont(font)
         if opt.state & QStyle.StateFlag.State_Selected:
             painter.setPen(QColor(opt.palette.text()))
@@ -223,7 +224,10 @@ class ProposalView(QListView):
 
         visible_items = min(self.model().rowCount(), self.MAX_VISIBLE_ITEMS)
         first_visible_row = self.verticalScrollBar().value()
-        option = self.viewOptions()
+        # Qt6: QAbstractItemView.viewOptions() was removed; the option is
+        # now filled by initViewItemOption()
+        option = QStyleOptionViewItem()
+        self.initViewItemOption(option)
         size_hint = QSize()
         for index in range(visible_items):
             tmp_size = self.itemDelegate().sizeHint(
@@ -248,7 +252,7 @@ class InfoFrame(QFrame):
         self._label = QLabel()
         self._label.setStyleSheet("border: none")
         font = parent.font()
-        font.setPointSize(font.pointSize() * 0.9)
+        font.setPointSize(int(font.pointSize() * 0.9))
         self._label.setFont(font)
         self._label.setSizePolicy(
             QSizePolicy.Policy.Fixed, self._label.sizePolicy().verticalPolicy())

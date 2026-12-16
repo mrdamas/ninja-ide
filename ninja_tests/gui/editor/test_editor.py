@@ -68,6 +68,7 @@ def test_line_text(editor_fixture, text, lineno, expected):
     editor_fixture.cursor_position = lineno, 0
     assert editor_fixture.line_text(lineno) == expected
 
+
 @pytest.mark.parametrize(
     'text, expected',
     [
@@ -158,7 +159,6 @@ def test_move_up_down_selection(editor_fixture, text, range_, up, expected):
     editor_fixture.setTextCursor(cursor)
     editor_fixture.move_up_down(up)
     assert editor_fixture.text == expected
-
 
 
 @pytest.mark.parametrize(

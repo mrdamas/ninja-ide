@@ -16,6 +16,7 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
 import os
+from datetime import datetime
 
 from PyQt6.QtWidgets import QDialog
 from PyQt6.QtWidgets import QFrame
@@ -201,10 +202,24 @@ class SessionsManager(QDialog):
         for session_name in self._manager.sessions:
             item = QTreeWidgetItem()
             item.setText(0, session_name)
-            item.setText(1, "FIXME: manage this!")
+            item.setText(1, self.__session_last_modified(session_name))
+            item.setToolTip(
+                1, "Newest file modification time recorded when this session "
+                   "was saved; sessions do not store their own save time")
             self._session_list.addTopLevelItem(item)
         self._session_list.setCurrentItem(
             self._session_list.topLevelItem(0))
+
+    def __session_last_modified(self, session_name):
+        """Human readable newest file mtime recorded in the session."""
+        session = self._manager.get_session(session_name)
+        files_info = session[0] if session else []
+        mtimes = [entry[2] for entry in files_info
+                  if len(entry) == 3 and entry[2]]
+        if not mtimes:
+            return "Unknown"
+        modified = datetime.fromtimestamp(max(mtimes))
+        return modified.strftime("%Y-%m-%d %H:%M")
 
     def load_session_content(self):
         """Load the selected session, replacing the current session."""

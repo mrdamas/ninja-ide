@@ -142,6 +142,7 @@ class FindInFilesWidget(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        IDE.register_service("find_in_files", self)
         _ToolsDock.register_widget(translations.TR_FIND_IN_FILES, self)
 
     def install_widget(self):

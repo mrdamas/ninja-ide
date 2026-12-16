@@ -138,8 +138,8 @@ def get_color_hex(key):
 def get_qcolor(key):
     """QColor for a COLOR_SCHEME key (invalid color if the key is missing).
 
-    PyQt5's QColor(None) silently built an invalid color, while PyQt6 raises
-    TypeError; this helper preserves the PyQt5 behavior.
+    Legacy PyQt5 QColor(None) silently built an invalid color, while PyQt6
+    raises TypeError; this helper preserves that legacy behavior.
     """
     value = COLOR_SCHEME.get(key)
     return QColor(value) if value is not None else QColor()

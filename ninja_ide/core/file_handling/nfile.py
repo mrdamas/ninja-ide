@@ -36,21 +36,18 @@ from ninja_ide.tools.logger import NinjaLogger
 logger = NinjaLogger('ninja_ide.core.file_handling.nfile')
 DEBUG = logger.debug
 
-"""
-How to continue:
-    We need to have a filesystem representation object, said object, registers
-    himself into the IDE on its __init__.py, thus avoiding all kinds of
-    circular imports, this way all objects should start registering themselves
-    and fail individually if they cant.
-    So, to this object, whoever creates new NFiles should ask for a it, this
-    way it keeps record of the files and can do closing when receives
-    terminate from the ide, and decides to call a changed callback from each
-    file when the watched, that should depend on it notifies a change.
-"""
-
 
 class NFile(QObject):
-    """
+    """In-memory representation of a file handled by the IDE.
+
+    Design note: a filesystem representation object registers itself with the
+    IDE on its __init__.py, thus avoiding all kinds of circular imports; this
+    way all objects should start registering themselves and fail individually
+    if they can't. Whoever creates new NFiles should ask that object for them,
+    so it keeps record of the files and can close them when it receives
+    terminate from the IDE, and decide to call a changed callback on each file
+    whose watcher notifies a change.
+
     SIGNALS:
     @askForSaveFileClosing(QString)
     @fileClosing(QString)

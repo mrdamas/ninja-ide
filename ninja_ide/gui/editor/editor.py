@@ -17,13 +17,13 @@
 
 import re
 import sys
-import sre_constants
 from collections import OrderedDict
 
 from PyQt6.QtWidgets import QFrame
 from PyQt6.QtWidgets import QToolTip
 
 from PyQt6.QtGui import QTextCursor
+from PyQt6.QtGui import QTextCharFormat
 from PyQt6.QtGui import QFont
 from PyQt6.QtGui import QFontMetrics
 from PyQt6.QtWidgets import QPlainTextEdit
@@ -441,8 +441,12 @@ class NEditor(base_editor.BaseEditor):
             self.editorFocusObtained.emit()
 
     def dropEvent(self, event):
-        if event.type() == Qt.KeyboardModifier.ControlModifier and self.has_selection:
-            insertion_cursor = self.cursorForPosition(event.pos())
+        # Qt6: QDropEvent.modifiers() (PyQt6 no expone keyboardModifiers())
+        modifiers = event.modifiers()
+        if modifiers == Qt.KeyboardModifier.ControlModifier and \
+                self.has_selection:
+            insertion_cursor = self.cursorForPosition(
+                event.position().toPoint())
             insertion_cursor.insertText(self.selected_text())
         else:
             super().dropEvent(event)
@@ -505,7 +509,8 @@ class NEditor(base_editor.BaseEditor):
         if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
             if event.button() == Qt.MouseButton.LeftButton:
                 if self.__link_pressed:
-                    cursor = self.cursorForPosition(event.pos())
+                    cursor = self.cursorForPosition(
+                        event.position().toPoint())
                     self._go_to_definition_requested(cursor)
 
     def _go_to_definition_requested(self, cursor):
@@ -515,7 +520,7 @@ class NEditor(base_editor.BaseEditor):
 
     def _update_link(self, mouse_event):
         if mouse_event.modifiers() == Qt.KeyboardModifier.ControlModifier:
-            cursor = self.cursorForPosition(mouse_event.pos())
+            cursor = self.cursorForPosition(mouse_event.position().toPoint())
             text = self.word_under_cursor(cursor).selectedText()
             if self.inside_string_or_comment(cursor) or self.is_keyword(text):
                 return
@@ -536,7 +541,9 @@ class NEditor(base_editor.BaseEditor):
             end_pos=end_s
         )
         link_color = resources.COLOR_SCHEME.get("editor.link.navigate")
-        selection.set_underline(link_color, style=1)
+        selection.set_underline(
+            link_color,
+            style=QTextCharFormat.UnderlineStyle.SingleUnderline)
         selection.set_foreground(link_color)
         self._extra_selections.add("link", selection)
         self.__link_pressed = True
@@ -733,7 +740,7 @@ class NEditor(base_editor.BaseEditor):
         def find_all_iter(string, sub):
             try:
                 reobj = re.compile(sub)
-            except sre_constants.error:
+            except re.error:
                 return
             for match in reobj.finditer(string):
                 yield match.span()

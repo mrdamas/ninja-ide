@@ -39,6 +39,10 @@ else:
 # TODO: esto debería ser configurable
 _VENV_PATHS = [".virtualenvs"]
 
+# Tope por probe de subproceso: garantiza que el escaneo siempre termina
+# y que shutdown() puede esperar al hilo en tiempo acotado.
+PROBE_TIMEOUT = 5
+
 
 class InterpreterService(QObject):
 
@@ -50,8 +54,13 @@ class InterpreterService(QObject):
         self.__interpreters = {}
         self.__current_interpreter = None
         self.__locator = _IntepreterLocator()
+        self.__thread = None
+        self.__timer = None
 
     def refresh(self):
+        # Nunca puede quedar mas de un escaneo vivo: un QThread corriendo
+        # destruido al finalizar el interprete aborta el proceso.
+        self.shutdown()
         self.__interpreters.clear()
         # Search interpreters in background
         thread = QThread(self)
@@ -59,9 +68,42 @@ class InterpreterService(QObject):
         thread.started.connect(self.__locator.load_suggestions)
         self.__locator.finished.connect(thread.quit)
         self.__locator.finished.connect(self._on_finished)
-        thread.finished.connect(thread.deleteLater)
+        # El hilo NO se auto-destruye al terminar: su destruccion la
+        # decide shutdown(), para que nunca muera corriendo ni quede un
+        # wrapper PyQt apuntando a un QThread ya borrado.
+        self.__thread = thread
 
-        QTimer.singleShot(1000, thread.start)
+        timer = QTimer(self)
+        timer.setSingleShot(True)
+        timer.timeout.connect(thread.start)
+        self.__timer = timer
+        timer.start(1000)
+
+    def shutdown(self):
+        """Cancela el escaneo de interpretes y espera a su hilo.
+
+        Obligatorio antes de destruir la aplicacion: PyQt6 destruye un
+        QThread todavia corriendo durante Py_FinalizeEx y Qt aborta el
+        proceso (qFatal en ~QThread).
+        """
+        self.__locator.cancel()
+        timer = self.__timer
+        self.__timer = None
+        if timer is not None:
+            timer.stop()
+            timer.deleteLater()
+        thread = self.__thread
+        self.__thread = None
+        if thread is None:
+            return
+        if thread.isRunning():
+            thread.quit()
+            if not thread.wait(15000):
+                # Ultimo recurso: el escaneo esta limitado por timeouts
+                # de subprocess, no deberia llegar aqui.
+                thread.terminate()
+                thread.wait(2000)
+        thread.deleteLater()
 
     def _on_finished(self, list_of_interpreters):
         for interpreter in list_of_interpreters:
@@ -158,21 +200,37 @@ class _IntepreterLocator(QObject):
     def __init__(self):
         QObject.__init__(self)
         self._know_paths = []
+        self._cancel = False
         if not settings.IS_WINDOWS:
             self._know_paths = [
                 "/usr/local/bin", "/usr/bin", "/bin",
                 "/usr/sbin", "/sbin", "/usr/local/sbin"
             ]
 
+    def cancel(self):
+        """Pide al escaneo que termine en el siguiente probe."""
+        self._cancel = True
+
     @staticmethod
     def get_info(interp_exec):
+        import sys as _sys
+        # En modo empaquetado el propio ejecutable no es un interprete de
+        # Python (no acepta -c): responder con la version propia.
+        if getattr(_sys, 'frozen', False) and (
+                os.path.abspath(interp_exec) ==
+                os.path.abspath(_sys.executable)):
+            return {"versionInfo": list(_sys.version_info[:4]),
+                    "version": _sys.version}
         string = (
             "import sys\nimport json\ninfo = {}\n"
             "info['versionInfo'] = sys.version_info[:4]\n"
             "info['version'] = sys.version\n"
             "print(json.dumps(info))"
         )
-        output = subprocess.check_output([interp_exec, "-c", string])
+        output = subprocess.check_output(
+            [interp_exec, "-c", string],
+            timeout=PROBE_TIMEOUT,
+            stderr=subprocess.DEVNULL)
         return json.loads(output.decode())
 
     def load_suggestions(self):
@@ -184,13 +242,19 @@ class _IntepreterLocator(QObject):
                 continue
             subdirs = os.listdir(venvdir)
             for subdir in subdirs:
+                if self._cancel:
+                    break
                 if os.path.isdir(os.path.join(venvdir, subdir)):
                     venvpath = os.path.join(venvdir, subdir, "bin")
                     files = os.listdir(venvpath)
                     for f in files:
+                        if self._cancel:
+                            break
                         if _PYREGEX.match(f):
                             path = os.path.join(venvpath, f)
-                            info = self.get_info(path)
+                            info = self._probe(path)
+                            if info is None:
+                                continue
                             interpreter = Interpreter(path)
                             interpreter.version = info["versionInfo"]
                             interpreter.venv = subdir
@@ -198,15 +262,30 @@ class _IntepreterLocator(QObject):
 
         if self._know_paths:
             for path in self._know_paths:
+                if self._cancel:
+                    break
                 if not os.path.exists(path):
                     continue
                 files = os.listdir(path)
                 for f in files:
+                    if self._cancel:
+                        break
                     if _PYREGEX.match(f):
                         python_path = os.path.join(path, f)
-                        info = self.get_info(python_path)
+                        info = self._probe(python_path)
+                        if info is None:
+                            continue
                         interpreter = Interpreter(python_path)
                         interpreter.version = info["versionInfo"]
                         interpreters.append(interpreter)
         all_interpreters = list(set(interpreters + venvs))
         self.finished.emit(all_interpreters)
+
+    def _probe(self, interp_exec):
+        """Info de un interprete candidato; None si no se pudo sondear."""
+        try:
+            return self.get_info(interp_exec)
+        except (OSError, ValueError, subprocess.SubprocessError) as reason:
+            logger.debug("Interpreter probe failed for %s: %s",
+                         interp_exec, reason)
+            return None

@@ -22,9 +22,9 @@ from PyQt6.QtCore import pyqtSignal
 
 import unittest
 import os
-#import tempfile
+# import tempfile
 
-#from ninja_ide.core.file_handling.nfile import NFile
+# from ninja_ide.core.file_handling.nfile import NFile
 
 from ninja_ide.core.file_handling import nfilesystem
 NVirtualFileSystem = nfilesystem.NVirtualFileSystem
@@ -47,6 +47,7 @@ class FakeNFile(QObject):
         self.path = path
         self.file_path = path
         super(FakeNFile, self).__init__()
+
 
 nfilesystem.NFile = FakeNFile
 
@@ -71,7 +72,7 @@ class NVirtualFileSystemTestCase(unittest.TestCase):
         self.assertIn(project_path, nvfs._NVirtualFileSystem__projects)
         nvfs.open_project(project2)
         self.assertEqual(nvfs._NVirtualFileSystem__projects[project_path],
-                        project)
+                         project)
 
     def test_files_get_attached_to_project(self):
         nvfs = NVirtualFileSystem()
@@ -81,10 +82,11 @@ class NVirtualFileSystemTestCase(unittest.TestCase):
         nvfs.open_project(project)
         nfile = nvfs._NVirtualFileSystem__tree[project_path]
         self.assertEqual(project,
-                        nvfs._NVirtualFileSystem__reverse_project_map[nfile])
+                         nvfs._NVirtualFileSystem__reverse_project_map[nfile])
 
     def test_close_file_is_handled(self):
         pass
+
 
 if __name__ == '__main__':
     unittest.main()

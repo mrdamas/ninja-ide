@@ -57,6 +57,10 @@ def run_ninja():
     app = QApplication(sys.argv)
     from ninja_ide import resources
     resources.create_home_dir_structure()
+    # Registrar los recursos Qt compilados (nresources.qrc): sin esto, las
+    # entradas que no pasan por ninja_ide.setup_and_run() dejan el qrc vacio
+    # y el QML no puede abrir qrc:/help/locator (imagen de ayuda del locator).
+    from ninja_ide import nresources  # noqa
 
     # Load Logger
     from ninja_ide.tools.logger import NinjaLogger
@@ -79,4 +83,42 @@ def run_ninja():
     # Start the UI
     gui.start_ide(app, filenames, projects_path, extra_plugins, linenos)
 
-    sys.exit(app.exec())
+    exit_code = app.exec()
+    # Destruir widgets e hilos con la aplicacion aun viva: si quedan vivos,
+    # PyQt6 los destruye en Py_FinalizeEx en orden arbitrario y ahi la
+    # destruccion de un QQuickWidget revienta dentro de Qt (SIGSEGV en
+    # QQuickRenderControlPrivate::windowDestroyed).
+    _shutdown(app)
+    sys.exit(exit_code)
+
+
+def _shutdown(app):
+    """Apaga hilos y widgets de forma determinista antes de salir."""
+    from PyQt6.QtCore import QUrl
+    from PyQt6.QtQuickWidgets import QQuickWidget
+
+    # 1. El escaneo de interpretes corre en un QThread; debe terminar
+    #    antes de destruir cualquier cosa.
+    from ninja_ide.gui.ide import IDE
+    interpreter = IDE.get_service("interpreter")
+    shutdown = getattr(interpreter, "shutdown", None)
+    if callable(shutdown):
+        shutdown()
+
+    # 2. Destruir primero las vistas QML (QQuickWidget: ventana offscreen
+    #    + QQuickRenderControl) y solo despues sus padres, con Qt sano.
+    tops = list(app.topLevelWidgets())
+    views = []
+    for top in tops:
+        if isinstance(top, QQuickWidget):
+            views.append(top)
+        views.extend(top.findChildren(QQuickWidget))
+    for view in views:
+        view.setSource(QUrl())
+        view.deleteLater()
+    app.processEvents()
+
+    for top in tops:
+        top.close()
+        top.deleteLater()
+    app.processEvents()

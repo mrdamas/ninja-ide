@@ -81,7 +81,11 @@ Rectangle {
 
         Rectangle {
             id: item
-            width: parent.width
+            // El ancho se toma del ListView y no de parent: parent puede ser
+            // null (creacion/destruccion del delegate) y contentItem.width
+            // depende de sus hijos (bucle de enlaces "width"). Con
+            // listFiles.width la geometria es la misma y sin avisos.
+            width: listFiles.width
             height: expanded ? 100 : 55;
             property bool current: ListView.isCurrentItem
             color: item.current ? theme.FilesHandlerCurrentItem : theme.FilesHandlerListView
