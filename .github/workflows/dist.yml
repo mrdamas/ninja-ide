@@ -94,8 +94,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
+          # Sin merge-multiple: cada artefacto baja a su carpeta
+          # (artifacts/ninja-ide-<SO>/), que es lo que busca el bucle de abajo.
+          # Con merge-multiple se mezclan los 3 SO en artifacts/ y el tar falla.
           path: artifacts
-          merge-multiple: true
 
       - name: Comprimir artefactos
         shell: bash
