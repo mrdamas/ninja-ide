@@ -24,12 +24,8 @@ import shutil
 import copy
 import zipfile
 import traceback
-try:
-    from urllib.request import urlopen
-    from urllib.error import URLError
-except ImportError:
-    from urllib2 import urlopen
-    from urllib2 import URLError
+from urllib.request import urlopen
+from urllib.error import URLError
 
 from ninja_ide import resources
 from ninja_ide.tools.logger import NinjaLogger
@@ -38,12 +34,6 @@ from ninja_ide.tools import json_manager
 logger = NinjaLogger('ninja_ide.core.plugin_manager')
 REQUIREMENTS = 'requirements.txt'
 COMMAND_FOR_PIP_INSTALL = 'pip install -r %s'
-try:
-    # For Python2
-    str = unicode  # lint:ok
-except NameError:
-    # We are in Python3
-    pass
 
 
 class ServiceLocator(object):

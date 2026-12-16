@@ -21,10 +21,7 @@ from __future__ import print_function
 import os
 import sqlite3
 import pickle
-try:
-    import Queue
-except BaseException:
-    import queue as Queue  # lint:ok
+import queue
 
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtCore import (
@@ -243,7 +240,7 @@ class LocateSymbolsThread(QThread):
             if not current_dir.isReadable():
                 continue
 
-            queue_folders = Queue.Queue()
+            queue_folders = queue.Queue()
             queue_folders.put(current_dir)
             files_paths[nproject.path] = list()
             self.__locate_code_in_project(queue_folders, nproject)
