@@ -21,7 +21,7 @@ jobs:
           - os: windows-latest
             nombre: windows-x86_64
             smoke: false
-          - os: macos-latest
+          - os: macos-15
             nombre: macos-arm64
             smoke: true
     runs-on: ${{ matrix.os }}
