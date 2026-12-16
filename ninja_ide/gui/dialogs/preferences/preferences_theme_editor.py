@@ -21,19 +21,18 @@ from __future__ import unicode_literals
 
 from getpass import getuser
 
-from PyQt4.QtGui import QDialog
-from PyQt4.QtGui import QApplication
-from PyQt4.QtGui import QVBoxLayout
-from PyQt4.QtGui import QHBoxLayout
-from PyQt4.QtGui import QPushButton
-from PyQt4.QtGui import QMessageBox
-from PyQt4.QtGui import QLineEdit
-from PyQt4.QtGui import QGroupBox
-from PyQt4.QtGui import QSizePolicy
-from PyQt4.QtGui import QSpacerItem
-from PyQt4.QtGui import QPlainTextEdit
-from PyQt4.QtCore import Qt
-from PyQt4.QtCore import SIGNAL
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QGroupBox
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QSpacerItem
+from PyQt6.QtWidgets import QPlainTextEdit
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide import resources
@@ -44,7 +43,7 @@ class ThemeEditor(QDialog):
     """ThemeEditor Scheme Designer Class Widget"""
 
     def __init__(self, parent):
-        super(ThemeEditor, self).__init__(parent, Qt.Dialog)
+        super(ThemeEditor, self).__init__(parent, Qt.WindowType.Dialog)
         vbox = QVBoxLayout(self)
 
         hbox = QHBoxLayout()
@@ -72,18 +71,18 @@ class ThemeEditor(QDialog):
 
         self.btn_apply = QPushButton(self.tr("Apply Style Sheet"))
         hbox2 = QHBoxLayout()
-        hbox2.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Expanding,
-                            QSizePolicy.Fixed))
+        hbox2.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Policy.Expanding,
+                            QSizePolicy.Policy.Fixed))
         hbox2.addWidget(self.btn_apply)
-        hbox2.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Expanding,
-                            QSizePolicy.Fixed))
+        hbox2.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Policy.Expanding,
+                            QSizePolicy.Policy.Fixed))
 
         vbox.addWidget(self.edit_qss)
         vbox.addLayout(hbox)
         vbox.addLayout(hbox2)
 
-        self.connect(self.btn_apply, SIGNAL("clicked()"), self.apply_stylesheet)
-        self.connect(self.btn_save, SIGNAL("clicked()"), self.save_stylesheet)
+        self.btn_apply.clicked.connect(self.apply_stylesheet)
+        self.btn_save.clicked.connect(self.save_stylesheet)
 
     def apply_stylesheet(self):
         qss = self.edit_qss.toPlainText()
@@ -106,9 +105,9 @@ class ThemeEditor(QDialog):
                     self, translations.TR_PREFERENCES_THEME,
                     translations.TR_WANT_OVERWRITE_FILE + ": {0}?".format(
                         file_name),
-                    QMessageBox.Yes, QMessageBox.No)
+                    QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
 
-            if answer in (QMessageBox.Yes, True):
+            if answer in (QMessageBox.StandardButton.Yes, True):
                 self.apply_stylesheet()
                 file_manager.store_file_content(
                     file_name, content, newFile=True)

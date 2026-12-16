@@ -1,6 +1,6 @@
 import pytest
 
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide.gui.editor.base import CodeEditor
 

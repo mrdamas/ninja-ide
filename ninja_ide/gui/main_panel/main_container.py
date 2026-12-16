@@ -17,16 +17,16 @@
 
 import os
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QStackedLayout
-from PyQt5.QtWidgets import QFileDialog
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QShortcut
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QStackedLayout
+from PyQt6.QtWidgets import QFileDialog
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtGui import QShortcut
 
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt
 
 from ninja_ide.core import settings
 from ninja_ide.gui.ide import IDE
@@ -67,7 +67,7 @@ class _MainContainer(QWidget):
         self._vbox.setContentsMargins(0, 0, 0, 0)
         self._vbox.setSpacing(0)
         self.stack = QStackedLayout()
-        self.stack.setStackingMode(QStackedLayout.StackAll)
+        self.stack.setStackingMode(QStackedLayout.StackingMode.StackAll)
         self._vbox.addLayout(self.stack)
         self.splitter = dynamic_splitter.DynamicSplitter()
         self._files_handler = files_handler.FilesHandler(self)
@@ -106,7 +106,7 @@ class _MainContainer(QWidget):
 
         IDE.register_signals("main_container", connections)
 
-        fhandler_short = QShortcut(QKeySequence(Qt.CTRL + Qt.Key_Tab), self)
+        fhandler_short = QShortcut(QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Tab), self)
         fhandler_short.activated.connect(self.show_files_handler)
         # Added for set language
 
@@ -204,9 +204,9 @@ class _MainContainer(QWidget):
         self.stack.setCurrentWidget(widget)
 
     def show_split(self, orientation_vertical=False):
-        orientation = Qt.Horizontal
+        orientation = Qt.Orientation.Horizontal
         if orientation_vertical:
-            orientation = Qt.Vertical
+            orientation = Qt.Orientation.Vertical
         self.combo_area.split_editor(orientation)
 
     def show_locator(self):

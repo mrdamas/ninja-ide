@@ -16,11 +16,11 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 import os
 
-from PyQt5.QtWidgets import QProxyStyle
-from PyQt5.QtWidgets import QApplication
-from PyQt5.QtWidgets import QStyleFactory
-from PyQt5.QtGui import QPalette
-from PyQt5.QtGui import QColor
+from PyQt6.QtWidgets import QProxyStyle
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QStyleFactory
+from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QColor
 
 from ninja_ide import resources
 
@@ -38,15 +38,15 @@ class NinjaStyle(QProxyStyle):
             palette = args
             for role, color in self._palette.items():
                 qcolor = QColor(color)
-                color_group = QPalette.All
+                color_group = QPalette.ColorGroup.All
                 if role.endswith("Disabled"):
                     role = role.split("Disabled")[0]
-                    color_group = QPalette.Disabled
+                    color_group = QPalette.ColorGroup.Disabled
                 elif role.endswith("Inactive"):
                     role = role.split("Inactive")[0]
                     qcolor.setAlpha(90)
-                    color_group = QPalette.Inactive
-                color_role = getattr(palette, role)
+                    color_group = QPalette.ColorGroup.Inactive
+                color_role = getattr(QPalette.ColorRole, role)
                 palette.setBrush(color_group, color_role, qcolor)
         elif isinstance(args, QApplication):
             # Set style sheet

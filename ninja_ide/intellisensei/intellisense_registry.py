@@ -20,9 +20,9 @@ import abc
 from collections import namedtuple
 from collections.abc import Callable
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QThread
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QThread
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide.gui.ide import IDE
 from ninja_ide.tools.logger import NinjaLogger

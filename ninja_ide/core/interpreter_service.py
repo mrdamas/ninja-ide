@@ -20,10 +20,10 @@ import re
 import subprocess
 import json
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QTimer
-from PyQt5.QtCore import QThread
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QThread
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide.tools.logger import NinjaLogger
 from ninja_ide.tools import utils

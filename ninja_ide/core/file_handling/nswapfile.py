@@ -18,12 +18,12 @@
 import os
 import hashlib
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QFile
-from PyQt5.QtCore import QTextStream
-from PyQt5.QtCore import QIODevice
-from PyQt5.QtCore import QTimer
-from PyQt5.QtCore import pyqtSlot
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QFile
+from PyQt6.QtCore import QTextStream
+from PyQt6.QtCore import QIODevice
+from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import pyqtSlot
 
 from ninja_ide.core import settings
 from ninja_ide.gui.ide import IDE
@@ -74,13 +74,14 @@ class NSwapFile(QObject):
     @pyqtSlot()
     def _autosave(self):
         if self._neditable.editor.is_modified:
-            flags = QIODevice.WriteOnly
+            flags = QIODevice.OpenModeFlag.WriteOnly
             f = QFile(self.filename())
             if not f.open(flags):
                 raise IOError(f.errorString())
             content = self._neditable.editor.text
-            stream = QTextStream(f)
-            encoded_stream = stream.codec().fromUnicode(content)
+            # Qt6: QTextStream.codec() was removed; encode explicitly
+            # (UTF-8, same as the previous default codec on Linux).
+            encoded_stream = content.encode("UTF-8")
             f.write(encoded_stream)
             f.flush()
             f.close()

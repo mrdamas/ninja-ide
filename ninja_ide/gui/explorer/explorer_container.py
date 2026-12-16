@@ -20,13 +20,13 @@ from __future__ import unicode_literals
 import collections
 from collections.abc import Callable
 from functools import partial
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     # QSplitter,
     QMenu,
     QTabWidget
 )
-from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide.gui.ide import IDE
@@ -51,7 +51,7 @@ class ExplorerContainer(dynamic_splitter.DynamicSplitter):
     __TABS = collections.OrderedDict()
     __created = False
 
-    def __init__(self, orientation=Qt.Vertical):
+    def __init__(self, orientation=Qt.Orientation.Vertical):
         super(ExplorerContainer, self).__init__(orientation)
         self.create_tab_widget()
         IDE.register_service('explorer_container', self)
@@ -180,12 +180,12 @@ class ExplorerContainer(dynamic_splitter.DynamicSplitter):
     def create_tab_widget(self):
         tab_widget = QTabWidget()
         tab_widget.setStyleSheet("QTabWidget::pane {border: 0;}")
-        tab_widget.setTabPosition(QTabWidget.East)
+        tab_widget.setTabPosition(QTabWidget.TabPosition.East)
         tab_widget.setMovable(True)
         tab_widget.setDocumentMode(True)
         tabBar = tab_widget.tabBar()
         tabBar.hide()
-        tabBar.setContextMenuPolicy(Qt.CustomContextMenu)
+        tabBar.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.addWidget(tab_widget)
         index = self.indexOf(tab_widget)
         tabBar.customContextMenuRequested['const QPoint&'].connect(
@@ -207,10 +207,10 @@ class ExplorerContainer(dynamic_splitter.DynamicSplitter):
     def rotate_tab_position(self):
         for i in range(self.count()):
             widget = self.widget(i)
-            if widget.tabPosition() == QTabWidget.East:
-                widget.setTabPosition(QTabWidget.West)
+            if widget.tabPosition() == QTabWidget.TabPosition.East:
+                widget.setTabPosition(QTabWidget.TabPosition.West)
             else:
-                widget.setTabPosition(QTabWidget.East)
+                widget.setTabPosition(QTabWidget.TabPosition.East)
 
     def shortcut_index(self, index):
         self.setCurrentIndex(index)
@@ -233,7 +233,7 @@ class ExplorerContainer(dynamic_splitter.DynamicSplitter):
                 action = self.menu_move_to_split.addAction("%d" % i)
                 action.triggered.connect(partial(self._move_to_split, -1))
         self.menu_move_to_split.setEnabled(has_split)
-        self.menu.exec_(bar.mapToGlobal(point))
+        self.menu.exec(bar.mapToGlobal(point))
 
     def enterEvent(self, event):
         super(ExplorerContainer, self).enterEvent(event)

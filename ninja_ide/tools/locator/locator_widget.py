@@ -17,13 +17,13 @@
 
 import re
 
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QShortcut
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtGui import QShortcut
 
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtCore import Qt
-from PyQt5.QtQuickWidgets import QQuickWidget
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtCore import Qt
+from PyQt6.QtQuickWidgets import QQuickWidget
 
 # from ninja_ide.utils import
 from ninja_ide import resources
@@ -44,16 +44,16 @@ class LocatorWidget(QDialog):
 
     def __init__(self, parent=None):
         super(LocatorWidget, self).__init__(
-            parent, Qt.Dialog | Qt.FramelessWindowHint)
+            parent, Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         self._parent = parent
         self.setModal(True)
-        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setStyleSheet("background:transparent;")
         self.setFixedHeight(400)
         self.setFixedWidth(500)
         view = QQuickWidget()
         view.rootContext().setContextProperty("theme", resources.QML_COLORS)
-        view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         view.setSource(ui_tools.get_qml_resource("Locator.qml"))
         self._root = view.rootObject()
         vbox = QVBoxLayout(self)
@@ -65,7 +65,7 @@ class LocatorWidget(QDialog):
         self.locate_symbols.finished.connect(self._cleanup)
         # FIXME: invalid signal
         # Hide locator with Escape key
-        shortEscMisc = QShortcut(QKeySequence(Qt.Key_Escape), self)
+        shortEscMisc = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         shortEscMisc.activated.connect(self.hide)
 
         # Locator things

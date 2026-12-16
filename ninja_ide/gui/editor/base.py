@@ -19,13 +19,13 @@
 Base editor
 """
 
-from PyQt5.QtWidgets import QPlainTextEdit
+from PyQt6.QtWidgets import QPlainTextEdit
 
-from PyQt5.QtGui import QTextBlockUserData
-from PyQt5.QtGui import QTextDocument
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtGui import QTextBlockUserData
+from PyQt6.QtGui import QTextDocument
+from PyQt6.QtGui import QTextCursor
 
-from PyQt5.QtCore import QPoint
+from PyQt6.QtCore import QPoint
 
 
 _WORD_SEPARATORS = '`~!@#$%^&*()-=+[{]}\\|;:\'\",.<>/?'
@@ -57,7 +57,7 @@ class BaseTextEditor(QPlainTextEdit):
         column = min(column, len(self.line_text(line)))
         cursor = QTextCursor(self.document().findBlockByNumber(line))
         cursor.setPosition(cursor.block().position() + column,
-                           QTextCursor.MoveAnchor)
+                           QTextCursor.MoveMode.MoveAnchor)
         self.setTextCursor(cursor)
 
     @property
@@ -126,7 +126,7 @@ class BaseTextEditor(QPlainTextEdit):
         """Gets the word on the right of the text cursor"""
 
         cursor = self.textCursor()
-        cursor.movePosition(QTextCursor.WordRight, QTextCursor.KeepAnchor)
+        cursor.movePosition(QTextCursor.MoveOperation.WordRight, QTextCursor.MoveMode.KeepAnchor)
         return cursor.selectedText().strip()
 
     def get_right_character(self):
@@ -149,7 +149,7 @@ class BaseTextEditor(QPlainTextEdit):
                                if w not in ignore]
         start_pos = end_pos = cursor.position()
         while not cursor.atStart():
-            cursor.movePosition(QTextCursor.Left, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Left, QTextCursor.MoveMode.KeepAnchor)
             selected_text = cursor.selectedText()
             if not selected_text:
                 break
@@ -162,7 +162,7 @@ class BaseTextEditor(QPlainTextEdit):
             cursor.setPosition(start_pos)
         cursor.setPosition(end_pos)
         while not cursor.atEnd():
-            cursor.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
+            cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
             selected_text = cursor.selectedText()
             if not selected_text:
                 break
@@ -174,7 +174,7 @@ class BaseTextEditor(QPlainTextEdit):
             end_pos = cursor.position()
             cursor.setPosition(end_pos)
         cursor.setPosition(start_pos)
-        cursor.setPosition(end_pos, QTextCursor.KeepAnchor)
+        cursor.setPosition(end_pos, QTextCursor.MoveMode.KeepAnchor)
         return cursor
 
     def move_up_down(self, up=False):
@@ -185,31 +185,31 @@ class BaseTextEditor(QPlainTextEdit):
             start, end = cursor.selectionStart(), cursor.selectionEnd()
             if has_selection:
                 move.setPosition(start)
-                move.movePosition(QTextCursor.StartOfBlock)
-                move.setPosition(end, QTextCursor.KeepAnchor)
-                m = QTextCursor.EndOfBlock
+                move.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+                move.setPosition(end, QTextCursor.MoveMode.KeepAnchor)
+                m = QTextCursor.MoveOperation.EndOfBlock
                 if move.atBlockStart():
-                    m = QTextCursor.Left
-                move.movePosition(m, QTextCursor.KeepAnchor)
+                    m = QTextCursor.MoveOperation.Left
+                move.movePosition(m, QTextCursor.MoveMode.KeepAnchor)
             else:
-                move.movePosition(QTextCursor.StartOfBlock)
-                move.movePosition(QTextCursor.EndOfBlock,
-                                  QTextCursor.KeepAnchor)
+                move.movePosition(QTextCursor.MoveOperation.StartOfBlock)
+                move.movePosition(QTextCursor.MoveOperation.EndOfBlock,
+                                  QTextCursor.MoveMode.KeepAnchor)
 
             text = cursor.selectedText()
-            move.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
+            move.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
             move.removeSelectedText()
 
             if up:
-                move.movePosition(QTextCursor.PreviousBlock)
+                move.movePosition(QTextCursor.MoveOperation.PreviousBlock)
                 move.insertBlock()
-                move.movePosition(QTextCursor.Left)
+                move.movePosition(QTextCursor.MoveOperation.Left)
             else:
-                move.movePosition(QTextCursor.EndOfBlock)
+                move.movePosition(QTextCursor.MoveOperation.EndOfBlock)
                 if move.atBlockStart():
-                    move.movePosition(QTextCursor.NextBlock)
+                    move.movePosition(QTextCursor.MoveOperation.NextBlock)
                     move.insertBlock()
-                    move.movePosition(QTextCursor.Left)
+                    move.movePosition(QTextCursor.MoveOperation.Left)
                 else:
                     move.insertBlock()
 
@@ -219,7 +219,7 @@ class BaseTextEditor(QPlainTextEdit):
             end = move.position()
             if has_selection:
                 move.setPosition(end)
-                move.setPosition(start, QTextCursor.KeepAnchor)
+                move.setPosition(start, QTextCursor.MoveMode.KeepAnchor)
             else:
                 move.setPosition(start)
             self.setTextCursor(move)
@@ -235,7 +235,7 @@ class BaseTextEditor(QPlainTextEdit):
             cursor.insertText("\n" + text)
             cursor.setPosition(end if cursor_at_start else start)
             cursor.setPosition(start if cursor_at_start else end,
-                               QTextCursor.KeepAnchor)
+                               QTextCursor.MoveMode.KeepAnchor)
         else:
             position = cursor.position()
             block = cursor.block()
@@ -329,7 +329,7 @@ class CodeEditor(BaseTextEditor):
         cursor = self.textCursor()
         with self:
             # Move to beginning of text and replace all
-            self.moveCursor(QTextCursor.Start)
+            self.moveCursor(QTextCursor.MoveOperation.Start)
             found = True
             while found:
                 found = self.replace_match(word_old, word_new, cs, wo,
@@ -341,15 +341,15 @@ class CodeEditor(BaseTextEditor):
                    backward=False, forward=False, wrap_around=True):
 
         if not backward and not forward:
-            self.moveCursor(QTextCursor.StartOfWord)
+            self.moveCursor(QTextCursor.MoveOperation.StartOfWord)
 
-        flags = QTextDocument.FindFlags()
+        flags = QTextDocument.FindFlag(0)
         if case_sensitive:
-            flags |= QTextDocument.FindCaseSensitively
+            flags |= QTextDocument.FindFlag.FindCaseSensitively
         if whole_word:
-            flags |= QTextDocument.FindWholeWords
+            flags |= QTextDocument.FindFlag.FindWholeWords
         if backward:
-            flags |= QTextDocument.FindBackward
+            flags |= QTextDocument.FindFlag.FindBackward
 
         cursor = self.textCursor()
         found = self.document().find(search, cursor, flags)
@@ -358,11 +358,11 @@ class CodeEditor(BaseTextEditor):
 
         elif wrap_around:
             if not backward and not forward:
-                cursor.movePosition(QTextCursor.Start)
+                cursor.movePosition(QTextCursor.MoveOperation.Start)
             elif forward:
-                cursor.movePosition(QTextCursor.Start)
+                cursor.movePosition(QTextCursor.MoveOperation.Start)
             else:
-                cursor.movePosition(QTextCursor.End)
+                cursor.movePosition(QTextCursor.MoveOperation.End)
 
             # Try again
             found = self.document().find(search, cursor, flags)

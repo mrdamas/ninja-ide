@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -33,7 +33,7 @@ from PyQt5.QtWidgets import (
     QMessageBox,
     QStyle
 )
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     Qt,
     pyqtSignal
 )
@@ -81,10 +81,10 @@ class GeneralConfiguration(QWidget):
         self._text_workspace = QLineEdit()
         choose_workspace_action = self._text_workspace.addAction(
             self.style().standardIcon(self.style().SP_DirIcon),
-            QLineEdit.TrailingPosition)
+            QLineEdit.ActionPosition.TrailingPosition)
         clear_workspace_action = self._text_workspace.addAction(
             self.style().standardIcon(self.style().SP_LineEditClearButton),
-            QLineEdit.TrailingPosition)
+            QLineEdit.ActionPosition.TrailingPosition)
         self._text_workspace.setReadOnly(True)
         grid_workspace.addWidget(
             QLabel(translations.TR_PREFERENCES_GENERAL_WORKSPACE), 0, 0)
@@ -130,9 +130,9 @@ class GeneralConfiguration(QWidget):
         vbox.addWidget(group_box_workspace)
         vbox.addWidget(group_box_swap)
         vbox.addWidget(group_box_modification)
-        vbox.addWidget(group_box_reset, alignment=Qt.AlignLeft)
+        vbox.addWidget(group_box_reset, alignment=Qt.AlignmentFlag.AlignLeft)
         vbox.addSpacerItem(
-            QSpacerItem(0, 0, QSizePolicy.Expanding, QSizePolicy.Expanding))
+            QSpacerItem(0, 0, QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding))
 
         # Settings
         qsettings = IDE.ninja_settings()
@@ -166,9 +166,9 @@ class GeneralConfiguration(QWidget):
             self,
             translations.TR_PREFERENCES_GENERAL_RESET_TITLE,
             translations.TR_PREFERENCES_GENERAL_RESET_BODY,
-            buttons=QMessageBox.Yes | QMessageBox.No
+            buttons=QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
         )
-        if result == QMessageBox.Yes:
+        if result == QMessageBox.StandardButton.Yes:
             qsettings = IDE.ninja_settings()
             qsettings.clear()
             self._preferences.close()

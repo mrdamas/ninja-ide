@@ -15,8 +15,8 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtGui import QTextCursor
-from PyQt5.QtGui import QColor
+from PyQt6.QtGui import QTextCursor
+from PyQt6.QtGui import QColor
 
 from ninja_ide import resources
 from ninja_ide.gui.editor.extensions import base
@@ -59,10 +59,10 @@ class SymbolHighlighter(base.Extension):
 
     def __init__(self):
         super().__init__()
-        self.__matched_background = QColor(
-            resources.COLOR_SCHEME.get("editor.brace.matched"))
-        self.__unmatched_background = QColor(
-            resources.COLOR_SCHEME.get('editor.brace.unmatched'))
+        self.__matched_background = resources.get_qcolor(
+            "editor.brace.matched")
+        self.__unmatched_background = resources.get_qcolor(
+            'editor.brace.unmatched')
 
     def install(self):
         self._neditor.cursorPositionChanged.connect(self._highlight)
@@ -112,7 +112,7 @@ class SymbolHighlighter(base.Extension):
     def _make_selection(self, block, index, matched):
         cur = QTextCursor(block)
         cur.setPosition(block.position() + index)
-        cur.movePosition(QTextCursor.Right, QTextCursor.KeepAnchor)
+        cur.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor)
         selection = ExtraSelection(cur)
         background = self.matched_background
         if not matched:

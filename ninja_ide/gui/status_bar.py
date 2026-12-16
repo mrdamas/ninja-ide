@@ -15,20 +15,21 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QLineEdit
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtWidgets import QShortcut
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtGui import QShortcut
 
-from PyQt5.QtGui import QKeySequence
+from PyQt6.QtGui import QKeySequence
 
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QEvent
-from PyQt5.QtCore import pyqtSlot
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QEvent
+from PyQt6.QtCore import pyqtSlot
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide import translations
 from ninja_ide.core import settings
@@ -73,7 +74,7 @@ class _StatusBar(QWidget):
         self._replace_widget.hide()
         vbox.addWidget(self._replace_widget)
         # Not configurable shortcuts
-        short_esc_status = QShortcut(QKeySequence(Qt.Key_Escape), self)
+        short_esc_status = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         short_esc_status.activated.connect(self.hide_status_bar)
 
         IDE.register_service("status_bar", self)
@@ -526,10 +527,10 @@ class TextLine(QLineEdit):
         self.installEventFilter(self)
 
     def eventFilter(self, obj, event):
-        if event.type() == QEvent.KeyPress:
+        if event.type() == QEvent.Type.KeyPress:
             if self._mode == _STATUSBAR_STATE_SEARCH:
                 status_replace = IDE.get_service("status_replace")
-                if event.key() == Qt.Key_Tab and status_replace.isVisible():
+                if event.key() == Qt.Key.Key_Tab and status_replace.isVisible():
                     status_replace._line_replace.setFocus()
                     return True
         return super().eventFilter(obj, event)
@@ -818,7 +819,7 @@ class SearchWidget(QWidget):
             c = editor.textCursor()
             f = editor.find(self.search_text)
             if not f:
-                c.movePosition(c.Start)
+                c.movePosition(QTextCursor.MoveOperation.Start)
                 editor.setTextCursor(c)
             # index, matches = editor.find_match(
             #    self.search_text, reg, cs, wo, forward=forward)

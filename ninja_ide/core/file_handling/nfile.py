@@ -18,12 +18,12 @@
 import os
 import shutil
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QFile
-from PyQt5.QtCore import QFileSystemWatcher
-from PyQt5.QtCore import QIODevice
-from PyQt5.QtCore import QTextStream
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QFile
+from PyQt6.QtCore import QFileSystemWatcher
+from PyQt6.QtCore import QIODevice
+from PyQt6.QtCore import QTextStream
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide import translations
 # FIXME: Obtain these form a getter
@@ -192,20 +192,18 @@ class NFile(QObject):
         if self.__watcher is not None:
             self.__watcher.removePath(save_path)
 
-        flags = QIODevice.WriteOnly | QIODevice.Truncate
+        flags = QIODevice.OpenModeFlag.WriteOnly | QIODevice.OpenModeFlag.Truncate
         f = QFile(swap_save_path)
         if settings.use_platform_specific_eol():
-            flags |= QIODevice.Text
+            flags |= QIODevice.OpenModeFlag.Text
 
         if not f.open(flags):
             raise NinjaIOException(f.errorString())
 
-        stream = QTextStream(f)
         encoding = get_file_encoding(content)
-        if encoding:
-            stream.setCodec(encoding)
-
-        encoded_stream = stream.codec().fromUnicode(content)
+        # Qt6: QTextStream.setCodec()/codec() were removed; encode with
+        # Python's codec registry instead (same resulting bytes).
+        encoded_stream = content.encode(encoding or "UTF-8")
         f.write(encoded_stream)
         f.flush()
         f.close()

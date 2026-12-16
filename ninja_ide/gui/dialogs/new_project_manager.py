@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QDialog,
     QWizard,
     # QLineEdit,
@@ -30,7 +30,7 @@ from PyQt5.QtWidgets import (
     # QSizePolicy,
     QDialogButtonBox
 )
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide.gui.ide import IDE
@@ -42,7 +42,7 @@ logger = NinjaLogger(__name__)
 class NewProjectManager(QDialog):
 
     def __init__(self, parent=None):
-        super(NewProjectManager, self).__init__(parent, Qt.Dialog)
+        super(NewProjectManager, self).__init__(parent, Qt.WindowType.Dialog)
         self.setWindowTitle(translations.TR_NEW_PROJECT)
         self.setMinimumHeight(500)
         vbox = QVBoxLayout(self)
@@ -65,8 +65,8 @@ class NewProjectManager(QDialog):
         vbox.addLayout(hbox)
 
         button_box = QDialogButtonBox(
-            QDialogButtonBox.Cancel | QDialogButtonBox.Ok)
-        choose_button = button_box.button(QDialogButtonBox.Ok)
+            QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Ok)
+        choose_button = button_box.button(QDialogButtonBox.StandardButton.Ok)
         choose_button.setText(translations.TR_CHOOSE)
         # hbox2.addSpacerItem(QSpacerItem(1, 0, QSizePolicy.Expanding,
         #                    QSizePolicy.Fixed))
@@ -97,19 +97,19 @@ class NewProjectManager(QDialog):
         for template in self.template_registry.list_templates_for_cateogory(
                 category):
             item = QListWidgetItem(template.type_name)
-            item.setData(Qt.UserRole, template)
+            item.setData(Qt.ItemDataRole.UserRole, template)
             item = self.list_templates.addItem(item)
         self.list_templates.setCurrentRow(0)
 
     def _template_selected(self):
         item = self.list_templates.currentItem()
-        ptype = item.data(Qt.UserRole)
+        ptype = item.data(Qt.ItemDataRole.UserRole)
         self.text_info.setText(ptype.description)
 
     def _start_wizard(self):
         item = self.list_templates.currentItem()
         if item is not None:
-            project_type = item.data(Qt.UserRole)
+            project_type = item.data(Qt.ItemDataRole.UserRole)
 
         ninja = IDE.get_service("ide")
         wizard = WizardProject(project_type, ninja)
@@ -125,7 +125,7 @@ class WizardProject(QWizard):
         self.setWindowTitle(project_type.type_name)
         for page in project_type.wizard_pages():
             self.addPage(page)
-        self.setTitleFormat(Qt.RichText)
+        self.setTitleFormat(Qt.TextFormat.RichText)
 
     def done(self, result):
         if result == 1:

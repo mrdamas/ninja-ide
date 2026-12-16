@@ -19,9 +19,10 @@ import sys
 import os
 import signal
 
-from PyQt5.QtWidgets import QApplication
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QCoreApplication
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtGui import QGuiApplication
 
 from ninja_ide.core import cliparser
 
@@ -48,7 +49,10 @@ def run_ninja():
     # Create the QApplication object before using the
     # Qt modules to avoid warnings
     from ninja_ide.core import settings
-    QCoreApplication.setAttribute(Qt.AA_EnableHighDpiScaling, settings.HDPI)
+    # Qt6 always enables high-DPI scaling; Qt.AA_EnableHighDpiScaling and
+    # settings.HDPI no longer have an effect (attribute removed in Qt6).
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
 
     app = QApplication(sys.argv)
     from ninja_ide import resources
@@ -72,4 +76,4 @@ def run_ninja():
     # Start the UI
     gui.start_ide(app, filenames, projects_path, extra_plugins, linenos)
 
-    sys.exit(app.exec_())
+    sys.exit(app.exec())

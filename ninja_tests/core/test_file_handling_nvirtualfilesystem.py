@@ -17,8 +17,8 @@
 
 from __future__ import absolute_import
 from __future__ import unicode_literals
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import pyqtSignal
 
 import unittest
 import os

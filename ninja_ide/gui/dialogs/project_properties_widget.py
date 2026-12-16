@@ -22,23 +22,23 @@ import os
 import sys
 from getpass import getuser
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QAction
-from PyQt5.QtWidgets import QTabWidget
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QDialogButtonBox
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QGridLayout
-from PyQt5.QtWidgets import QLineEdit
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QCompleter
-from PyQt5.QtWidgets import QDirModel
-from PyQt5.QtWidgets import QPlainTextEdit
-from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtWidgets import QFileDialog
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QSpinBox
-from PyQt5.QtCore import Qt
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtGui import QAction
+from PyQt6.QtWidgets import QTabWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QDialogButtonBox
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QGridLayout
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QCompleter
+from PyQt6.QtGui import QFileSystemModel
+from PyQt6.QtWidgets import QPlainTextEdit
+from PyQt6.QtWidgets import QComboBox
+from PyQt6.QtWidgets import QFileDialog
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QSpinBox
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide.core.file_handling import file_manager
@@ -74,7 +74,7 @@ class ProjectProperties(QDialog):
     """Project Properties widget class"""
 
     def __init__(self, project, parent=None):
-        super(ProjectProperties, self).__init__(parent, Qt.Dialog)
+        super(ProjectProperties, self).__init__(parent, Qt.WindowType.Dialog)
         self.parent = parent
         self.project = project
         self.setWindowTitle(translations.TR_PROJECT_PROPERTIES)
@@ -93,7 +93,7 @@ class ProjectProperties(QDialog):
         vbox.addWidget(self.tab_widget)
 
         button_box = QDialogButtonBox(
-            QDialogButtonBox.Save | QDialogButtonBox.Cancel)
+            QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         vbox.addWidget(button_box)
 
         button_box.rejected.connect(self.close)
@@ -184,7 +184,7 @@ class ProjectData(QWidget):
         self.line_type = QLineEdit()
         template_registry = IDE.get_service("template_registry")
         completer = QCompleter(template_registry.list_project_categories())
-        completer.setCompletionMode(QCompleter.UnfilteredPopupCompletion)
+        completer.setCompletionMode(QCompleter.CompletionMode.UnfilteredPopupCompletion)
         self.line_type.setCompleter(completer)
         self.line_type.setPlaceholderText("python")
         self.line_type.setText(self._parent.project.project_type)
@@ -286,10 +286,10 @@ class ProjectExecution(QWidget):
         choose_main_file_action.setToolTip(
             translations.TR_PROJECT_SELECT_MAIN_FILE)
         self.path.addAction(
-            choose_main_file_action, QLineEdit.TrailingPosition)
+            choose_main_file_action, QLineEdit.ActionPosition.TrailingPosition)
         clear_main_file_action = self.path.addAction(
             self.style().standardIcon(self.style().SP_LineEditClearButton),
-            QLineEdit.TrailingPosition)
+            QLineEdit.ActionPosition.TrailingPosition)
         clear_main_file_action.triggered.connect(self.path.clear)
         self.path.setPlaceholderText(
             os.path.join(os.path.expanduser("~"), 'path', 'to', 'main.py'))
@@ -301,11 +301,11 @@ class ProjectExecution(QWidget):
         self.line_interpreter = QLineEdit()
         choose_interpreter = self.line_interpreter.addAction(
             self.style().standardIcon(self.style().SP_DirIcon),
-            QLineEdit.TrailingPosition)
+            QLineEdit.ActionPosition.TrailingPosition)
         self.line_interpreter.setText(self._parent.project.python_exec)
         completer = QCompleter(utils.get_python())
-        completer.setCaseSensitivity(Qt.CaseInsensitive)
-        completer.setFilterMode(Qt.MatchContains)
+        completer.setCaseSensitivity(Qt.CaseSensitivity.CaseInsensitive)
+        completer.setFilterMode(Qt.MatchFlag.MatchContains)
         self.line_interpreter.setCompleter(completer)
         self.line_interpreter.setPlaceholderText("python")
         grid.addWidget(QLabel(
@@ -334,10 +334,10 @@ class ProjectExecution(QWidget):
         choose_pre_exec.setIcon(
             self.style().standardIcon(self.style().SP_FileIcon))
         self._line_pre_exec.addAction(
-            choose_pre_exec, QLineEdit.TrailingPosition)
+            choose_pre_exec, QLineEdit.ActionPosition.TrailingPosition)
         clear_pre_action = self._line_pre_exec.addAction(
             self.style().standardIcon(self.style().SP_LineEditClearButton),
-            QLineEdit.TrailingPosition)
+            QLineEdit.ActionPosition.TrailingPosition)
         clear_pre_action.triggered.connect(self._line_pre_exec.clear)
         self._line_pre_exec.setReadOnly(True)
         self._line_pre_exec.setText(self._parent.project.pre_exec_script)
@@ -353,10 +353,10 @@ class ProjectExecution(QWidget):
         choose_post_exec.setIcon(
             self.style().standardIcon(self.style().SP_FileIcon))
         self._line_post_exec.addAction(
-            choose_post_exec, QLineEdit.TrailingPosition)
+            choose_post_exec, QLineEdit.ActionPosition.TrailingPosition)
         clear_post_action = self._line_post_exec.addAction(
             self.style().standardIcon(self.style().SP_LineEditClearButton),
-            QLineEdit.TrailingPosition)
+            QLineEdit.ActionPosition.TrailingPosition)
         clear_post_action.triggered.connect(self._line_post_exec.clear)
         self._line_post_exec.setReadOnly(True)
         self._line_post_exec.setText(self._parent.project.post_exec_script)
@@ -383,7 +383,9 @@ class ProjectExecution(QWidget):
         #    self.style().standardPixmap(self.style().SP_TrashIcon))
         self.txtVenvPath.setText(self._parent.project.venv)
         self._dir_completer = QCompleter()
-        self._dir_completer.setModel(QDirModel(self._dir_completer))
+        file_model = QFileSystemModel(self._dir_completer)
+        file_model.setRootPath("")
+        self._dir_completer.setModel(file_model)
         self.txtVenvPath.setCompleter(self._dir_completer)
         self.txtVenvPath.setPlaceholderText(
             os.path.join(os.path.expanduser("~"), 'path', 'to', 'virtualenv'))

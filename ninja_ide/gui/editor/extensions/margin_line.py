@@ -17,12 +17,12 @@
 
 """ Right margin """
 
-from PyQt5.QtGui import (
+from PyQt6.QtGui import (
     QPainter,
     QColor,
     QFontMetricsF
 )
-from PyQt5.QtCore import QRect
+from PyQt6.QtCore import QRect
 from ninja_ide.gui.editor.extensions import base
 
 
@@ -85,7 +85,8 @@ class RightMargin(base.Extension):
         metrics = QFontMetricsF(self._neditor.font())
         doc_margin = self._neditor.document().documentMargin()
         offset = self._neditor.contentOffset().x() + doc_margin
-        x = round(metrics.width(' ') * self.__position) + int(offset)
+        x = round(metrics.horizontalAdvance(' ') * self.__position) + \
+            int(offset)
         if self.__background:
             width = self._neditor.viewport().width() - x
             rect = QRect(x, 0, width, self._neditor.height())

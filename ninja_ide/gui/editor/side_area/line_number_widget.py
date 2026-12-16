@@ -15,13 +15,13 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtGui import (
+from PyQt6.QtGui import (
     QColor,
     QPainter,
     QPen,
     QFontMetrics
 )
-from PyQt5.QtCore import Qt, QSize, QRect
+from PyQt6.QtCore import Qt, QSize, QRect
 from ninja_ide.gui.editor import side_area
 from ninja_ide import resources
 
@@ -36,10 +36,9 @@ class LineNumberWidget(side_area.SideWidget):
     def __init__(self):
         side_area.SideWidget.__init__(self)
         self.__selecting = False
-        self._color_unselected = QColor(
-            resources.COLOR_SCHEME.get('editor.sidebar.foreground'))
-        self._color_selected = QColor(
-            resources.COLOR_SCHEME.get("editor.line"))
+        self._color_unselected = resources.get_qcolor(
+            'editor.sidebar.foreground')
+        self._color_selected = resources.get_qcolor("editor.line")
 
     def sizeHint(self):
         return QSize(self.__calculate_width(), 0)
@@ -69,12 +68,12 @@ class LineNumberWidget(side_area.SideWidget):
                 painter.setPen(pen)
                 painter.setFont(font)
             painter.drawText(self.LEFT_MARGIN, top, width, height,
-                             Qt.AlignRight, str(line + 1))
+                             Qt.AlignmentFlag.AlignRight, str(line + 1))
 
     def __calculate_width(self):
         digits = len(str(max(1, self._neditor.blockCount())))
         fmetrics_width = QFontMetrics(
-            self._neditor.document().defaultFont()).width('9')
+            self._neditor.document().defaultFont()).horizontalAdvance('9')
 
         return self.LEFT_MARGIN + fmetrics_width * digits + self.RIGHT_MARGIN
 

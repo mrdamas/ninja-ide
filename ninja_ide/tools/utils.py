@@ -3,12 +3,12 @@ import sys
 import os
 import re
 
-from PyQt5.QtGui import QColor
+from PyQt6.QtGui import QColor
 
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QTimer
-from PyQt5.QtCore import QDir
-from PyQt5.QtCore import QFileInfo
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QTimer
+from PyQt6.QtCore import QDir
+from PyQt6.QtCore import QFileInfo
 
 from ninja_ide.core.settings import IS_WINDOWS
 

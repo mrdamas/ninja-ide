@@ -19,10 +19,11 @@ import os
 import sys
 import json
 
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtCore import QDir
-from PyQt5.QtCore import QSettings
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtGui import QColor
+from PyQt6.QtCore import QDir
+from PyQt6.QtCore import QSettings
+from PyQt6.QtCore import Qt
 
 from ninja_ide.core.file_handling import file_manager
 
@@ -134,6 +135,16 @@ def get_color_hex(key):
     return None
 
 
+def get_qcolor(key):
+    """QColor for a COLOR_SCHEME key (invalid color if the key is missing).
+
+    PyQt5's QColor(None) silently built an invalid color, while PyQt6 raises
+    TypeError; this helper preserves the PyQt5 behavior.
+    """
+    value = COLOR_SCHEME.get(key)
+    return QColor(value) if value is not None else QColor()
+
+
 ###############################################################################
 # SHORTCUTS
 ###############################################################################
@@ -141,78 +152,78 @@ def get_color_hex(key):
 # default shortcuts
 
 SHORTCUTS = {
-    "duplicate-line": QKeySequence(Qt.CTRL + Qt.Key_D),  # Replicate
-    "remove-line": QKeySequence(Qt.CTRL + Qt.Key_E),  # Eliminate
-    "move-up": QKeySequence(Qt.ALT + Qt.Key_Up),
-    "move-down": QKeySequence(Qt.ALT + Qt.Key_Down),
-    "close-file": QKeySequence(Qt.CTRL + Qt.Key_W),
-    "new-file": QKeySequence(Qt.CTRL + Qt.Key_N),
-    "new-project": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_N),
-    "open-file": QKeySequence(Qt.CTRL + Qt.Key_O),
-    "openproject": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_O),
-    "save-file": QKeySequence(Qt.CTRL + Qt.Key_S),
-    "save-project": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_S),
-    "print-file": QKeySequence(Qt.CTRL + Qt.Key_P),
-    "redo": QKeySequence(Qt.CTRL + Qt.Key_Y),
-    "comment": QKeySequence(Qt.CTRL + Qt.Key_Slash),
+    "duplicate-line": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_D),  # Replicate
+    "remove-line": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_E),  # Eliminate
+    "move-up": QKeySequence(Qt.Modifier.ALT | Qt.Key.Key_Up),
+    "move-down": QKeySequence(Qt.Modifier.ALT | Qt.Key.Key_Down),
+    "close-file": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_W),
+    "new-file": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_N),
+    "new-project": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_N),
+    "open-file": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_O),
+    "openproject": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_O),
+    "save-file": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_S),
+    "save-project": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_S),
+    "print-file": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_P),
+    "redo": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Y),
+    "comment": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Slash),
     "horizontal-line": QKeySequence(),
     "title-comment": QKeySequence(),
-    "indent-less": QKeySequence(Qt.SHIFT + Qt.Key_Tab),
-    "hide-misc": QKeySequence(Qt.Key_F4),
-    "hide-editor": QKeySequence(Qt.Key_F3),
-    "hide-explorer": QKeySequence(Qt.Key_F2),
-    "run-file": QKeySequence(Qt.CTRL + Qt.Key_F6),
-    "run-selection": QKeySequence(Qt.CTRL + Qt.Key_F7),
-    "run-project": QKeySequence(Qt.Key_F6),
-    "debug": QKeySequence(Qt.Key_F7),
-    "show-selector": QKeySequence(Qt.CTRL + Qt.Key_QuoteLeft),
-    "stop-execution": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_F6),
-    "hide-all": QKeySequence(Qt.Key_F11),
-    "full-screen": QKeySequence(Qt.CTRL + Qt.Key_F11),
-    "zoom-in": QKeySequence(Qt.CTRL + Qt.Key_Plus),
-    "zoom-out": QKeySequence(Qt.CTRL + Qt.Key_Minus),
-    "zoom-reset": QKeySequence(Qt.CTRL + Qt.Key_0),
-    "find": QKeySequence(Qt.CTRL + Qt.Key_F),
-    "find-replace": QKeySequence(Qt.CTRL + Qt.Key_H),
-    "find-with-word": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_F),
-    "find-next": QKeySequence(Qt.CTRL + Qt.Key_F3),
-    "find-previous": QKeySequence(Qt.SHIFT + Qt.Key_F3),
-    "help": QKeySequence(Qt.Key_F1),
-    "split-horizontal": QKeySequence(Qt.Key_F9),
-    "split-vertical": QKeySequence(Qt.CTRL + Qt.Key_F9),
-    "close-Split": QKeySequence(Qt.SHIFT + Qt.Key_F9),
-    "split-assistance": QKeySequence(Qt.Key_F10),
-    "follow-mode": QKeySequence(Qt.CTRL + Qt.Key_F10),
-    "reload-file": QKeySequence(Qt.Key_F5),
-    "find-in-files": QKeySequence(Qt.CTRL + Qt.Key_L),
-    "import": QKeySequence(Qt.CTRL + Qt.Key_I),
-    "go-to-definition": QKeySequence(Qt.CTRL + Qt.Key_Return),
-    "complete-declarations": QKeySequence(Qt.ALT + Qt.Key_Return),
-    "locator": QKeySequence(Qt.CTRL + Qt.Key_K),
-    "show-completions": QKeySequence(Qt.CTRL + Qt.Key_Space),
-    "file-Opener": QKeySequence(Qt.CTRL + Qt.ALT + Qt.Key_O),
-    "navigate-back": QKeySequence(Qt.ALT + Qt.Key_Left),
-    "navigate-forward": QKeySequence(Qt.ALT + Qt.Key_Right),
-    "open-recent-closed": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_T),
-    "change-Tab": QKeySequence(Qt.CTRL + Qt.Key_PageDown),
-    "change-Tab-Reverse": QKeySequence(Qt.CTRL + Qt.Key_PageUp),
-    "show-Code-Nav": QKeySequence(Qt.CTRL + Qt.Key_3),
-    "show-Paste-History": QKeySequence(Qt.CTRL + Qt.Key_4),
-    "history-Copy": QKeySequence(Qt.CTRL + Qt.ALT + Qt.Key_C),
-    "history-Paste": QKeySequence(Qt.CTRL + Qt.ALT + Qt.Key_V),
-    "add-bookmark-or-breakpoint": QKeySequence(Qt.CTRL + Qt.Key_B),
-    # "change-split-focus": QKeySequence(Qt.CTRL + Qt.Key_Tab),
-    "move-tab-to-right": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_0),
-    "move-tab-to-left": QKeySequence(Qt.CTRL + Qt.SHIFT + Qt.Key_9),
-    "change-tab-visibility": QKeySequence(Qt.SHIFT + Qt.Key_F1),
-    # "Highlight-Word": QKeySequence(Qt.CTRL + Qt.Key_Down),
-    "undo": QKeySequence(Qt.CTRL + Qt.Key_Z),
-    "indent-more": QKeySequence(Qt.Key_Tab),
-    "cut": QKeySequence(Qt.CTRL + Qt.Key_X),
-    "copy": QKeySequence(Qt.CTRL + Qt.Key_C),
-    "paste": QKeySequence(Qt.CTRL + Qt.Key_V),
-    "expand-symbol-combo": QKeySequence(Qt.CTRL + Qt.Key_2),
-    "expand-file-combo": QKeySequence(Qt.CTRL + Qt.Key_Tab)}
+    "indent-less": QKeySequence(Qt.Modifier.SHIFT | Qt.Key.Key_Tab),
+    "hide-misc": QKeySequence(Qt.Key.Key_F4),
+    "hide-editor": QKeySequence(Qt.Key.Key_F3),
+    "hide-explorer": QKeySequence(Qt.Key.Key_F2),
+    "run-file": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F6),
+    "run-selection": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F7),
+    "run-project": QKeySequence(Qt.Key.Key_F6),
+    "debug": QKeySequence(Qt.Key.Key_F7),
+    "show-selector": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_QuoteLeft),
+    "stop-execution": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_F6),
+    "hide-all": QKeySequence(Qt.Key.Key_F11),
+    "full-screen": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F11),
+    "zoom-in": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Plus),
+    "zoom-out": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Minus),
+    "zoom-reset": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_0),
+    "find": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F),
+    "find-replace": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_H),
+    "find-with-word": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_F),
+    "find-next": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F3),
+    "find-previous": QKeySequence(Qt.Modifier.SHIFT | Qt.Key.Key_F3),
+    "help": QKeySequence(Qt.Key.Key_F1),
+    "split-horizontal": QKeySequence(Qt.Key.Key_F9),
+    "split-vertical": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F9),
+    "close-Split": QKeySequence(Qt.Modifier.SHIFT | Qt.Key.Key_F9),
+    "split-assistance": QKeySequence(Qt.Key.Key_F10),
+    "follow-mode": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_F10),
+    "reload-file": QKeySequence(Qt.Key.Key_F5),
+    "find-in-files": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_L),
+    "import": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_I),
+    "go-to-definition": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Return),
+    "complete-declarations": QKeySequence(Qt.Modifier.ALT | Qt.Key.Key_Return),
+    "locator": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_K),
+    "show-completions": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Space),
+    "file-Opener": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.ALT | Qt.Key.Key_O),
+    "navigate-back": QKeySequence(Qt.Modifier.ALT | Qt.Key.Key_Left),
+    "navigate-forward": QKeySequence(Qt.Modifier.ALT | Qt.Key.Key_Right),
+    "open-recent-closed": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_T),
+    "change-Tab": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_PageDown),
+    "change-Tab-Reverse": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_PageUp),
+    "show-Code-Nav": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_3),
+    "show-Paste-History": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_4),
+    "history-Copy": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.ALT | Qt.Key.Key_C),
+    "history-Paste": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.ALT | Qt.Key.Key_V),
+    "add-bookmark-or-breakpoint": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_B),
+    # "change-split-focus": QKeySequence(Qt.CTRL | Qt.Key_Tab),
+    "move-tab-to-right": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_0),
+    "move-tab-to-left": QKeySequence(Qt.Modifier.CTRL | Qt.Modifier.SHIFT | Qt.Key.Key_9),
+    "change-tab-visibility": QKeySequence(Qt.Modifier.SHIFT | Qt.Key.Key_F1),
+    # "Highlight-Word": QKeySequence(Qt.CTRL | Qt.Key_Down),
+    "undo": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Z),
+    "indent-more": QKeySequence(Qt.Key.Key_Tab),
+    "cut": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_X),
+    "copy": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_C),
+    "paste": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_V),
+    "expand-symbol-combo": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_2),
+    "expand-file-combo": QKeySequence(Qt.Modifier.CTRL | Qt.Key.Key_Tab)}
 
 CUSTOM_SHORTCUTS = {}
 
@@ -226,7 +237,7 @@ def load_shortcuts():
     Loads the shortcuts from QSettings
     """
     global SHORTCUTS, CUSTOM_SHORTCUTS
-    settings = QSettings(SETTINGS_PATH, QSettings.IniFormat)
+    settings = QSettings(SETTINGS_PATH, QSettings.Format.IniFormat)
     for action in SHORTCUTS:
         # default shortcut
         default_action = SHORTCUTS[action].toString()

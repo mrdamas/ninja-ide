@@ -17,7 +17,7 @@
 
 import pytest
 
-from PyQt5.QtGui import QTextCursor
+from PyQt6.QtGui import QTextCursor
 
 from ninja_ide.gui.editor import base
 
@@ -31,13 +31,13 @@ def editor_fixture():
 @pytest.fixture
 def editor_with_text(editor_fixture):
     editor_fixture.setPlainText("this\nis\an\nexample")
-    editor_fixture.moveCursor(QTextCursor.Start)
+    editor_fixture.moveCursor(QTextCursor.MoveOperation.Start)
     return editor_fixture
 
 
 def test_selected_text(editor_with_text):
     cursor = editor_with_text.textCursor()
-    cursor.movePosition(cursor.Right, cursor.KeepAnchor, 4)
+    cursor.movePosition(QTextCursor.MoveOperation.Right, QTextCursor.MoveMode.KeepAnchor, 4)
     editor_with_text.setTextCursor(cursor)
     assert editor_with_text.has_selection()
     assert editor_with_text.selected_text() == 'this'
@@ -45,10 +45,11 @@ def test_selected_text(editor_with_text):
 
 def test_selection_range(editor_with_text):
     cursor = editor_with_text.textCursor()
-    cursor.movePosition(QTextCursor.Down, QTextCursor.KeepAnchor, 2)
+    cursor.movePosition(QTextCursor.MoveOperation.Down, QTextCursor.MoveMode.KeepAnchor, 2)
     editor_with_text.setTextCursor(cursor)
     assert editor_with_text.selection_range() == (0, 1)
-    cursor.movePosition(QTextCursor.Right, QTextCursor. KeepAnchor)
+    cursor.movePosition(QTextCursor.MoveOperation.Right,
+                        QTextCursor.MoveMode.KeepAnchor)
     editor_with_text.setTextCursor(cursor)
     assert editor_with_text.selection_range() == (0, 2)
 
@@ -148,12 +149,12 @@ def test_move_up_down_selection(editor_fixture, text, range_, up, expected):
     editor_fixture.cursor_position = start, 0
     cursor = editor_fixture.textCursor()
     if up:
-        cursor.movePosition(QTextCursor.EndOfLine)
-        cursor.movePosition(QTextCursor.StartOfLine, QTextCursor.KeepAnchor)
-        cursor.movePosition(QTextCursor.Up, QTextCursor.KeepAnchor, abs(end - start))
+        cursor.movePosition(QTextCursor.MoveOperation.EndOfLine)
+        cursor.movePosition(QTextCursor.MoveOperation.StartOfLine, QTextCursor.MoveMode.KeepAnchor)
+        cursor.movePosition(QTextCursor.MoveOperation.Up, QTextCursor.MoveMode.KeepAnchor, abs(end - start))
     else:
-        cursor.movePosition(QTextCursor.Down, QTextCursor.KeepAnchor, end - start)
-        cursor.movePosition(QTextCursor.EndOfLine, QTextCursor.KeepAnchor)
+        cursor.movePosition(QTextCursor.MoveOperation.Down, QTextCursor.MoveMode.KeepAnchor, end - start)
+        cursor.movePosition(QTextCursor.MoveOperation.EndOfLine, QTextCursor.MoveMode.KeepAnchor)
     editor_fixture.setTextCursor(cursor)
     editor_fixture.move_up_down(up)
     assert editor_fixture.text == expected
@@ -188,8 +189,8 @@ def test_duplicate_line_selection(editor_fixture, text, _range, n, expected):
     cursor = editor_fixture.textCursor()
     start, end = _range
     editor_fixture.cursor_position = start, 0
-    cursor.movePosition(QTextCursor.Down, QTextCursor.KeepAnchor, end - start)
-    cursor.movePosition(QTextCursor.EndOfLine, QTextCursor.KeepAnchor)
+    cursor.movePosition(QTextCursor.MoveOperation.Down, QTextCursor.MoveMode.KeepAnchor, end - start)
+    cursor.movePosition(QTextCursor.MoveOperation.EndOfLine, QTextCursor.MoveMode.KeepAnchor)
     editor_fixture.setTextCursor(cursor)
     for i in range(n):
         editor_fixture.duplicate_line()

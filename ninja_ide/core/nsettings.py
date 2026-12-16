@@ -17,7 +17,7 @@
 from __future__ import absolute_import
 from __future__ import unicode_literals
 
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     QSettings,
     pyqtSignal
 )
@@ -28,7 +28,7 @@ class NSettings(QSettings):
 
     valueChanged = pyqtSignal("QString", "PyQt_PyObject")
 
-    def __init__(self, path, fformat=QSettings.IniFormat):
+    def __init__(self, path, fformat=QSettings.Format.IniFormat):
         super().__init__(path, fformat)
 
     def setValue(self, key, value):

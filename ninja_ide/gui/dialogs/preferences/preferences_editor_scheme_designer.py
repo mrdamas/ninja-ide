@@ -23,21 +23,20 @@ import copy
 from getpass import getuser
 from string import ascii_letters
 
-from PyQt4.QtGui import QDialog
-from PyQt4.QtGui import QGridLayout
-from PyQt4.QtGui import QVBoxLayout
-from PyQt4.QtGui import QHBoxLayout
-from PyQt4.QtGui import QScrollArea
-from PyQt4.QtGui import QFrame
-from PyQt4.QtGui import QPushButton
-from PyQt4.QtGui import QMessageBox
-from PyQt4.QtGui import QLineEdit
-from PyQt4.QtGui import QLabel
-from PyQt4.QtGui import QColor
-from PyQt4.QtGui import QColorDialog
-from PyQt4.QtGui import QGroupBox
-from PyQt4.QtCore import Qt
-from PyQt4.QtCore import SIGNAL
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QGridLayout
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QScrollArea
+from PyQt6.QtWidgets import QFrame
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QColorDialog
+from PyQt6.QtWidgets import QGroupBox
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide import resources
@@ -50,7 +49,7 @@ class EditorSchemeDesigner(QDialog):
     """Editor Scheme Designer Class Widget"""
 
     def __init__(self, scheme, parent):
-        super(EditorSchemeDesigner, self).__init__(parent, Qt.Dialog)
+        super(EditorSchemeDesigner, self).__init__(parent, Qt.WindowType.Dialog)
         self.original_style = copy.copy(resources.CUSTOM_SCHEME)
         self._avoid_on_loading, self.saved, self._components = True, False, {}
         self.setWindowTitle(translations.TR_PREFERENCES_EDITOR_SCHEME_DESIGNER)
@@ -71,7 +70,7 @@ class EditorSchemeDesigner(QDialog):
         self.line_name.setPlaceholderText(getuser().capitalize() + "s_scheme")
         group0_hbox.addWidget(self.line_name)
         group0_hbox.addWidget(btnSave)
-        self.connect(btnSave, SIGNAL("clicked()"), self.save_scheme)
+        btnSave.clicked.connect(self.save_scheme)
         _demo = "<center>" + ascii_letters  # demo text for preview
         self.preview_label1, self.preview_label2 = QLabel(_demo), QLabel(_demo)
         group2_vbox.addWidget(self.preview_label1)
@@ -113,13 +112,11 @@ class EditorSchemeDesigner(QDialog):
             self.apply_button_style(btn, scheme[key])
             self._grid.addWidget(btn, row, 2)
 
-            self.connect(text, SIGNAL("textChanged(QString)"),
-                         lambda: self.apply_button_style(btn, text.text()))
-            self.connect(btn, SIGNAL("clicked()"),
-                         lambda: self._pick_color(text, btn))
+            text.textChanged.connect(
+                lambda: self.apply_button_style(btn, text.text()))
+            btn.clicked.connect(lambda: self._pick_color(text, btn))
         else:
-            self.connect(text, SIGNAL("textChanged(QString)"),
-                         self._preview_style)
+            text.textChanged.connect(self._preview_style)
         self._components[key] = (text, isnum)
 
     def apply_button_style(self, btn, color_name):
@@ -172,13 +169,13 @@ class EditorSchemeDesigner(QDialog):
     def reject(self):
         """Reject this dialog."""
         if self._modified:
-            answer = QMessageBox.No
+            answer = QMessageBox.StandardButton.No
             answer = QMessageBox.question(
                 self, translations.TR_PREFERENCES_EDITOR_SCHEME_DESIGNER,
                 (translations.TR_IDE_CONFIRM_EXIT_TITLE + ".\n" +
                  translations.TR_PREFERENCES_GENERAL_CONFIRM_EXIT + "?"),
-                QMessageBox.Yes, QMessageBox.No)
-            if answer == QMessageBox.No:
+                QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
+            if answer == QMessageBox.StandardButton.No:
                 return
         super(EditorSchemeDesigner, self).reject()
 
@@ -213,9 +210,9 @@ class EditorSchemeDesigner(QDialog):
             answer = QMessageBox.question(
                 self, translations.TR_PREFERENCES_EDITOR_SCHEME_DESIGNER,
                 translations.TR_WANT_OVERWRITE_FILE + ": {0}?".format(fileName),
-                QMessageBox.Yes, QMessageBox.No)
+                QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
 
-        if answer in (QMessageBox.Yes, True):
+        if answer in (QMessageBox.StandardButton.Yes, True):
             scheme = self._preview_style()
             self.original_style = copy.copy(scheme)
             json_manager.save_editor_skins(fileName, scheme)
@@ -227,7 +224,7 @@ class EditorSchemeDesigner(QDialog):
                 self, translations.TR_PREFERENCES_EDITOR_SCHEME_DESIGNER,
                 translations.TR_SCHEME_SAVED + ": {0}.".format(fileName))
             self.close()
-        elif answer == QMessageBox.Yes:
+        elif answer == QMessageBox.StandardButton.Yes:
             QMessageBox.information(
                 self, translations.TR_PREFERENCES_EDITOR_SCHEME_DESIGNER,
                 translations.TR_INVALID_FILENAME)

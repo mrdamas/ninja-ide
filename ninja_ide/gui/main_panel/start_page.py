@@ -15,12 +15,12 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout
 )
-from PyQt5.QtQuickWidgets import QQuickWidget
-from PyQt5.QtCore import (
+from PyQt6.QtQuickWidgets import QQuickWidget
+from PyQt6.QtCore import (
     pyqtSignal,
     pyqtSlot,
     QUrl
@@ -47,7 +47,7 @@ class StartPage(QWidget):
         self.view.rootContext().setContextProperty(
             "shortcuts", self.get_shortcuts())
         self.view.setMinimumWidth(400)
-        self.view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        self.view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         self.view.setSource(ui_tools.get_qml_resource("StartPage.qml"))
         self.root = self.view.rootObject()
         vbox.addWidget(self.view)

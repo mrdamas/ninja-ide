@@ -15,13 +15,13 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
 
-from PyQt5.QtQuickWidgets import QQuickWidget
+from PyQt6.QtQuickWidgets import QQuickWidget
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QPoint
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QPoint
 
 from ninja_ide.tools import ui_tools
 from ninja_ide.gui.ide import IDE
@@ -30,15 +30,15 @@ from ninja_ide.gui.ide import IDE
 class PythonSelector(QWidget):
 
     def __init__(self, btn, parent=None):
-        super().__init__(parent, Qt.FramelessWindowHint | Qt.Popup)
+        super().__init__(parent, Qt.WindowType.FramelessWindowHint | Qt.WindowType.Popup)
         self.btn_selector = btn
-        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         box = QVBoxLayout(self)
         self.view = QQuickWidget()
-        self.view.setClearColor(Qt.transparent)
+        self.view.setClearColor(Qt.GlobalColor.transparent)
         self.setFixedWidth(400)
         self.setFixedHeight(200)
-        self.view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        self.view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         self.view.setSource(ui_tools.get_qml_resource("PythonChooser.qml"))
 
         self._root = self.view.rootObject()

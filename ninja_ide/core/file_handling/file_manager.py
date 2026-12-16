@@ -22,7 +22,7 @@ import re
 import threading
 import shutil
 
-from PyQt5 import QtCore
+from PyQt6 import QtCore
 
 from ninja_ide.core import settings
 
@@ -192,20 +192,18 @@ def store_file_content(fileName, content, addExtension=True, newFile=False):
     if newFile and file_exists(fileName):
         raise NinjaFileExistsException(fileName)
     try:
-        flags = QtCore.QIODevice.WriteOnly | QtCore.QIODevice.Truncate
+        flags = QtCore.QIODevice.OpenModeFlag.WriteOnly | QtCore.QIODevice.OpenModeFlag.Truncate
         f = QtCore.QFile(fileName)
         if settings.use_platform_specific_eol():
-            flags |= QtCore.QIODevice.Text
+            flags |= QtCore.QIODevice.OpenModeFlag.Text
 
         if not f.open(flags):
             raise NinjaIOException(f.errorString())
 
-        stream = QtCore.QTextStream(f)
         encoding = get_file_encoding(content)
-        if encoding:
-            stream.setCodec(encoding)
-
-        encoded_stream = stream.codec().fromUnicode(content)
+        # Qt6: QTextStream.setCodec()/codec() were removed; encode with
+        # Python's codec registry instead (same resulting bytes).
+        encoded_stream = content.encode(encoding or "UTF-8")
         f.write(encoded_stream)
         f.flush()
         f.close()

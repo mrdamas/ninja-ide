@@ -17,15 +17,17 @@
 
 import os
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QDialog,
-    QShortcut,
     QVBoxLayout
 )
+from PyQt6.QtGui import (
+    QShortcut
+)
 
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtQuickWidgets import QQuickWidget
-from PyQt5.QtCore import (
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtQuickWidgets import QQuickWidget
+from PyQt6.QtCore import (
     Qt,
     pyqtSlot
 )
@@ -39,15 +41,15 @@ from ninja_ide.core.file_handling import file_manager
 class AddFileFolderWidget(QDialog):
 
     def __init__(self, parent=None):
-        super().__init__(parent, Qt.Dialog | Qt.FramelessWindowHint)
+        super().__init__(parent, Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         self._main_container = parent
         self.setModal(True)
-        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setFixedWidth(650)
         # Create the QML UI
         view = QQuickWidget()
         view.rootContext().setContextProperty("theme", resources.QML_COLORS)
-        view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         view.setSource(ui_tools.get_qml_resource("AddFileFolder.qml"))
         self._root = view.rootObject()
         vbox = QVBoxLayout(self)
@@ -58,7 +60,7 @@ class AddFileFolderWidget(QDialog):
         self._base_path = ""
         self._create_file_operation = True
 
-        short_esc = QShortcut(QKeySequence(Qt.Key_Escape), self)
+        short_esc = QShortcut(QKeySequence(Qt.Key.Key_Escape), self)
         short_esc.activated.connect(self.close)
 
         # Connection

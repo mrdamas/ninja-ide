@@ -21,8 +21,9 @@ from unittest.mock import Mock
 from ninja_ide import resources
 from ninja_ide.gui.editor import editor
 
-from PyQt5.QtGui import QTextDocument
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QTextDocument
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
 
 # FIXME: use mock
 from ninja_ide.gui.explorer.tabs import bookmark_manager  # noqa
@@ -85,21 +86,21 @@ def test_close_braces3(qtbot, editor_bot, text, expected_text, column):
 def test_close_braces4(editor_bot, qtbot):
     editor_bot.text = "test content"
     cursor = editor_bot.textCursor()
-    cursor.movePosition(cursor.EndOfBlock)
+    cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
     editor_bot.setTextCursor(cursor)
     # Press '('
-    qtbot.keyPress(editor_bot, Qt.Key_ParenLeft)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_ParenLeft)
     assert editor_bot.text == "test content()"
 
 
 def test_close_braces5(editor_bot, qtbot):
     editor_bot.text = "test content"
     cursor = editor_bot.textCursor()
-    cursor.movePosition(cursor.EndOfBlock)
-    cursor.movePosition(cursor.Left)
+    cursor.movePosition(QTextCursor.MoveOperation.EndOfBlock)
+    cursor.movePosition(QTextCursor.MoveOperation.Left)
     editor_bot.setTextCursor(cursor)
     # Press '('
-    qtbot.keyPress(editor_bot, Qt.Key_ParenLeft)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_ParenLeft)
     assert editor_bot.text == "test conten(t"
 
 

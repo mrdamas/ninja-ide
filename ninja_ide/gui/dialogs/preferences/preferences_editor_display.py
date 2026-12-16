@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -24,7 +24,7 @@ from PyQt5.QtWidgets import (
     QCheckBox,
     QComboBox
 )
-from PyQt5.QtCore import Qt
+from PyQt6.QtCore import Qt
 from ninja_ide.core import settings
 from ninja_ide import translations
 from ninja_ide.gui.dialogs.preferences import preferences
@@ -106,13 +106,13 @@ class EditorDisplay(QWidget):
         self._check_show_tooltip_error = QCheckBox(
             translations.TR_PREFERENCES_EDITOR_CONFIG_SHOW_TOOLTIP_ERRORS)
         vbox.addWidget(
-            self._check_show_tooltip_error, alignment=Qt.AlignCenter)
+            self._check_show_tooltip_error, alignment=Qt.AlignmentFlag.AlignCenter)
         self._check_highlight_pep8 = QCheckBox(
             translations.TR_PREFERENCES_EDITOR_CONFIG_SHOW_PEP8)
         vbox.addWidget(self._check_highlight_pep8)
         self._check_show_tooltip_pep8 = QCheckBox(
             translations.TR_PREFERENCES_EDITOR_CONFIG_SHOW_TOOLTIP_PEP8)
-        vbox.addWidget(self._check_show_tooltip_pep8, alignment=Qt.AlignCenter)
+        vbox.addWidget(self._check_show_tooltip_pep8, alignment=Qt.AlignmentFlag.AlignCenter)
         self._check_highlight_pep8.stateChanged.connect(
             lambda state: self._check_show_tooltip_pep8.setEnabled(state))
 

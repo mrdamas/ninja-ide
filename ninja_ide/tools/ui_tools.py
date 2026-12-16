@@ -20,59 +20,61 @@ import math
 from collections.abc import Callable
 from urllib.parse import urlparse, urlunparse
 
-from PyQt5.QtWidgets import QApplication
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QToolButton
-from PyQt5.QtWidgets import QMenu
-from PyQt5.QtWidgets import QAction
-from PyQt5.QtWidgets import QCompleter
-from PyQt5.QtWidgets import QLineEdit
-from PyQt5.QtWidgets import QItemDelegate
-from PyQt5.QtWidgets import QTableWidgetItem
-from PyQt5.QtWidgets import QAbstractItemView
-from PyQt5.QtWidgets import QShortcut
-from PyQt5.QtWidgets import QTreeWidgetItem
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtWidgets import QCheckBox
-from PyQt5.QtWidgets import QTableWidget
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QSizePolicy
-from PyQt5.QtWidgets import QStyle
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QBoxLayout
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QToolButton
+from PyQt6.QtWidgets import QMenu
+from PyQt6.QtGui import QAction
+from PyQt6.QtWidgets import QCompleter
+from PyQt6.QtWidgets import QLineEdit
+from PyQt6.QtWidgets import QItemDelegate
+from PyQt6.QtWidgets import QTableWidgetItem
+from PyQt6.QtWidgets import QAbstractItemView
+from PyQt6.QtGui import QShortcut
+from PyQt6.QtWidgets import QTreeWidgetItem
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QCheckBox
+from PyQt6.QtWidgets import QTableWidget
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QStyle
 
-from PyQt5.QtGui import QKeyEvent
-from PyQt5.QtGui import QLinearGradient
-from PyQt5.QtGui import QPalette
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QFontMetrics
-from PyQt5.QtGui import QBrush
-from PyQt5.QtGui import QPixmap
-from PyQt5.QtGui import QPixmapCache
-from PyQt5.QtGui import QIcon
-from PyQt5.QtGui import QPen
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QImage
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtGui import qGray
-from PyQt5.QtGui import qRgba
-from PyQt5.QtGui import qAlpha
+from PyQt6.QtGui import QKeyEvent
+from PyQt6.QtGui import QLinearGradient
+from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QFontMetrics
+from PyQt6.QtGui import QBrush
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtGui import QPixmapCache
+from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QPen
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QImage
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtGui import QPageSize
+from PyQt6.QtGui import qGray
+from PyQt6.QtGui import qRgba
+from PyQt6.QtGui import qAlpha
 
-from PyQt5.QtPrintSupport import QPrinter
-from PyQt5.QtPrintSupport import QPrintPreviewDialog
+from PyQt6.QtPrintSupport import QPrinter
+from PyQt6.QtPrintSupport import QPrintPreviewDialog
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QSize
-from PyQt5.QtCore import pyqtProperty
-from PyQt5.QtCore import QDir
-from PyQt5.QtCore import QUrl
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import QThread
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QEvent
-from PyQt5.QtCore import QTimeLine
-from PyQt5.QtCore import QRect
-from PyQt5.QtCore import QPoint
-from PyQt5.QtCore import QPropertyAnimation
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize
+from PyQt6.QtCore import pyqtProperty
+from PyQt6.QtCore import QDir
+from PyQt6.QtCore import QUrl
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import QThread
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QEvent
+from PyQt6.QtCore import QTimeLine
+from PyQt6.QtCore import QRect
+from PyQt6.QtCore import QPoint
+from PyQt6.QtCore import QPropertyAnimation
 
 from ninja_ide import resources
 from ninja_ide.core import settings
@@ -132,10 +134,10 @@ class ToolBar(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         self.setMinimumWidth(40)
-        self.setAttribute(Qt.WA_Hover, True)
-        self.setFocusPolicy(Qt.NoFocus)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setMouseTracking(True)
 
         self.__hover_index = -1
@@ -287,7 +289,7 @@ class ToolBar(QWidget):
         width = 40 + spacing + 2
         max_label_width = 0
         for tab in self.__tabs:
-            _width = fm.width(tab.text)
+            _width = fm.horizontalAdvance(tab.text)
             if _width > max_label_width:
                 max_label_width = _width
         icon_height = 0 if minimum else 32
@@ -313,8 +315,8 @@ class FancyButton(QToolButton):
 
     def __init__(self, text="", parent=None):
         super().__init__(parent)
-        self.setAttribute(Qt.WA_Hover, True)
-        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         if text:
             self.setText(text)
         self._fader = 0
@@ -329,16 +331,16 @@ class FancyButton(QToolButton):
     fader = pyqtProperty(float, fget=_get_fader, fset=_set_fader)
 
     def event(self, event):
-        if event.type() == QEvent.Enter:
+        if event.type() == QEvent.Type.Enter:
             self.anim = QPropertyAnimation(self, b"fader")
             self.anim.setDuration(150)
             self.anim.setEndValue(1.0)
-            self.anim.start(QPropertyAnimation.DeleteWhenStopped)
-        elif event.type() == QEvent.Leave:
+            self.anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
+        elif event.type() == QEvent.Type.Leave:
             self.anim = QPropertyAnimation(self, b"fader")
             self.anim.setDuration(124)
             self.anim.setEndValue(0.0)
-            self.anim.start(QPropertyAnimation.DeleteWhenStopped)
+            self.anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
         else:
             return QToolButton.event(self, event)
         return False
@@ -359,16 +361,16 @@ class FancyButton(QToolButton):
             painter.restore()
         rect = event.rect()
         icon_rect = QRect(0, 0, 22, 22)
-        self.icon().paint(painter, icon_rect, Qt.AlignVCenter)
+        self.icon().paint(painter, icon_rect, Qt.AlignmentFlag.AlignVCenter)
         painter.drawText(
             rect.adjusted(0, 0, -3, 0),
-            Qt.AlignRight | Qt.AlignVCenter, self.text())
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, self.text())
 
     def sizeHint(self):
         self.ensurePolished()
-        s = self.fontMetrics().size(Qt.TextSingleLine, self.text())
+        s = self.fontMetrics().size(Qt.TextFlag.TextSingleLine, self.text())
         s.setWidth(s.width() + 25)
-        return s.expandedTo(QApplication.globalStrut())
+        return s.expandedTo(QSize())  # globalStrut removed in Qt6
 
 ###############################################################################
 # Cool Tool Button
@@ -383,8 +385,8 @@ class CoolToolButton(QToolButton):
         self._fader = 0
         if action is not None:
             self.setDefaultAction(action)
-        self.setAttribute(Qt.WA_Hover, True)
-        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        self.setAttribute(Qt.WidgetAttribute.WA_Hover, True)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
 
     def _set_fader(self, value):
         self._fader = value
@@ -396,16 +398,16 @@ class CoolToolButton(QToolButton):
     fader = pyqtProperty(float, fget=_get_fader, fset=_set_fader)
 
     def event(self, event):
-        if event.type() == QEvent.Enter:
+        if event.type() == QEvent.Type.Enter:
             self.anim = QPropertyAnimation(self, b"fader")
             self.anim.setDuration(150)
             self.anim.setEndValue(1.0)
-            self.anim.start(QPropertyAnimation.DeleteWhenStopped)
-        elif event.type() == QEvent.Leave:
+            self.anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
+        elif event.type() == QEvent.Type.Leave:
             self.anim = QPropertyAnimation(self, b"fader")
             self.anim.setDuration(124)
             self.anim.setEndValue(0.0)
-            self.anim.start(QPropertyAnimation.DeleteWhenStopped)
+            self.anim.start(QPropertyAnimation.DeletionPolicy.DeleteWhenStopped)
         else:
             return QToolButton.event(self, event)
         return False
@@ -435,24 +437,24 @@ class CoolToolButton(QToolButton):
             font.setPointSizeF(6)
             fm = QFontMetrics(font)
             line_height = fm.height()
-            text_flags = Qt.AlignHCenter | Qt.AlignTop
+            text_flags = Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignTop
             project_name = self.defaultAction().property("heading")
             if project_name is not None:
                 center_rect.adjust(0, line_height, 0, 0)
                 icon_rect.moveTop(center_rect.top())
             else:
                 icon_rect.moveCenter(center_rect.center())
-            self.icon().paint(painter, icon_rect, Qt.AlignCenter)
+            self.icon().paint(painter, icon_rect, Qt.AlignmentFlag.AlignCenter)
             painter.setFont(font)
             r = QRect(0, 5, self.rect().width(), line_height)
-            painter.setPen(Qt.white)
+            painter.setPen(Qt.GlobalColor.white)
             margin = 5
             available_width = r.width() - margin
             ellided_project_name = fm.elidedText(
-                project_name, Qt.ElideMiddle, available_width)
+                project_name, Qt.TextElideMode.ElideMiddle, available_width)
             painter.drawText(r, text_flags, ellided_project_name)
         else:
-            self.icon().paint(painter, icon_rect, Qt.AlignCenter)
+            self.icon().paint(painter, icon_rect, Qt.AlignmentFlag.AlignCenter)
 
     def sizeHint(self):
         button_size = self.iconSize().expandedTo(QSize(48, 48))
@@ -488,7 +490,7 @@ class CheckableHeaderTable(QTableWidget):
 def load_table(table, headers, data, checkFirstColumn=True):
     table.setHorizontalHeaderLabels(headers)
     table.horizontalHeader().setStretchLastSection(True)
-    table.setSelectionBehavior(QAbstractItemView.SelectRows)
+    table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     for i in range(table.rowCount()):
         table.removeRow(0)
     for r, row in enumerate(data):
@@ -497,12 +499,12 @@ def load_table(table, headers, data, checkFirstColumn=True):
             item = QTableWidgetItem(colItem)
             table.setItem(r, index, item)
             if index == 0 and checkFirstColumn:
-                item.setData(Qt.UserRole, row)
-                item.setCheckState(Qt.Unchecked)
-                item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled |
-                              Qt.ItemIsUserCheckable)
+                item.setData(Qt.ItemDataRole.UserRole, row)
+                item.setCheckState(Qt.CheckState.Unchecked)
+                item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled |
+                              Qt.ItemFlag.ItemIsUserCheckable)
             else:
-                item.setFlags(Qt.ItemIsSelectable | Qt.ItemIsEnabled)
+                item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled)
 
 
 def remove_get_selected_items(table, data):
@@ -511,7 +513,7 @@ def remove_get_selected_items(table, data):
     selected = []
     for i in range(rows):
         if table.item(pos - i, 0) is not None and \
-                table.item(pos - i, 0).checkState() == Qt.Checked:
+                table.item(pos - i, 0).checkState() == Qt.CheckState.Checked:
             selected.append(data.pop(pos - i))
             table.removeRow(pos - i)
     return selected
@@ -561,6 +563,9 @@ class ThreadExecution(QThread):
 
 class ThreadProjectExplore(QThread):
 
+    folderDataRefreshed = pyqtSignal('PyQt_PyObject')
+    folderDataAcquired = pyqtSignal('PyQt_PyObject')
+
     def __init__(self):
         super(ThreadProjectExplore, self).__init__()
         self.execute = lambda: None
@@ -597,7 +602,7 @@ class ThreadProjectExplore(QThread):
                                                     [None, None])[1] is not None):
             folderStructure[self._folder_path][1].sort()
             values = (self._folder_path, self._item, folderStructure)
-            self.emit(SIGNAL("folderDataRefreshed(PyQt_PyObject)"), values)
+            self.folderDataRefreshed.emit(values)
 
     def _thread_open_project(self):
         try:
@@ -610,11 +615,9 @@ class ThreadProjectExplore(QThread):
             else:
                 structure = file_manager.open_project(self._folder_path)
 
-            self.emit(SIGNAL("folderDataAcquired(PyQt_PyObject)"),
-                      (self._folder_path, structure))
+            self.folderDataAcquired.emit((self._folder_path, structure))
         except BaseException:
-            self.emit(SIGNAL("folderDataAcquired(PyQt_PyObject)"),
-                      (self._folder_path, None))
+            self.folderDataAcquired.emit((self._folder_path, None))
 
 
 ###############################################################################
@@ -627,16 +630,16 @@ class Overlay(QWidget):
     def __init__(self, parent=None):
         QWidget.__init__(self, parent)
         palette = QPalette(self.palette())
-        palette.setColor(palette.Background, Qt.transparent)
+        palette.setColor(palette.Background, Qt.GlobalColor.transparent)
         self.setPalette(palette)
         self.counter = 0
 
     def paintEvent(self, event):
         painter = QPainter()
         painter.begin(self)
-        painter.setRenderHint(QPainter.Antialiasing)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.fillRect(event.rect(), QBrush(QColor(255, 255, 255, 127)))
-        painter.setPen(QPen(Qt.NoPen))
+        painter.setPen(QPen(Qt.PenStyle.NoPen))
 
         for i in range(6):
             x_pos = self.width() / 2 + 30 * \
@@ -685,18 +688,18 @@ def print_file(fileName, printFunction):
     the print method
     More info on:http://doc.qt.nokia.com/latest/printing.html"""
 
-    printer = QPrinter(QPrinter.HighResolution)
-    printer.setPageSize(QPrinter.A4)
+    printer = QPrinter(QPrinter.PrinterMode.HighResolution)
+    printer.setPageSize(QPageSize(QPageSize.PageSizeId.A4))
     printer.setOutputFileName(fileName)
     printer.setDocName(fileName)
 
     preview = QPrintPreviewDialog(printer)
     preview.paintRequested[QPrinter].connect(printFunction)
-    size = QApplication.instance().desktop().screenGeometry()
+    size = QApplication.instance().primaryScreen().geometry()
     width = size.width() - 100
     height = size.height() - 100
     preview.setMinimumSize(width, height)
-    preview.exec_()
+    preview.exec()
 
 ###############################################################################
 # FADING ANIMATION
@@ -743,9 +746,9 @@ class LineEditButton(QLineEdit):
         if isinstance(icon, str):
             icon = QIcon(icon)
         self._button = QPushButton(icon, '', self)
-        self._button.setCursor(Qt.ArrowCursor)
+        self._button.setCursor(Qt.CursorShape.ArrowCursor)
         self._button.clicked.connect(self.buttonClicked.emit)
-        frame_width = self.style().pixelMetric(QStyle.PM_DefaultFrameWidth)
+        frame_width = self.style().pixelMetric(QStyle.PixelMetric.PM_DefaultFrameWidth)
         btn_size = self._button.sizeHint()
         self.setMinimumSize(
             max(self.minimumSizeHint().width(),
@@ -756,7 +759,7 @@ class LineEditButton(QLineEdit):
 
     def resizeEvent(self, event):
         btn_size = self._button.sizeHint()
-        frame_width = self.style().pixelMetric(QStyle.PM_DefaultFrameWidth)
+        frame_width = self.style().pixelMetric(QStyle.PixelMetric.PM_DefaultFrameWidth)
         self._button.move(self.rect().right() - frame_width - btn_size.width(),
                           (self.rect().bottom() - btn_size.height() + 1) / 2)
         super().resizeEvent(event)
@@ -766,7 +769,7 @@ class ComboBoxButton(object):
 
     def __init__(self, combo, operation, icon=None):
         hbox = QHBoxLayout(combo)
-        hbox.setDirection(hbox.RightToLeft)
+        hbox.setDirection(QBoxLayout.Direction.RightToLeft)
         combo.setLayout(hbox)
         hbox.addStretch()
         btnOperation = QPushButton(combo)
@@ -807,7 +810,7 @@ class LineEditCount(QObject):
 
 class LineEditTabCompleter(QLineEdit):
 
-    def __init__(self, completer, type=QCompleter.PopupCompletion):
+    def __init__(self, completer, type=QCompleter.CompletionMode.PopupCompletion):
         QLineEdit.__init__(self)
         self.completer = completer
         self.setTextMargins(0, 0, 5, 0)
@@ -815,10 +818,10 @@ class LineEditTabCompleter(QLineEdit):
         self.completer.setCompletionMode(self.completionType)
 
     def event(self, event):
-        if (event.type() == QEvent.KeyPress) and (event.key() == Qt.Key_Tab):
-            if self.completionType == QCompleter.InlineCompletion:
-                eventTab = QKeyEvent(QEvent.KeyPress,
-                                     Qt.Key_End, Qt.NoModifier)
+        if (event.type() == QEvent.Type.KeyPress) and (event.key() == Qt.Key.Key_Tab):
+            if self.completionType == QCompleter.CompletionMode.InlineCompletion:
+                eventTab = QKeyEvent(QEvent.Type.KeyPress,
+                                     Qt.Key.Key_End, Qt.KeyboardModifier.NoModifier)
                 super(LineEditTabCompleter, self).event(eventTab)
             else:
                 completion = self.completer.currentCompletion()
@@ -833,25 +836,24 @@ class LineEditTabCompleter(QLineEdit):
     def contextMenuEvent(self, event):
         popup_menu = self.createStandardContextMenu()
 
-        if self.completionType == QCompleter.InlineCompletion:
+        if self.completionType == QCompleter.CompletionMode.InlineCompletion:
             actionCompletion = QAction(
                 self.tr("Set completion type to: Popup Completion"), self)
         else:
             actionCompletion = QAction(
                 self.tr("Set completion type to: Inline Completion"), self)
-        self.connect(actionCompletion, SIGNAL("triggered()"),
-                     self.change_completion_type)
+        actionCompletion.triggered.connect(self.change_completion_type)
         popup_menu.insertSeparator(popup_menu.actions()[0])
         popup_menu.insertAction(popup_menu.actions()[0], actionCompletion)
 
         # show menu
-        popup_menu.exec_(event.globalPos())
+        popup_menu.exec(event.globalPos())
 
     def change_completion_type(self):
-        if self.completionType == QCompleter.InlineCompletion:
-            self.completionType = QCompleter.PopupCompletion
+        if self.completionType == QCompleter.CompletionMode.InlineCompletion:
+            self.completionType = QCompleter.CompletionMode.PopupCompletion
         else:
-            self.completionType = QCompleter.InlineCompletion
+            self.completionType = QCompleter.CompletionMode.InlineCompletion
         self.completer.setCompletionMode(self.completionType)
         self.setFocus()
 
@@ -899,7 +901,7 @@ def install_shortcuts(obj, actions, ide):
                     logger.warning("Not shorcut for %s" % short_key)
                     continue
                 shortcut = QShortcut(short(short_key), ide)
-            shortcut.setContext(Qt.ApplicationShortcut)
+            shortcut.setContext(Qt.ShortcutContext.ApplicationShortcut)
             if isinstance(func, Callable):
                 shortcut.activated.connect(func)
         if action_data:
@@ -934,10 +936,10 @@ def install_shortcuts(obj, actions, ide):
                 # Add tooltip with append shortcut
                 item_ui.setToolTip(
                     tooltip_with_shortcut(item_ui.text(), short(short_key)))
-                item_ui.setShortcutContext(Qt.ApplicationShortcut)
+                item_ui.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
             elif keysequence and not is_menu:
                 item_ui.setShortcut(short(keysequence))
-                item_ui.setShortcutContext(Qt.ApplicationShortcut)
+                item_ui.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
             if isinstance(func, Callable) and not is_menu:
                 item_ui.triggered.connect(lambda _, func=func: func())
             if section and section[0] is not None and weight:
@@ -975,12 +977,12 @@ def draw_icon(icon, rect, painter, icon_mode, shadow=False):
         radius = 3 * device_pixel_ratio
         offset = dip_offset * device_pixel_ratio
         cache = QPixmap(pix.size() + QSize(radius * 2, radius * 2))
-        cache.fill(Qt.transparent)
+        cache.fill(Qt.GlobalColor.transparent)
 
         cache_painter = QPainter(cache)
 
-        if icon_mode == QIcon.Disabled:
-            im = pix.toImage().convertToFormat(QImage.Format_ARGB32)
+        if icon_mode == QIcon.Mode.Disabled:
+            im = pix.toImage().convertToFormat(QImage.Format.Format_ARGB32)
             for y in range(0, im.height()):
                 scanline = im.scanLine(y)
                 for x in range(0, im.width()):
@@ -993,27 +995,27 @@ def draw_icon(icon, rect, painter, icon_mode, shadow=False):
 
         # Draw shadow
         tmp = QImage(pix.size() + QSize(radius * 2, radius * 2),
-                     QImage.Format_ARGB32_Premultiplied)
-        tmp.fill(Qt.transparent)
+                     QImage.Format.Format_ARGB32_Premultiplied)
+        tmp.fill(Qt.GlobalColor.transparent)
 
         tmp_painter = QPainter(tmp)
-        tmp_painter.setCompositionMode(QPainter.CompositionMode_Source)
+        tmp_painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
         tmp_painter.drawPixmap(
             QRect(radius, radius, pix.width(), pix.height()), pix)
         tmp_painter.end()
 
         # Blur the alpha channel
-        blurred = QImage(tmp.size(), QImage.Format_ARGB32_Premultiplied)
+        blurred = QImage(tmp.size(), QImage.Format.Format_ARGB32_Premultiplied)
         blur_painter = QPainter(blurred)
         blur_painter.end()
 
         tmp_painter.begin(tmp)
-        tmp_painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+        tmp_painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
         tmp_painter.fillRect(tmp.rect(), QColor(0, 0, 0, 150))
         tmp_painter.end()
 
         tmp_painter.begin(tmp)
-        tmp_painter.setCompositionMode(QPainter.CompositionMode_SourceIn)
+        tmp_painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceIn)
         tmp_painter.fillRect(tmp.rect(), QColor(0, 0, 0, 150))
         tmp_painter.end()
 
@@ -1036,7 +1038,7 @@ def draw_icon(icon, rect, painter, icon_mode, shadow=False):
 
 def colored_icon(name, color):
     pix = QPixmap(name)
-    mask = pix.createMaskFromColor(QColor(Qt.black), Qt.MaskOutColor)
+    mask = pix.createMaskFromColor(QColor(Qt.GlobalColor.black), Qt.MaskMode.MaskOutColor)
     if isinstance(color, str):
         color = QColor(color)
     pix.fill(color)

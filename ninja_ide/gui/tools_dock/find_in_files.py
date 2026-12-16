@@ -19,7 +19,7 @@ import queue
 import re
 import os
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -36,7 +36,7 @@ from PyQt5.QtWidgets import (
     QStyle,
     QItemDelegate
 )
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     QObject,
     QDir,
     QAbstractItemModel,
@@ -44,13 +44,13 @@ from PyQt5.QtCore import (
     QTextStream,
     pyqtSignal,
     pyqtSlot,
-    QRegExp,
+    QRegularExpression,
     Qt,
     QRect,
     QThread,
     QModelIndex
 )
-from PyQt5.QtGui import QPalette, QColor
+from PyQt6.QtGui import QPalette, QColor
 from ninja_ide.gui.ide import IDE
 from ninja_ide.tools import ui_tools
 from ninja_ide.core import settings
@@ -77,8 +77,8 @@ class FindInFilesWorker(QObject):
         self.start_worker()
 
     def start_worker(self):
-        file_filter = QDir.Files | QDir.NoDotAndDotDot | QDir.Readable
-        dir_filter = QDir.Dirs | QDir.NoDotAndDotDot | QDir.Readable
+        file_filter = QDir.Filter.Files | QDir.Filter.NoDotAndDotDot | QDir.Filter.Readable
+        dir_filter = QDir.Filter.Dirs | QDir.Filter.NoDotAndDotDot | QDir.Filter.Readable
         while not self._cancel and not self.queue.empty():
             current_dir = QDir(self.queue.get())
             # Skip not readable dirs!
@@ -102,7 +102,7 @@ class FindInFilesWorker(QObject):
     def _grep_file(self, file_path, file_name):
         """Search for each line inside the file"""
         file_obj = QFile(file_path)
-        if not file_obj.open(QFile.ReadOnly):
+        if not file_obj.open(QFile.OpenModeFlag.ReadOnly):
             return
         stream = QTextStream(file_obj)
         lines = []
@@ -110,8 +110,7 @@ class FindInFilesWorker(QObject):
         line_index = 0
         line = stream.readLine()
         while not self._cancel and not stream.atEnd():
-            column = self.search_pattern.indexIn(line)
-            if column != -1:
+            if self.search_pattern.match(line).hasMatch():
                 append((line_index, line))
             # Take the next line
             line = stream.readLine()
@@ -160,8 +159,8 @@ class FindInFilesWidget(QWidget):
         self._message_frame.hide()
         self._message_frame.setAutoFillBackground(True)
         pal = QPalette()
-        pal.setColor(QPalette.Window, QColor("#6a6ea9"))
-        pal.setColor(QPalette.WindowText, pal.windowText().color())
+        pal.setColor(QPalette.ColorRole.Window, QColor("#6a6ea9"))
+        pal.setColor(QPalette.ColorRole.WindowText, pal.windowText().color())
         self._message_frame.setPalette(pal)
         self._message_label = QLabel("")
         message_layout = QHBoxLayout(self._message_frame)
@@ -190,7 +189,7 @@ class FindInFilesWidget(QWidget):
         self._tree_results.clear()
 
     def _go_to(self, index):
-        result_item = self._tree_results.model().data(index, Qt.UserRole + 1)
+        result_item = self._tree_results.model().data(index, Qt.ItemDataRole.UserRole + 1)
         if result_item.lineno != -1:
             parent = result_item.parent
             file_name = parent.file_path
@@ -209,15 +208,16 @@ class FindInFilesWidget(QWidget):
     @pyqtSlot('QString', bool, bool, bool)
     def _on_search_requested(self, to_find, cs, regex, wo):
         self._clear_results()
-        type_ = QRegExp.FixedString
-        if regex:
-            type_ = QRegExp.RegExp
         if wo:
-            type_ = QRegExp.RegExp
             to_find = "|".join(["\\b" + word.strip() + "\\b"
                                 for word in to_find.split()])
+        elif not regex:
+            to_find = QRegularExpression.escape(to_find)
+        options = QRegularExpression.PatternOption.NoPatternOption
+        if not cs:
+            options |= QRegularExpression.PatternOption.CaseInsensitiveOption
         filters = re.split(",", "*.py")
-        pattern = QRegExp(to_find, cs, type_)
+        pattern = QRegularExpression(to_find, options)
         self._search_worker.find_in_files(
             self._actions.current_project_path,
             filters,
@@ -279,7 +279,7 @@ class SearchResultDelegate(QItemDelegate):
         self.drawBackground(painter, opt, index)
         line_width = self.draw_lines(painter, opt, opt.rect, index)
         r = opt.rect.adjusted(line_width, 0, 0, 0)
-        text = index.model().data(index, Qt.DisplayRole)
+        text = index.model().data(index, Qt.ItemDataRole.DisplayRole)
         # Number of results
         if index.model().hasChildren(index):
             text += ' [{}]'.format(index.model().rowCount(index))
@@ -289,29 +289,29 @@ class SearchResultDelegate(QItemDelegate):
     def draw_lines(self, painter, option, rect, index):
         padding = 4
         model = index.model()
-        lineno = model.data(index, Qt.UserRole)
+        lineno = model.data(index, Qt.ItemDataRole.UserRole)
         if lineno < 1:
             return 0
-        is_selected = option.state & QStyle.State_Selected
+        is_selected = option.state & QStyle.StateFlag.State_Selected
         lineno_text = str(lineno)
-        font_width = painter.fontMetrics().width(lineno_text)
+        font_width = painter.fontMetrics().horizontalAdvance(lineno_text)
         lineno_width = padding + font_width + padding
         lineno_rect = QRect(rect)
         lineno_rect.setWidth(lineno_width)
         lineno_rect.setX(0)
-        color_group = QPalette.Normal
-        if not option.state & QStyle.State_Active:
-            color_group = QPalette.Inactive
-        elif not option.state & QStyle.State_Enabled:
-            color_group = QPalette.Disabled
+        color_group = QPalette.ColorGroup.Normal
+        if not option.state & QStyle.StateFlag.State_Active:
+            color_group = QPalette.ColorGroup.Inactive
+        elif not option.state & QStyle.StateFlag.State_Enabled:
+            color_group = QPalette.ColorGroup.Disabled
         if is_selected:
-            brush = option.palette.brush(color_group, QPalette.Highlight)
+            brush = option.palette.brush(color_group, QPalette.ColorRole.Highlight)
         else:
-            brush = option.palette.color(color_group, QPalette.Base).darker(111)
+            brush = option.palette.color(color_group, QPalette.ColorRole.Base).darker(111)
         painter.fillRect(lineno_rect, brush)
         opt = option
         opt.font = settings.FONT  # FIXME: performance
-        opt.palette.setColor(color_group, QPalette.Text, Qt.darkGray)
+        opt.palette.setColor(color_group, QPalette.ColorRole.Text, Qt.GlobalColor.darkGray)
         self.drawDisplay(painter, opt, lineno_rect, lineno_text)
         return lineno_width
 
@@ -355,14 +355,14 @@ class SearchResultModel(QAbstractItemModel):
 
     def data(self, index, role):
         item = index.internalPointer().data()
-        if role == Qt.DisplayRole:
+        if role == Qt.ItemDataRole.DisplayRole:
             to_display = item.text if item.text else item.file_path
             return to_display
-        elif role == Qt.UserRole:
+        elif role == Qt.ItemDataRole.UserRole:
             return item.lineno
-        elif role == Qt.FontRole:
+        elif role == Qt.ItemDataRole.FontRole:
             return settings.FONT
-        elif role == Qt.UserRole + 1:
+        elif role == Qt.ItemDataRole.UserRole + 1:
             return item
 
     def columnCount(self, index):
@@ -401,9 +401,9 @@ class FindInFilesActions(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Ignored)
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Ignored)
         self._scope = QComboBox()
-        self._scope.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
+        self._scope.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.ninjaide = IDE.get_service('ide')
         self.ninjaide.filesAndProjectsLoaded.connect(
             self._update_combo_projects)

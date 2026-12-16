@@ -15,6 +15,7 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
+from PyQt6.QtGui import QTextCursor
 from ninja_ide.gui.editor.base import BaseTextEditor
 from ninja_ide.gui.editor.indenter.python_indenter import PythonIndenter
 
@@ -29,7 +30,7 @@ def make_indent(text):
     editor, indenter = make_editor()
     editor.text = text
     cursor = editor.textCursor()
-    cursor.movePosition(cursor.End)
+    cursor.movePosition(QTextCursor.MoveOperation.End)
     editor.setTextCursor(cursor)
     indenter.indent_block(cursor)
     return editor.text

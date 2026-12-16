@@ -19,7 +19,7 @@
 from __future__ import absolute_import
 from __future__ import unicode_literals
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout,
     QHBoxLayout,
@@ -35,8 +35,8 @@ from PyQt5.QtWidgets import (
     QComboBox,
     QSizePolicy
 )
-from PyQt5.QtGui import QIcon
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QIcon
+from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
 from ninja_ide.core import settings
@@ -128,7 +128,7 @@ class EditorConfiguration(QWidget):
             self._enable_errors_inline)
         vboxg3.addWidget(self._checkErrors)
         vboxg3.addWidget(self._showErrorsOnLine)
-        vboxg3.addItem(QSpacerItem(0, 0, QSizePolicy.Expanding))
+        vboxg3.addItem(QSpacerItem(0, 0, QSizePolicy.Policy.Expanding))
         formFeatures.addWidget(group3, 2, 0)
 
         # Find PEP8 Errors (highlighter)
@@ -147,7 +147,7 @@ class EditorConfiguration(QWidget):
             self._enable_check_inline)
         vvbox.addWidget(self._checkStyleOnLine)
         vvbox.addItem(QSpacerItem(0, 0,
-                      QSizePolicy.Expanding, QSizePolicy.Expanding))
+                      QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding))
         vboxg4.addLayout(vvbox)
         # Container for tree widget and buttons
         widget = QWidget()
@@ -175,7 +175,7 @@ class EditorConfiguration(QWidget):
         btn_remove.clicked.connect(self._remove_code_pep8)
         box.addWidget(btn_remove)
         box.addItem(QSpacerItem(0, 0,
-                    QSizePolicy.Fixed, QSizePolicy.Expanding))
+                    QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding))
         hhbox.addLayout(box)
         vboxg4.addWidget(widget)
         formFeatures.addWidget(group4)
@@ -224,14 +224,14 @@ class EditorConfiguration(QWidget):
 
         # pack all the groups
         vbox.addWidget(container_widget_with_all_preferences)
-        vbox.addItem(QSpacerItem(0, 10, QSizePolicy.Expanding,
-                     QSizePolicy.Expanding))
+        vbox.addItem(QSpacerItem(0, 10, QSizePolicy.Policy.Expanding,
+                     QSizePolicy.Policy.Expanding))
 
         self._preferences.savePreferences.connect(self.save)
 
     def _add_code_pep8(self):
         item = QTreeWidgetItem()
-        item.setFlags(item.flags() | Qt.ItemIsEditable)
+        item.setFlags(item.flags() | Qt.ItemFlag.ItemIsEditable)
         self._listIgnoreViolations.addTopLevelItem(item)
         self._listIgnoreViolations.setCurrentItem(item)
         self._listIgnoreViolations.editItem(item, 0)
@@ -243,22 +243,22 @@ class EditorConfiguration(QWidget):
 
     def _enable_check_inline(self, val):
         """Method that takes a value to enable the inline style checking"""
-        if val == Qt.Checked:
+        if val == Qt.CheckState.Checked:
             self._checkStyle.setChecked(True)
 
     def _enable_errors_inline(self, val):
         """Method that takes a value to enable the inline errors checking"""
-        if val == Qt.Checked:
+        if val == Qt.CheckState.Checked:
             self._checkErrors.setChecked(True)
 
     def _disable_check_style(self, val):
         """Method that takes a value to disable the inline style checking"""
-        if val == Qt.Unchecked:
+        if val == Qt.CheckState.Unchecked:
             self._checkStyleOnLine.setChecked(False)
 
     def _disable_show_errors(self, val):
         """Method that takes a value to disable the inline errors checking"""
-        if val == Qt.Unchecked:
+        if val == Qt.CheckState.Unchecked:
             self._showErrorsOnLine.setChecked(False)
 
     def save(self):

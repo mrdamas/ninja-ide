@@ -17,21 +17,21 @@
 
 import os
 
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QFrame
-from PyQt5.QtWidgets import QLayout
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QTreeWidget
-from PyQt5.QtWidgets import QTreeWidgetItem
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtWidgets import QInputDialog
-from PyQt5.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QFrame
+from PyQt6.QtWidgets import QLayout
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QTreeWidget
+from PyQt6.QtWidgets import QTreeWidgetItem
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QInputDialog
+from PyQt6.QtWidgets import QMessageBox
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QObject
-from PyQt5.QtCore import pyqtSignal
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QObject
+from PyQt6.QtCore import pyqtSignal
 
 from ninja_ide import translations
 from ninja_ide.core import settings
@@ -133,7 +133,7 @@ class SessionsManager(QDialog):
     """Session Manager, to load different configurations of ninja."""
 
     def __init__(self, parent=None):
-        super(SessionsManager, self).__init__(parent, Qt.Dialog)
+        super(SessionsManager, self).__init__(parent, Qt.WindowType.Dialog)
         self._ninja = parent
         self.setModal(True)
         self.setWindowTitle(translations.TR_SESSIONS_TITLE)
@@ -158,7 +158,7 @@ class SessionsManager(QDialog):
         content_frame = QFrame()
         content_frame.hide()
         frame_layout = QVBoxLayout(content_frame)
-        content_frame.setFrameStyle(QFrame.StyledPanel | QFrame.Sunken)
+        content_frame.setFrameStyle(QFrame.Shape.StyledPanel | QFrame.Shadow.Sunken)
         session_layout.addWidget(content_frame)
         frame_layout.setContentsMargins(0, 0, 0, 0)
         self._content_list = QTreeWidget()
@@ -166,7 +166,7 @@ class SessionsManager(QDialog):
         frame_layout.addWidget(self._content_list)
         # Separator line
         line_frame = QFrame()
-        line_frame.setFrameStyle(QFrame.VLine | QFrame.Sunken)
+        line_frame.setFrameStyle(QFrame.Shape.VLine | QFrame.Shadow.Sunken)
         # Buttons
         btn_layout = QVBoxLayout()
         btn_create = QPushButton(translations.TR_SESSIONS_BTN_CREATE)
@@ -187,7 +187,7 @@ class SessionsManager(QDialog):
         main_hbox.addLayout(session_layout)
         main_hbox.addWidget(line_frame)
         main_hbox.addLayout(btn_layout)
-        main_hbox.setSizeConstraint(QLayout.SetFixedSize)
+        main_hbox.setSizeConstraint(QLayout.SizeConstraint.SetFixedSize)
         btn_details.toggled[bool].connect(content_frame.setVisible)
         # Connections
         self._session_list.itemSelectionChanged.connect(

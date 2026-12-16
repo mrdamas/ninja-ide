@@ -5,8 +5,12 @@
 # Created by: The Resource Compiler for PyQt5 (Qt v5.15.2)
 #
 # WARNING! All changes made in this file will be lost!
+#
+# MIGRATED (qt6): only the PyQt import below was patched to PyQt6 by hand;
+# PyQt6 no longer ships pyrcc6, so this file is NOT regenerated from the
+# .qrc. The embedded resource data is version-agnostic and keeps working.
 
-from PyQt5 import QtCore
+from PyQt6 import QtCore
 
 qt_resource_data = b"\
 \x00\x03\x17\xf8\

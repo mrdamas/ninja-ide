@@ -18,13 +18,13 @@
 import bisect
 from collections import defaultdict
 
-from PyQt5.QtWidgets import QToolTip
+from PyQt6.QtWidgets import QToolTip
 
-from PyQt5.QtGui import QFontMetrics
-from PyQt5.QtGui import QPainter
+from PyQt6.QtGui import QFontMetrics
+from PyQt6.QtGui import QPainter
 
-from PyQt5.QtCore import QSize
-from PyQt5.QtCore import QRect
+from PyQt6.QtCore import QSize
+from PyQt6.QtCore import QRect
 
 from ninja_ide.gui.ide import IDE
 from ninja_ide.gui.editor import side_area
@@ -127,7 +127,7 @@ class MarkerWidget(side_area.SideWidget):
     def paintEvent(self, event):
         super().paintEvent(event)
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.Antialiasing, True)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         r = self.width() - 10
         marks = IDE.get_service("bookmarks").bookmarks(self._neditor.file_path)
         for top, block_number, block in self._neditor.visible_blocks:

@@ -1,6 +1,6 @@
-from PyQt5.QtWidgets import QApplication
+from PyQt6.QtWidgets import QApplication
 
-from PyQt5.QtGui import (
+from PyQt6.QtGui import (
     QIconEngine,
     QPixmap,
     QPainter,
@@ -10,7 +10,7 @@ from PyQt5.QtGui import (
     QColor,
 )
 
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     Qt,
     QRect,
     QPoint,
@@ -71,7 +71,7 @@ class IconManager:
             return
 
         font_file = QFile(':font/awesome')
-        if font_file.open(QFile.ReadOnly):
+        if font_file.open(QFile.OpenModeFlag.ReadOnly):
             idf = QFontDatabase.addApplicationFontFromData(
                 QByteArray(font_file.readAll()))
             font_file.close()
@@ -112,7 +112,7 @@ class Painter:
         painter.setPen(icon_color)
         size = rect.height() * scale_factor
         painter.setFont(awesome.font(size))
-        painter.drawText(rect, Qt.AlignCenter, icon_code)
+        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, icon_code)
 
         painter.restore()
 
@@ -130,7 +130,7 @@ class IconEngine(QIconEngine):
 
     def pixmap(self, size, mode, state):
         pm = QPixmap(size)
-        pm.fill(Qt.transparent)
+        pm.fill(Qt.GlobalColor.transparent)
         self.paint(QPainter(pm), QRect(QPoint(0, 0), size), mode, state)
         return pm
 

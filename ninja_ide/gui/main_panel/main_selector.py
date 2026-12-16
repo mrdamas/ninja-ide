@@ -17,12 +17,12 @@
 from __future__ import absolute_import
 from __future__ import unicode_literals
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWidget,
     QVBoxLayout
 )
-from PyQt5.QtQuickWidgets import QQuickWidget
-from PyQt5.QtCore import (
+from PyQt6.QtQuickWidgets import QQuickWidget
+from PyQt6.QtCore import (
     pyqtSignal,
     Qt
 )
@@ -37,12 +37,12 @@ class MainSelector(QWidget):
 
     def __init__(self, parent=None):
         super(MainSelector, self).__init__(parent)
-        self.setAttribute(Qt.WA_TranslucentBackground)
-        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         # Create the QML user interface.
         view = QQuickWidget()
-        view.setClearColor(Qt.transparent)
-        view.setResizeMode(QQuickWidget.SizeRootObjectToView)
+        view.setClearColor(Qt.GlobalColor.transparent)
+        view.setResizeMode(QQuickWidget.ResizeMode.SizeRootObjectToView)
         view.setSource(ui_tools.get_qml_resource("MainSelector.qml"))
         self._root = view.rootObject()
         vbox = QVBoxLayout(self)

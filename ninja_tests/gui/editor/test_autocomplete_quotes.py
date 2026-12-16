@@ -20,8 +20,9 @@ from unittest.mock import Mock
 
 from ninja_ide.gui.editor import editor
 
-from PyQt5.QtGui import QTextDocument
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QTextDocument
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QTextCursor
 
 
 @pytest.fixture
@@ -52,14 +53,14 @@ def test_close_quotes(qtbot, editor_bot, text, expected_text, column):
 def test_autocomplete_single_selection(editor_bot, qtbot):
     editor_bot.text = 'ninja-ide rocks!'
     editor_bot.selectAll()
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
     assert editor_bot.text == '"ninja-ide rocks!"'
 
 
 def test_autocomplete_multiline_selection(editor_bot, qtbot):
     editor_bot.text = 'ninja-ide rocks!\nholaaaa\nkokoko'
     editor_bot.selectAll()
-    qtbot.keyPress(editor_bot, Qt.Key_Apostrophe)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_Apostrophe)
     assert editor_bot.text == "'ninja-ide rocks!\nholaaaa\nkokoko'"
 
 
@@ -67,17 +68,17 @@ def test_autocomplete_multiline_selection2(editor_bot, qtbot):
     editor_bot.text = 'ninja-ide rocks!\nholaaaa\nkokoko'
     editor_bot.selectAll()
     for i in range(5):
-        qtbot.keyPress(editor_bot, Qt.Key_Apostrophe)
+        qtbot.keyPress(editor_bot, Qt.Key.Key_Apostrophe)
     assert editor_bot.text == "'''''ninja-ide rocks!\nholaaaa\nkokoko'''''"
 
 
 def test_autocomplete_triple_double_quotes(editor_bot, qtbot):
-    qtbot.keyPress(editor_bot, Qt.Key_Return)
-    qtbot.keyPress(editor_bot, Qt.Key_Return)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_Return)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_Return)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
 
     assert editor_bot.text == '\n\n""""""'
     _, col = editor_bot.cursor_position
@@ -85,14 +86,14 @@ def test_autocomplete_triple_double_quotes(editor_bot, qtbot):
 
 
 def test_autocomplete_triple_double_quotes2(editor_bot, qtbot):
-    qtbot.keyPress(editor_bot, Qt.Key_Return)
-    qtbot.keyPress(editor_bot, Qt.Key_Return)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_Return)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_Return)
     for i in range(4):
-        qtbot.keyPress(editor_bot, Qt.Key_Space)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
+        qtbot.keyPress(editor_bot, Qt.Key.Key_Space)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
 
     assert editor_bot.text == '\n\n    """"""'
     _, col = editor_bot.cursor_position
@@ -102,12 +103,12 @@ def test_autocomplete_triple_double_quotes2(editor_bot, qtbot):
 def test_last(editor_bot, qtbot):
     editor_bot.text = "class NINJA(object):\n    "
     cur = editor_bot.textCursor()
-    cur.movePosition(cur.End)
+    cur.movePosition(QTextCursor.MoveOperation.End)
     editor_bot.setTextCursor(cur)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
-    qtbot.keyPress(editor_bot, Qt.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
+    qtbot.keyPress(editor_bot, Qt.Key.Key_QuoteDbl)
 
     assert editor_bot.text == 'class NINJA(object):\n    """"""'
     _, col = editor_bot.cursor_position

@@ -113,11 +113,11 @@ class PythonProject(BaseProjectType):
 
     @classmethod
     def wizard_pages(cls):
-        from PyQt5.QtWidgets import (
+        from PyQt6.QtWidgets import (
             QWizardPage, QVBoxLayout, QLineEdit, QGridLayout, QLabel, QStyle,
             QFileDialog, QFrame, QComboBox
         )
-        from PyQt5.QtGui import QIcon
+        from PyQt6.QtGui import QIcon
         from ninja_ide.tools import ui_tools
         from ninja_ide.utils import utils
 
@@ -130,7 +130,7 @@ class PythonProject(BaseProjectType):
                 frame = QFrame()
                 frame.setLineWidth(2)
                 vbox.addStretch(1)
-                frame.setFrameShape(QFrame.StyledPanel)
+                frame.setFrameShape(QFrame.Shape.StyledPanel)
                 vbox.addWidget(frame)
                 box = QGridLayout(frame)
                 box.addWidget(QLabel("Project Name:"), 0, 0)
@@ -142,7 +142,7 @@ class PythonProject(BaseProjectType):
                 self.registerField("path", self.line)
                 choose_dir_action = self.line.addAction(
                     QIcon(self.style().standardPixmap(
-                        self.style().SP_DirIcon)), QLineEdit.TrailingPosition)
+                        self.style().SP_DirIcon)), QLineEdit.ActionPosition.TrailingPosition)
                 box.addWidget(self.line, 1, 1)
                 box.addWidget(QLabel("Interpreter:"), 2, 0)
                 line_interpreter = QComboBox()
@@ -181,7 +181,7 @@ class PyQtProject(BaseProjectType):
 
     @classmethod
     def wizard_pages(cls):
-        from PyQt5.QtWidgets import QWizardPage
+        from PyQt6.QtWidgets import QWizardPage
         p = QWizardPage()
         p.setTitle("PPPPPP")
         p.setSubTitle("Pyqslaldsald ")

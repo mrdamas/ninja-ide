@@ -19,7 +19,7 @@ from __future__ import absolute_import
 
 import webbrowser
 
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QDialog,
     QVBoxLayout,
     QHBoxLayout,
@@ -28,8 +28,8 @@ from PyQt5.QtWidgets import (
     QPushButton,
     QLabel
 )
-from PyQt5.QtGui import QPixmap
-from PyQt5.QtCore import (
+from PyQt6.QtGui import QPixmap
+from PyQt6.QtCore import (
     Qt,
     QSize
 )
@@ -41,7 +41,7 @@ from ninja_ide import translations
 class AboutNinja(QDialog):
 
     def __init__(self, parent=None):
-        QDialog.__init__(self, parent, Qt.Dialog | Qt.FramelessWindowHint)
+        QDialog.__init__(self, parent, Qt.WindowType.Dialog | Qt.WindowType.FramelessWindowHint)
         self.setWindowTitle(self.tr("About NINJA-IDE"))
         self.setMaximumSize(QSize(0, 0))
 
@@ -57,8 +57,8 @@ class AboutNinja(QDialog):
 
         lblTitle = QLabel(
             '<h1>NINJA-IDE</h1>\n<i>Ninja-IDE Is Not Just Another IDE<i>')
-        lblTitle.setTextFormat(Qt.RichText)
-        lblTitle.setAlignment(Qt.AlignLeft)
+        lblTitle.setTextFormat(Qt.TextFormat.RichText)
+        lblTitle.setAlignment(Qt.AlignmentFlag.AlignLeft)
         hbox.addWidget(lblTitle)
         vbox.addLayout(hbox)
         # Add description
@@ -84,7 +84,7 @@ situations thanks to its rich extensibility.""")))
         vbox.addWidget(link_source)
 
         hbox2 = QHBoxLayout()
-        hbox2.addSpacerItem(QSpacerItem(1, 0, QSizePolicy.Expanding))
+        hbox2.addSpacerItem(QSpacerItem(1, 0, QSizePolicy.Policy.Expanding))
         btn_close = QPushButton(translations.TR_CLOSE)
         hbox2.addWidget(btn_close)
         vbox.addLayout(hbox2)

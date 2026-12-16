@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
 
-from PyQt5.QtWidgets import (
-    QAction,
+from PyQt6.QtGui import (
+    QAction
+)
+from PyQt6.QtWidgets import (
     QMenu
 )
-from PyQt5.QtCore import QObject
+from PyQt6.QtCore import QObject
 from collections import defaultdict
 
 from ninja_ide import translations

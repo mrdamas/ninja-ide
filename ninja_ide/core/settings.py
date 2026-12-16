@@ -21,12 +21,12 @@ import sys
 import datetime
 import enum
 
-from PyQt5.QtGui import QFont
-from PyQt5.QtGui import QImageReader
-from PyQt5.QtCore import QMimeDatabase
-from PyQt5.QtCore import QSettings
-from PyQt5.QtCore import QDir
-from PyQt5.QtCore import QFileInfo
+from PyQt6.QtGui import QFont
+from PyQt6.QtGui import QImageReader
+from PyQt6.QtCore import QMimeDatabase
+from PyQt6.QtCore import QSettings
+from PyQt6.QtCore import QDir
+from PyQt6.QtCore import QFileInfo
 
 from ninja_ide import resources
 
@@ -43,17 +43,17 @@ OS_KEY = "Ctrl"
 # Font
 FONT = QFont("Source Code Pro")
 if sys.platform == "darwin":
-    from PyQt5.QtGui import QKeySequence
-    from PyQt5.QtCore import Qt
+    from PyQt6.QtGui import QKeySequence
+    from PyQt6.QtCore import Qt
 
     FONT = QFont("Monaco")
-    OS_KEY = QKeySequence(Qt.CTRL).toString(QKeySequence.NativeText)
+    OS_KEY = QKeySequence(Qt.Modifier.CTRL).toString(QKeySequence.SequenceFormat.NativeText)
     IS_MAC_OS = True
 elif sys.platform == "win32":
     FONT = QFont("Courier")
     IS_WINDOWS = True
 
-FONT.setStyleHint(QFont.TypeWriter)
+FONT.setStyleHint(QFont.StyleHint.TypeWriter)
 FONT.setPointSize(12)
 
 FONT_ANTIALIASING = True
@@ -389,9 +389,9 @@ def clean_locator_db(qsettings):
 
 
 def load_settings():
-    qsettings = QSettings(resources.SETTINGS_PATH, QSettings.IniFormat)
+    qsettings = QSettings(resources.SETTINGS_PATH, QSettings.Format.IniFormat)
     data_qsettings = QSettings(resources.DATA_SETTINGS_PATH,
-                               QSettings.IniFormat)
+                               QSettings.Format.IniFormat)
     # Globals
     # global TOOLBAR_AREA
     # global LANGUAGE

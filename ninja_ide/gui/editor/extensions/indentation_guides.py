@@ -15,9 +15,9 @@
 # You should have received a copy of the GNU General Public License
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QColor
-from PyQt5.QtCore import Qt
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QColor
+from PyQt6.QtCore import Qt
 from ninja_ide.gui.editor.extensions import base
 
 
@@ -26,7 +26,7 @@ class IndentationGuide(base.Extension):
 
     def __init__(self):
         super().__init__()
-        self.color = Qt.darkGray
+        self.color = Qt.GlobalColor.darkGray
 
     def install(self):
         self._indentation_width = self._neditor.indentation_width
@@ -55,5 +55,5 @@ class IndentationGuide(base.Extension):
             previous = indentation
             for i in range(self._indentation_width, indentation,
                            self._indentation_width):
-                x = self._neditor.fontMetrics().width(i * '9') + offset
+                x = self._neditor.fontMetrics().horizontalAdvance(i * '9') + offset
                 painter.drawLine(x, top, x, bottom)

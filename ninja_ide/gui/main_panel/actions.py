@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from PyQt5.QtWidgets import QStyle
+from PyQt6.QtWidgets import QStyle
 
 from ninja_ide import translations
 

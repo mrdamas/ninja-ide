@@ -19,16 +19,15 @@
 from __future__ import absolute_import
 from __future__ import unicode_literals
 
-from PyQt4.QtGui import QWidget
-from PyQt4.QtGui import QVBoxLayout
-from PyQt4.QtGui import QHBoxLayout
-from PyQt4.QtGui import QApplication
-from PyQt4.QtGui import QListWidget
-from PyQt4.QtGui import QLabel
-from PyQt4.QtGui import QSizePolicy
-from PyQt4.QtGui import QSpacerItem
-from PyQt4.QtGui import QPushButton
-from PyQt4.QtCore import SIGNAL
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtWidgets import QListWidget
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QSpacerItem
+from PyQt6.QtWidgets import QPushButton
 
 from ninja_ide import resources
 from ninja_ide import translations
@@ -47,25 +46,25 @@ class Theme(QWidget):
         self._preferences, vbox = parent, QVBoxLayout(self)
         vbox.addWidget(QLabel(self.tr("<b>Select Theme:</b>")))
         self.list_skins = QListWidget()
-        self.list_skins.setSelectionMode(QListWidget.SingleSelection)
+        self.list_skins.setSelectionMode(QListWidget.SelectionMode.SingleSelection)
         vbox.addWidget(self.list_skins)
         self.btn_delete = QPushButton(self.tr("Delete Theme"))
         self.btn_preview = QPushButton(self.tr("Preview Theme"))
         self.btn_create = QPushButton(self.tr("Create Theme"))
         hbox = QHBoxLayout()
         hbox.addWidget(self.btn_delete)
-        hbox.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Expanding,
-                           QSizePolicy.Fixed))
+        hbox.addSpacerItem(QSpacerItem(10, 0, QSizePolicy.Policy.Expanding,
+                           QSizePolicy.Policy.Fixed))
         hbox.addWidget(self.btn_preview)
         hbox.addWidget(self.btn_create)
         vbox.addLayout(hbox)
         self._refresh_list()
 
-        self.connect(self.btn_preview, SIGNAL("clicked()"), self.preview_theme)
-        self.connect(self.btn_delete, SIGNAL("clicked()"), self.delete_theme)
-        self.connect(self.btn_create, SIGNAL("clicked()"), self.create_theme)
+        self.btn_preview.clicked.connect(self.preview_theme)
+        self.btn_delete.clicked.connect(self.delete_theme)
+        self.btn_create.clicked.connect(self.create_theme)
 
-        self.connect(self._preferences, SIGNAL("savePreferences()"), self.save)
+        self._preferences.savePreferences.connect(self.save)
 
     def delete_theme(self):
         if self.list_skins.currentRow() != 0:
@@ -77,7 +76,7 @@ class Theme(QWidget):
 
     def create_theme(self):
         designer = preferences_theme_editor.ThemeEditor(self)
-        designer.exec_()
+        designer.exec()
         self._refresh_list()
 
     def showEvent(self, event):

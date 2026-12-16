@@ -20,7 +20,7 @@ This page is common in all projects
 """
 import sys
 import os
-from PyQt5.QtWidgets import (
+from PyQt6.QtWidgets import (
     QWizardPage,
     QVBoxLayout,
     QComboBox,
@@ -62,7 +62,7 @@ class InitialPage(QWizardPage):
         vbox = QVBoxLayout(self)
         frame = QFrame(self)
         vbox.addStretch(1)
-        frame.setFrameShape(QFrame.StyledPanel)
+        frame.setFrameShape(QFrame.Shape.StyledPanel)
         vbox.addWidget(frame)
         # Fields
         fields_box = QGridLayout(frame)
@@ -80,7 +80,7 @@ class InitialPage(QWizardPage):
         self.registerField("path", self._line_location)
         choose_dir_act = self._line_location.addAction(
             self.style().standardIcon(
-                self.style().SP_DirIcon), QLineEdit.TrailingPosition)
+                self.style().SP_DirIcon), QLineEdit.ActionPosition.TrailingPosition)
         fields_box.addWidget(self._line_location, 1, 1)
         # Project description
         fields_box.addWidget(QLabel(translations.TR_PROJECT_DESCRIPTION), 2, 0)

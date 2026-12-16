@@ -17,27 +17,27 @@
 
 from collections.abc import Callable
 
-from PyQt5.QtWidgets import QWidget
-from PyQt5.QtWidgets import QToolButton
-from PyQt5.QtWidgets import QMenu
-from PyQt5.QtWidgets import QHBoxLayout
-from PyQt5.QtWidgets import QPushButton
-from PyQt5.QtWidgets import QStackedWidget
-from PyQt5.QtWidgets import QSpacerItem
-from PyQt5.QtWidgets import QSizePolicy
-from PyQt5.QtWidgets import QStyleOption
-from PyQt5.QtWidgets import QStyle
-from PyQt5.QtWidgets import QApplication
-from PyQt5.QtWidgets import QShortcut
+from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QToolButton
+from PyQt6.QtWidgets import QMenu
+from PyQt6.QtWidgets import QHBoxLayout
+from PyQt6.QtWidgets import QPushButton
+from PyQt6.QtWidgets import QStackedWidget
+from PyQt6.QtWidgets import QSpacerItem
+from PyQt6.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QStyleOption
+from PyQt6.QtWidgets import QStyle
+from PyQt6.QtWidgets import QApplication
+from PyQt6.QtGui import QShortcut
 
-from PyQt5.QtGui import QPainter
-from PyQt5.QtGui import QKeySequence
-from PyQt5.QtGui import QCursor
+from PyQt6.QtGui import QPainter
+from PyQt6.QtGui import QKeySequence
+from PyQt6.QtGui import QCursor
 
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QRect
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import QSize
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QRect
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import QSize
 
 from ninja_ide.core import settings
 from ninja_ide.tools import ui_tools
@@ -131,7 +131,7 @@ class _ToolsDock(QWidget):
             shortcut_number += 1
 
         self.buttons_widget.layout().addItem(
-            QSpacerItem(0, 0, QSizePolicy.Expanding))
+            QSpacerItem(0, 0, QSizePolicy.Policy.Expanding))
 
         # Python Selector
         btn_selector = ui_tools.FancyButton("Loading...")
@@ -160,8 +160,9 @@ class _ToolsDock(QWidget):
 
         if short_number < 1 or short_number > 9:
             return QKeySequence()
-        modifier = Qt.ALT if not settings.IS_MAC_OS else Qt.CTRL
-        return QKeySequence(modifier + (Qt.Key_0 + short_number))
+        modifier = Qt.Modifier.ALT if not settings.IS_MAC_OS else Qt.Modifier.CTRL
+        number_key = Qt.Key.__members__["Key_" + str(short_number)]
+        return QKeySequence(modifier | number_key)
 
     def _shortcut_triggered(self):
         short = self.sender()
@@ -183,7 +184,7 @@ class _ToolsDock(QWidget):
             visible = self.__buttons_visibility.get(button)
             action.setChecked(visible)
 
-        result = menu.exec_(QCursor.pos())
+        result = menu.exec(QCursor.pos())
 
         if not result:
             return
@@ -292,9 +293,9 @@ class ToggleButton(QToolButton):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("toggle_button")
-        self.setFocusPolicy(Qt.NoFocus)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setAutoRaise(True)
-        self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
 
     def sizeHint(self):
         self.ensurePolished()
@@ -308,9 +309,9 @@ class ToggleButton(QToolButton):
         opt.rect = QRect(6, self.rect().center().y() - 3, 8, 8)
         opt.rect.translate(0, -3)
         style = self.style()
-        style.drawPrimitive(QStyle.PE_IndicatorArrowUp, opt, painter, self)
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorArrowUp, opt, painter, self)
         opt.rect.translate(0, 6)
-        style.drawPrimitive(QStyle.PE_IndicatorArrowDown, opt, painter, self)
+        style.drawPrimitive(QStyle.PrimitiveElement.PE_IndicatorArrowDown, opt, painter, self)
 
 
 class StackedWidget(QStackedWidget):
@@ -332,7 +333,7 @@ class ToolButton(QPushButton):
     def __init__(self, text, number=None, parent=None):
         super().__init__(parent)
         self.setObjectName("button_tooldock")
-        self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
 
         self.setFlat(True)
         if number is None:
@@ -351,11 +352,11 @@ class ToolButton(QPushButton):
             painter = QPainter(self)
             fm = self.fontMetrics()
             base_line = (self.height() - fm.height()) // 2 + fm.ascent()
-            painter.drawText(event.rect(), Qt.AlignCenter, self._text)
+            painter.drawText(event.rect(), Qt.AlignmentFlag.AlignCenter, self._text)
         else:
             fm = self.fontMetrics()
             base_line = (self.height() - fm.height()) // 2 + fm.ascent()
-            number_width = fm.width(self._number)
+            number_width = fm.horizontalAdvance(self._number)
 
             painter = QPainter(self)
             # Draw shortcut number
@@ -368,13 +369,13 @@ class ToolButton(QPushButton):
             painter.drawText(
                 18,
                 base_line,
-                fm.elidedText(self._text, Qt.ElideRight, self.width()))
+                fm.elidedText(self._text, Qt.TextElideMode.ElideRight, self.width()))
 
     def sizeHint(self):
         self.ensurePolished()
-        s = self.fontMetrics().size(Qt.TextSingleLine, self._text)
+        s = self.fontMetrics().size(Qt.TextFlag.TextSingleLine, self._text)
         s.setWidth(s.width() + 25)
-        return s.expandedTo(QApplication.globalStrut())
+        return s.expandedTo(QSize())  # globalStrut removed in Qt6
 
 
 tools_dock = _ToolsDock()

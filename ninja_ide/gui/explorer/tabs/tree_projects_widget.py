@@ -17,31 +17,31 @@
 
 import os
 
-from PyQt5.QtWidgets import QTreeView
-from PyQt5.QtWidgets import QLabel
-from PyQt5.QtWidgets import QAbstractItemView
-from PyQt5.QtWidgets import QFrame
-from PyQt5.QtWidgets import QStackedLayout
-from PyQt5.QtWidgets import QDialog
-from PyQt5.QtWidgets import QComboBox
-from PyQt5.QtWidgets import QVBoxLayout
-from PyQt5.QtWidgets import QFileDialog
-from PyQt5.QtWidgets import QInputDialog
-from PyQt5.QtWidgets import QStyle
-from PyQt5.QtWidgets import QStyledItemDelegate
-from PyQt5.QtWidgets import QMessageBox
-from PyQt5.QtWidgets import QMenu
-from PyQt5.QtWidgets import QHeaderView
-from PyQt5.QtWidgets import QSizePolicy
+from PyQt6.QtWidgets import QTreeView
+from PyQt6.QtWidgets import QLabel
+from PyQt6.QtWidgets import QAbstractItemView
+from PyQt6.QtWidgets import QFrame
+from PyQt6.QtWidgets import QStackedLayout
+from PyQt6.QtWidgets import QDialog
+from PyQt6.QtWidgets import QComboBox
+from PyQt6.QtWidgets import QVBoxLayout
+from PyQt6.QtWidgets import QFileDialog
+from PyQt6.QtWidgets import QInputDialog
+from PyQt6.QtWidgets import QStyle
+from PyQt6.QtWidgets import QStyledItemDelegate
+from PyQt6.QtWidgets import QMessageBox
+from PyQt6.QtWidgets import QMenu
+from PyQt6.QtWidgets import QHeaderView
+from PyQt6.QtWidgets import QSizePolicy
 
-from PyQt5.QtGui import QIcon
-from PyQt5.QtGui import QPalette
-from PyQt5.QtGui import QCursor
+from PyQt6.QtGui import QIcon
+from PyQt6.QtGui import QPalette
+from PyQt6.QtGui import QCursor
 
-from PyQt5.QtCore import Qt
-from PyQt5.QtCore import pyqtSignal
-from PyQt5.QtCore import QDateTime
-from PyQt5.QtCore import QModelIndex
+from PyQt6.QtCore import Qt
+from PyQt6.QtCore import pyqtSignal
+from PyQt6.QtCore import QDateTime
+from PyQt6.QtCore import QModelIndex
 
 from ninja_ide import translations
 from ninja_ide.core import settings
@@ -75,7 +75,7 @@ class ProjectTreeColumn(QDialog):
     def __init__(self, parent=None):
         super(ProjectTreeColumn, self).__init__(parent)
         vbox = QVBoxLayout(self)
-        vbox.setSizeConstraint(QVBoxLayout.SetDefaultConstraint)
+        vbox.setSizeConstraint(QVBoxLayout.SizeConstraint.SetDefaultConstraint)
         vbox.setContentsMargins(0, 0, 0, 0)
         vbox.setSpacing(0)
         self._buttons = []
@@ -87,22 +87,22 @@ class ProjectTreeColumn(QDialog):
 
         self._combo_project = QComboBox()
         self._combo_project.setSizePolicy(
-            QSizePolicy.Expanding, QSizePolicy.Fixed)
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self._combo_project.setSizeAdjustPolicy(
-            QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         self._combo_project.setObjectName("combo_projects")
         box.addWidget(self._combo_project)
         vbox.addWidget(frame)
-        self._combo_project.setContextMenuPolicy(Qt.CustomContextMenu)
+        self._combo_project.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self._projects_area = QStackedLayout()
         logger.debug("This is the projects area")
         vbox.addLayout(self._projects_area)
 
         # Empty widget
         self._empty_proj = QLabel(translations.TR_NO_PROJECTS)
-        self._empty_proj.setAlignment(Qt.AlignCenter)
+        self._empty_proj.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._empty_proj.setAutoFillBackground(True)
-        self._empty_proj.setBackgroundRole(QPalette.Base)
+        self._empty_proj.setBackgroundRole(QPalette.ColorRole.Base)
         self._projects_area.addWidget(self._empty_proj)
         self._projects_area.setCurrentWidget(self._empty_proj)
 
@@ -202,7 +202,7 @@ class ProjectTreeColumn(QDialog):
         if self._projects_area.count() > 0:
             path_project = [self.current_project]
             _add_to_project = add_to_project.AddToProject(path_project, self)
-            _add_to_project.exec_()
+            _add_to_project.exec()
             if not _add_to_project.path_selected:
                 return
             main_container = IDE.get_service('main_container')
@@ -247,7 +247,7 @@ class ProjectTreeColumn(QDialog):
             index = project.model().index(path)
             if index.isValid():
                 # This highlights the index in the tree for us
-                project.scrollTo(index, QAbstractItemView.EnsureVisible)
+                project.scrollTo(index, QAbstractItemView.ScrollHint.EnsureVisible)
                 project.setCurrentIndex(index)
                 break
 
@@ -434,7 +434,7 @@ class ProjectTreeColumn(QDialog):
                 menu.addMenu(m)
 
         # show the menu!
-        menu.exec_(QCursor.pos())
+        menu.exec(QCursor.pos())
 
         #        translations.TR_REMOVE_PROJECT_FROM_PYTHON_CONSOLE)
         #    self.connect(actionRemoveFromConsole, SIGNAL("triggered()"),
@@ -467,12 +467,12 @@ class TreeProjectsWidget(QTreeView):
     def __format_tree(self):
         """If not called after setting model, all the column format
         options are reset to default when the model is set"""
-        self.setSelectionMode(QTreeView.SingleSelection)
+        self.setSelectionMode(QTreeView.SelectionMode.SingleSelection)
         self.setAnimated(True)
         self.setHeaderHidden(True)
-        self.header().setSectionResizeMode(QHeaderView.ResizeToContents)
+        self.header().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         pal = self.palette()
-        pal.setColor(pal.Base, pal.base().color())
+        pal.setColor(QPalette.ColorRole.Base, pal.base().color())
         self.setPalette(pal)
 
         self.hideColumn(1)  # Size
@@ -497,14 +497,14 @@ class TreeProjectsWidget(QTreeView):
 
     def __init__(self, project, state_index=list()):
         super(TreeProjectsWidget, self).__init__()
-        self.setFrameShape(0)
+        self.setFrameShape(QFrame.Shape.NoFrame)
         self.project = project
         self._added_to_console = False
         self.__format_tree()
 
         self.setStyleSheet("QTreeView{ show-decoration-selected: 1;}")
 
-        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._menu_context_tree)
 
         self.expanded.connect(self._item_expanded)
@@ -556,7 +556,7 @@ class TreeProjectsWidget(QTreeView):
                     menu.addSeparator()
                     menu.addMenu(m)
         # show the menu!
-        menu.exec_(QCursor.pos())
+        menu.exec(QCursor.pos())
 
     def _add_context_menu_for_folders(self, menu):
         # Create Actions
@@ -586,7 +586,7 @@ class TreeProjectsWidget(QTreeView):
         action_move_file = menu.addAction(translations.TR_MOVE_FILE)
         action_copy_file = menu.addAction(translations.TR_COPY_FILE)
         action_remove_file = menu.addAction(
-            self.style().standardIcon(QStyle.SP_DialogCloseButton),
+            self.style().standardIcon(QStyle.StandardPixmap.SP_DialogCloseButton),
             translations.TR_DELETE_FILE)
 
         # Connect actions
@@ -606,8 +606,7 @@ class TreeProjectsWidget(QTreeView):
         # Allow to edit Qt UI files with the appropiate program
         if lang == 'ui':
             action_edit_ui_file = menu.addAction(translations.TR_EDIT_UI_FILE)
-            self.connect(action_edit_ui_file, SIGNAL("triggered()"),
-                         self._edit_ui_file)
+            action_edit_ui_file.triggered.connect(self._edit_ui_file)
 
         # Menu for files
         for m in self.extra_menus_by_scope['file']:
@@ -680,8 +679,8 @@ class TreeProjectsWidget(QTreeView):
         val = QMessageBox.question(
             self, translations.TR_DELETE_FILE,
             translations.TR_DELETE_FOLLOWING_FILE.format(name),
-            QMessageBox.Yes, QMessageBox.No)
-        if val == QMessageBox.Yes:
+            QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
+        if val == QMessageBox.StandardButton.Yes:
             ninjaide = IDE.get_service("ide")
             current_nfile = ninjaide.get_or_create_nfile(path)
             current_nfile.delete()
@@ -695,8 +694,8 @@ class TreeProjectsWidget(QTreeView):
         val = QMessageBox.question(
             self, translations.TR_REMOVE_FOLDER,
             translations.TR_DELETE_FOLLOWING_FOLDER.format(name),
-            QMessageBox.Yes, QMessageBox.No)
-        if val == QMessageBox.Yes:
+            QMessageBox.StandardButton.Yes, QMessageBox.StandardButton.No)
+        if val == QMessageBox.StandardButton.Yes:
             file_manager.delete_folder(path)
 
     def _rename_file(self):
@@ -732,7 +731,7 @@ class TreeProjectsWidget(QTreeView):
         pathProjects = [p.project for p in projectsColumn.projects]
         add_to_project_dialog = add_to_project.AddToProject(pathProjects, self)
         add_to_project_dialog.setWindowTitle(translations.TR_COPY_FILE_TO)
-        add_to_project_dialog.exec_()
+        add_to_project_dialog.exec()
         if not add_to_project_dialog.path_selected:
             return
         name = QInputDialog.getText(self, translations.TR_COPY_FILE,
@@ -755,7 +754,7 @@ class TreeProjectsWidget(QTreeView):
         path_projects = [p.project for p in projectsColumn.projects]
         add_to_project_dialog = add_to_project.AddToProject(path_projects)
         add_to_project_dialog.setWindowTitle(translations.TR_MOVE_FILE)
-        add_to_project_dialog.exec_()
+        add_to_project_dialog.exec()
         if not add_to_project_dialog.path_selected:
             return
         name = file_manager.get_basename(path)
@@ -780,7 +779,7 @@ class TreeProjectsWidget(QTreeView):
 
     def keyPressEvent(self, event):
         super(TreeProjectsWidget, self).keyPressEvent(event)
-        if event.key() in (Qt.Key_Enter, Qt.Key_Return):
+        if event.key() in (Qt.Key.Key_Enter, Qt.Key.Key_Return):
             self._open_node(self.currentIndex())
 
 

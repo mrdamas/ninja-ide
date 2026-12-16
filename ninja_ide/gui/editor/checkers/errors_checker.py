@@ -18,7 +18,7 @@
 import _ast
 from collections import defaultdict
 
-from PyQt5.QtCore import (
+from PyQt6.QtCore import (
     QThread,
     pyqtSignal,
     QTimer

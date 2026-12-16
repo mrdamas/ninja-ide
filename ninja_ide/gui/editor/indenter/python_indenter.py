@@ -16,6 +16,7 @@
 # along with NINJA-IDE; If not, see <http://www.gnu.org/licenses/>.
 # Based on https://github.com/DSpeckhals/python-indent
 
+from PyQt6.QtGui import QTextCursor
 from ninja_ide.gui.editor.indenter import base
 from ninja_ide.tools.logger import NinjaLogger
 # Logger
@@ -50,7 +51,7 @@ class PythonIndenter(base.BaseIndenter):
             if len(next_char) > 0 and next_char in "}])":
                 cursor.insertBlock()
                 cursor.insertText(current_indent)
-                cursor.movePosition(cursor.Up)
+                cursor.movePosition(QTextCursor.MoveOperation.Up)
                 self._neditor.setTextCursor(cursor)
             else:
                 cursor.insertText(current_indent)

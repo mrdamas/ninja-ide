@@ -17,12 +17,12 @@
 
 import re
 
-from PyQt5.QtGui import QSyntaxHighlighter
-from PyQt5.QtGui import QColor
-from PyQt5.QtGui import QTextCharFormat
-from PyQt5.QtGui import QFont
-from PyQt5.QtGui import QBrush
-from PyQt5.QtGui import QTextFormat
+from PyQt6.QtGui import QSyntaxHighlighter
+from PyQt6.QtGui import QColor
+from PyQt6.QtGui import QTextCharFormat
+from PyQt6.QtGui import QFont
+from PyQt6.QtGui import QBrush
+from PyQt6.QtGui import QTextFormat
 
 from ninja_ide.core import settings
 from ninja_ide import resources
@@ -30,7 +30,7 @@ from ninja_ide.gui.ide import IDE
 
 
 class TextCharFormat(QTextCharFormat):
-    NAME = QTextFormat.UserProperty + 1
+    NAME = QTextFormat.Property.UserProperty + 1
 
 
 class Format(object):
@@ -52,9 +52,9 @@ class Format(object):
             tcf.setForeground(QBrush(color))
         if bold is not None:
             if bold:
-                tcf.setFontWeight(QFont.Bold)
+                tcf.setFontWeight(QFont.Weight.Bold)
             else:
-                tcf.setFontWeight(QFont.Normal)
+                tcf.setFontWeight(QFont.Weight.Normal)
         if italic is not None:
             tcf.setFontItalic(italic)
         tcf.setProperty(TextCharFormat.NAME, name)
