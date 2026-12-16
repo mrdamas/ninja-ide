@@ -84,6 +84,12 @@ class NEditable(QObject):
                 self.__language = "python"
         return self.__language
 
+    def set_language(self, language):
+        """Change the language of this editable and refresh its checkers."""
+        self.__language = language
+        if self.__editor is not None:
+            self.include_checkers(language)
+
     def _about_to_close_file(self, path, force_close):
         modified = False
         if self.__editor:

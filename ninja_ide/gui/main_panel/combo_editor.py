@@ -52,6 +52,39 @@ from ninja_ide.tools import ui_tools
 from ninja_ide.core.file_handling import file_manager
 
 
+class LanguageSetter:
+    """Applies a syntax language to the current editor.
+
+    Backs the "set language" actions of the combo editor: it exposes the list
+    of available languages and applies one to the active editor.
+    """
+
+    def get_list_of_language(self):
+        """Return the sorted list of available language names."""
+        return sorted(settings.SYNTAX.keys())
+
+    def set_language_to_editor(self, language):
+        """Set ``language`` as the language of the current editor.
+
+        ``language`` may be a language name (str) or an index into the list
+        returned by :meth:`get_list_of_language` (int).  Does nothing when
+        there is no current editor to change.
+        """
+        if isinstance(language, int):
+            languages = self.get_list_of_language()
+            if not 0 <= language < len(languages):
+                return
+            language = languages[language]
+        main_container = IDE.get_service("main_container")
+        if main_container is None:
+            return
+        editor = main_container.get_current_editor()
+        if editor is None:
+            return
+        editor.neditable.set_language(language)
+        editor.register_syntax_for(language)
+
+
 class ComboEditor(QWidget):
     # Signals
     closeSplit = pyqtSignal('PyQt_PyObject')
@@ -518,6 +551,7 @@ class ActionBar(QFrame):
         hbox.addWidget(self.btn_close)
 
         # Added for set language
+        self._setter_language = LanguageSetter()
 
     def resizeEvent(self, event):
         super(ActionBar, self).resizeEvent(event)
