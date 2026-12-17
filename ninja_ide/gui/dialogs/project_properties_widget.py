@@ -38,6 +38,7 @@ from PyQt6.QtWidgets import QComboBox
 from PyQt6.QtWidgets import QFileDialog
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtWidgets import QSpinBox
+from PyQt6.QtWidgets import QStyle
 from PyQt6.QtCore import Qt
 
 from ninja_ide import translations
@@ -243,13 +244,13 @@ class ProjectExecution(QWidget):
         self.path = QLineEdit()
         choose_main_file_action = QAction(self)
         choose_main_file_action.setIcon(
-            self.style().standardIcon(self.style().SP_FileIcon))
+            self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
         choose_main_file_action.setToolTip(
             translations.TR_PROJECT_SELECT_MAIN_FILE)
         self.path.addAction(
             choose_main_file_action, QLineEdit.ActionPosition.TrailingPosition)
         clear_main_file_action = self.path.addAction(
-            self.style().standardIcon(self.style().SP_LineEditClearButton),
+            self.style().standardIcon(QStyle.StandardPixmap.SP_LineEditClearButton),
             QLineEdit.ActionPosition.TrailingPosition)
         clear_main_file_action.triggered.connect(self.path.clear)
         self.path.setPlaceholderText(
@@ -261,7 +262,7 @@ class ProjectExecution(QWidget):
         # PYTHONPATH
         self.line_interpreter = QLineEdit()
         choose_interpreter = self.line_interpreter.addAction(
-            self.style().standardIcon(self.style().SP_DirIcon),
+            self.style().standardIcon(QStyle.StandardPixmap.SP_DirIcon),
             QLineEdit.ActionPosition.TrailingPosition)
         self.line_interpreter.setText(self._parent.project.python_exec)
         completer = QCompleter(utils.get_python())
@@ -293,11 +294,11 @@ class ProjectExecution(QWidget):
         choose_pre_exec.setToolTip(
             "Choose Script to execute before run project")
         choose_pre_exec.setIcon(
-            self.style().standardIcon(self.style().SP_FileIcon))
+            self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
         self._line_pre_exec.addAction(
             choose_pre_exec, QLineEdit.ActionPosition.TrailingPosition)
         clear_pre_action = self._line_pre_exec.addAction(
-            self.style().standardIcon(self.style().SP_LineEditClearButton),
+            self.style().standardIcon(QStyle.StandardPixmap.SP_LineEditClearButton),
             QLineEdit.ActionPosition.TrailingPosition)
         clear_pre_action.triggered.connect(self._line_pre_exec.clear)
         self._line_pre_exec.setReadOnly(True)
@@ -312,11 +313,11 @@ class ProjectExecution(QWidget):
         choose_post_exec.setToolTip(
             "Choose script to execute after run project")
         choose_post_exec.setIcon(
-            self.style().standardIcon(self.style().SP_FileIcon))
+            self.style().standardIcon(QStyle.StandardPixmap.SP_FileIcon))
         self._line_post_exec.addAction(
             choose_post_exec, QLineEdit.ActionPosition.TrailingPosition)
         clear_post_action = self._line_post_exec.addAction(
-            self.style().standardIcon(self.style().SP_LineEditClearButton),
+            self.style().standardIcon(QStyle.StandardPixmap.SP_LineEditClearButton),
             QLineEdit.ActionPosition.TrailingPosition)
         clear_post_action.triggered.connect(self._line_post_exec.clear)
         self._line_post_exec.setReadOnly(True)

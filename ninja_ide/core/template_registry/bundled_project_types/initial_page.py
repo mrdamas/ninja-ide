@@ -29,7 +29,8 @@ from PyQt6.QtWidgets import (
     QLabel,
     QGridLayout,
     QLineEdit,
-    QFileDialog
+    QFileDialog,
+    QStyle
 )
 from ninja_ide.core.file_handling import file_manager
 from ninja_ide import translations
@@ -80,7 +81,8 @@ class InitialPage(QWizardPage):
         self.registerField("path", self._line_location)
         choose_dir_act = self._line_location.addAction(
             self.style().standardIcon(
-                self.style().SP_DirIcon), QLineEdit.ActionPosition.TrailingPosition)
+                QStyle.StandardPixmap.SP_DirIcon),
+            QLineEdit.ActionPosition.TrailingPosition)
         fields_box.addWidget(self._line_location, 1, 1)
         # Project description
         fields_box.addWidget(QLabel(translations.TR_PROJECT_DESCRIPTION), 2, 0)
