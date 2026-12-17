@@ -22,6 +22,7 @@
 - [What is NINJA-IDE?](#what-is-ninja-ide)
 - [Features](#features)
 - [Themes](#themes)
+- [AI control (MCP)](#ai-control-mcp)
 - [Getting NINJA-IDE](#getting-ninja-ide)
   - [For users: release packages](#for-users-release-packages)
   - [For developers: run from source](#for-developers-run-from-source)
@@ -79,6 +80,14 @@ the light *Papel*.
 | Ninja Rojo (default) | Kitty Eldritch |
 | --- | --- |
 | ![Ninja Rojo theme](docs/img/ninja-ide-main.png) | ![Kitty Eldritch theme](docs/img/ninja-ide-theme-kitty.png) |
+
+## AI control (MCP)
+
+NINJA-IDE ships an **MCP connector** so an AI assistant can drive the IDE:
+create projects, open files and **type code into the editor live on screen**,
+save and run. Start the IDE with `NINJA_MCP=1` and point any MCP client at the
+stdio server `ninja-ide-mcp`. Full guide (tools, security, troubleshooting):
+[docs/MCP.md](docs/MCP.md).
 
 ## Getting NINJA-IDE
 

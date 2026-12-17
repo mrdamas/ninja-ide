@@ -83,6 +83,11 @@ def run_ninja():
     # Start the UI
     gui.start_ide(app, filenames, projects_path, extra_plugins, linenos)
 
+    # Puente MCP (control del IDE por IA): solo con NINJA_MCP activo.
+    # Ver docs/MCP.md
+    from ninja_ide.core import mcp_bridge
+    mcp_bridge.maybe_start()
+
     exit_code = app.exec()
     # Destruir widgets e hilos con la aplicacion aun viva: si quedan vivos,
     # PyQt6 los destruye en Py_FinalizeEx en orden arbitrario y ahi la
@@ -96,6 +101,10 @@ def _shutdown(app):
     """Apaga hilos y widgets de forma determinista antes de salir."""
     from PyQt6.QtCore import QUrl
     from PyQt6.QtQuickWidgets import QQuickWidget
+
+    # 0. El puente MCP (si está activo) antes que nada.
+    from ninja_ide.core import mcp_bridge
+    mcp_bridge.shutdown()
 
     # 1. El escaneo de interpretes corre en un QThread; debe terminar
     #    antes de destruir cualquier cosa.
