@@ -160,6 +160,20 @@ def load_editor_schemes():
         name = structure['name']
         skins[name] = structure
 
+    # Schemes del usuario (EditorSchemeDesigner los guarda como .color):
+    # también se aceptan .json sueltos. El usuario gana si el nombre choca.
+    if os.path.isdir(resources.EDITOR_SKINS):
+        for fname in sorted(os.listdir(resources.EDITOR_SKINS)):
+            if not fname.endswith(('.color', '.json')):
+                continue
+            file_name = os.path.join(resources.EDITOR_SKINS, fname)
+            try:
+                structure = read_json(file_name)
+                name = structure['name']
+            except (ValueError, KeyError, OSError):
+                continue
+            skins[name] = structure
+
     return skins
 
 

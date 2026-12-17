@@ -1,2 +1,5 @@
+[console_scripts]
+ninja-ide-mcp = ninja_ide_mcp.server:main
+
 [gui_scripts]
 ninja-ide = ninja_ide:setup_and_run

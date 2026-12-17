@@ -200,6 +200,8 @@ class IDE(QMainWindow):
             # These two are the same service, I think that's ok
             menu_bar.load_menu(self)
             menu_bar.load_toolbar(self)
+        # Submenú Theme (Extensions) con los temas vivos (base + usuario)
+        self.refresh_theme_menu()
 
         # Start server if needed
         self.s_listener = None
@@ -756,10 +758,9 @@ class IDE(QMainWindow):
         return pm
 
     def _build_top_bar(self):
-        """Theme selector + ninja pill INSIDE the existing menu bar row
-        (corner widget) — the mockup keeps one single top row."""
-        from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QLabel, QComboBox,
-                                     QPushButton)
+        """Theme selector lives in Extensions (menu); here only the ninja
+        pill (ADR-006) inside the menu bar row (corner widget)."""
+        from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QPushButton)
         from PyQt6.QtGui import QIcon
         from PyQt6.QtCore import QTimer, Qt
         corner = QWidget()
@@ -767,15 +768,6 @@ class IDE(QMainWindow):
         hlay = QHBoxLayout(corner)
         hlay.setContentsMargins(6, 3, 10, 3)
         hlay.setSpacing(9)
-        lbl = QLabel("TEMA")
-        lbl.setObjectName('topCornerLabel')
-        hlay.addWidget(lbl)
-        self._theme_combo = QComboBox()
-        self._theme_combo.setObjectName("themeCombo")
-        self._theme_combo.addItems(["Ninja Rojo", "Kitty Eldritch", "Papel"])
-        self._theme_combo.setCurrentText("Ninja Rojo")
-        self._theme_combo.currentTextChanged.connect(self._set_theme)
-        hlay.addWidget(self._theme_combo)
         self._ai_pill = QPushButton("  Pregúntale al ninja")
         self._ai_pill.setObjectName("aiPill")
         self._ai_pill.setIcon(QIcon(self._shuriken_pixmap()))
@@ -1082,16 +1074,12 @@ class IDE(QMainWindow):
 
     def _set_theme(self, name):
         """Apply UI + editor theme live and remember the choice."""
-        from PyQt6.QtCore import QSettings
+        from PyQt6.QtCore import QSettings, QTimer
         from PyQt6.QtWidgets import QApplication
         from ninja_ide import ninja_style
         from ninja_ide import resources as _res
         from ninja_ide.tools import json_manager
         QSettings().setValue('preferences/interface/theme', name)
-        if hasattr(self, '_theme_combo') and self._theme_combo.currentText() != name:
-            self._theme_combo.blockSignals(True)
-            self._theme_combo.setCurrentText(name)
-            self._theme_combo.blockSignals(False)
         app = QApplication.instance()
         app.setStyle(ninja_style.NinjaStyle(_res.load_theme(name)))
         app.setPalette(app.style().standardPalette())
@@ -1102,6 +1090,9 @@ class IDE(QMainWindow):
         bar = self.statusBar()
         if bar is not None:
             bar.showMessage(translations.TR_THEME_MENU + ": " + name, 5000)
+        # Refrescar el submenú fuera del turno del QAction que lo disparó
+        # (clear() borraría la acción emisora en pleno callback)
+        QTimer.singleShot(0, self.refresh_theme_menu)
 
     def set_theme_ninja_red(self):
         self._set_theme("Ninja Rojo")
@@ -1111,6 +1102,60 @@ class IDE(QMainWindow):
 
     def set_theme_papel(self):
         self._set_theme("Papel")
+
+    # --- Menú Extensions (estructura original restaurada) ---
+
+    def apply_theme(self, name):
+        """Aplica un tema por nombre (camino único de temas)."""
+        self._set_theme(name)
+
+    def refresh_theme_menu(self):
+        """Reconstruye el submenú Theme de Extensions con los temas vivos
+        (empaquetados + los del usuario) y el tema actual marcado."""
+        menu_bar = IDE.get_service('menu_bar')
+        submenu = getattr(menu_bar, '_submenu', None) or {}
+        menu = submenu.get((translations.TR_MENU_EXTENSIONS,
+                            translations.TR_THEME_MENU))
+        if menu is None:
+            return
+        menu.clear()
+        from PyQt6.QtCore import QSettings
+        from ninja_ide.gui.dialogs.extensions_manager import theme_names
+        current = QSettings().value(
+            'preferences/interface/theme', 'Ninja Rojo', type=str)
+        for name in theme_names():
+            action = menu.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(name == current)
+            action.triggered.connect(
+                lambda _checked=False, n=name: self._set_theme(n))
+        menu.addSeparator()
+        create = menu.addAction(translations.TR_CREATE_THEME)
+        create.triggered.connect(self.show_theme_editor)
+
+    def show_theme_editor(self):
+        """Create Theme…: tu propio tema .ninjatheme (Extensions > Theme)."""
+        from ninja_ide.gui.dialogs.extensions_manager import ThemeCreatorDialog
+        dialog = ThemeCreatorDialog(self)
+        dialog.exec()
+
+    def show_schemes(self):
+        """Editor Schemes: scheme de colores del editor (+ crear el tuyo)."""
+        from ninja_ide.gui.dialogs.extensions_manager import SchemesDialog
+        dialog = SchemesDialog(self)
+        dialog.exec()
+
+    def show_plugins_store(self):
+        """Plugins Store: lo instalado en la carpeta de plugins."""
+        from ninja_ide.gui.dialogs.extensions_manager import PluginsDialog
+        dialog = PluginsDialog(self)
+        dialog.exec()
+
+    def show_languages(self):
+        """Language Manager: lenguajes del editor (base + usuario)."""
+        from ninja_ide.gui.dialogs.extensions_manager import LanguagesDialog
+        dialog = LanguagesDialog(self)
+        dialog.exec()
 
     def show_about_qt(self):
         """Show About Qt Dialog."""
