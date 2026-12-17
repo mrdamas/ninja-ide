@@ -119,6 +119,20 @@ def test_ide_executor_rechaza_metodo_desconocido():
         raise AssertionError("debió rechazar el método desconocido")
 
 
+def test_resolve_port_distingue_flag_de_puerto():
+    # NINJA_MCP=1 significa "activo", NO el puerto 1 (privilegiado)
+    assert mcp_bridge._resolve_port("1") == mcp_bridge.DEFAULT_PORT
+    assert mcp_bridge._resolve_port("on") == mcp_bridge.DEFAULT_PORT
+    assert mcp_bridge._resolve_port("18901") == 18901
+    for bad in ("0", "80", "puerto", "99999x"):
+        try:
+            mcp_bridge._resolve_port(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("debió rechazar %r" % bad)
+
+
 def test_varias_peticiones_en_la_misma_conexion(tmp_path):
     server, _dispatcher = _start_server(tmp_path)
     try:

@@ -57,17 +57,34 @@ CALL_TIMEOUT = 60.0
 _server_instance = None
 
 
+def _resolve_port(flag):
+    """Interpreta NINJA_MCP: '1'/'on' = puerto por defecto; número = puerto."""
+    if flag in ("1", "on", "true", "yes"):
+        return DEFAULT_PORT
+    if flag.isdigit() and int(flag) >= 1024:
+        return int(flag)
+    raise ValueError(
+        "NINJA_MCP inválido: %r (usa 1/on o un puerto >= 1024)" % flag)
+
+
 def maybe_start():
-    """Arranca el puente solo si NINJA_MCP está activo. Devuelve el servidor."""
+    """Arranca el puente solo si NINJA_MCP está activo. Devuelve el servidor.
+
+    Un fallo del puente jamás tumba el IDE: se avisa y se sigue sin él.
+    """
     global _server_instance
     flag = os.environ.get("NINJA_MCP", "").strip().lower()
     if flag in ("", "0", "off", "false", "no"):
         return None
-    port = int(flag) if flag.isdigit() else DEFAULT_PORT
-    token = os.environ.get("NINJA_MCP_TOKEN") or secrets.token_hex(16)
-    dispatcher = Dispatcher(IdeExecutor())
-    server = BridgeServer(dispatcher, port=port, token=token)
-    server.start()
+    try:
+        port = _resolve_port(flag)
+        token = os.environ.get("NINJA_MCP_TOKEN") or secrets.token_hex(16)
+        dispatcher = Dispatcher(IdeExecutor())
+        server = BridgeServer(dispatcher, port=port, token=token)
+        server.start()
+    except Exception as exc:  # noqa: BLE001 - el IDE sigue sin puente
+        print("[NINJA-MCP] puente NO iniciado: %s" % exc)
+        return None
     _server_instance = server
     return server
 

@@ -32,7 +32,9 @@ Al arrancar imprime una línea como:
 [NINJA-MCP] puente escuchando en 127.0.0.1:8901 (token: /home/tu-usuario/.ninja_ide/mcp_token)
 ```
 
-* `NINJA_MCP=1` usa el puerto por defecto **8901**; `NINJA_MCP=<número>` fija otro.
+* `NINJA_MCP=1` (o `NINJA_MCP=on`) usa el puerto por defecto **8901**;
+  `NINJA_MCP=<número>` fija otro puerto (≥ 1024). Ojo: `1` significa
+  «activo», **no** el puerto 1.
 * `NINJA_MCP_TOKEN=<token>` fija el token; si no, se genera uno aleatorio por
   arranque y se guarda en `~/.ninja_ide/mcp_token` (permisos 600).
 
