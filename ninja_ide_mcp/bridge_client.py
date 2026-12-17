@@ -26,8 +26,9 @@ class BridgeClient:
         env_port = os.environ.get("NINJA_MCP_PORT", "")
         self.port = int(port or (env_port if env_port.isdigit()
                                  else DEFAULT_PORT))
-        self.token = token or os.environ.get("NINJA_MCP_TOKEN") or \
-            self._read_token_file()
+        # Token fijo solo si viene explícito; si no, se releé por llamada
+        # (el IDE puede regenerar el archivo al reiniciar).
+        self.token = token or os.environ.get("NINJA_MCP_TOKEN") or ""
         self.timeout = timeout
         self._next_id = 0
 
@@ -41,7 +42,8 @@ class BridgeClient:
 
     def call(self, method, params=None):
         self._next_id += 1
-        request = {"id": self._next_id, "token": self.token,
+        token = self.token or self._read_token_file()
+        request = {"id": self._next_id, "token": token,
                    "method": method, "params": params or {}}
         with socket.create_connection((self.host, self.port),
                                       timeout=self.timeout) as sock:

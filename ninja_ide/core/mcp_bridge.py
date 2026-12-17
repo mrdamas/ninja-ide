@@ -57,6 +57,14 @@ CALL_TIMEOUT = 60.0
 _server_instance = None
 
 
+def _read_token_file():
+    try:
+        with open(TOKEN_PATH, encoding="utf-8") as handle:
+            return handle.read().strip()
+    except OSError:
+        return ""
+
+
 def _resolve_port(flag):
     """Interpreta NINJA_MCP: '1'/'on' = puerto por defecto; número = puerto."""
     if flag in ("1", "on", "true", "yes"):
@@ -78,7 +86,9 @@ def maybe_start():
         return None
     try:
         port = _resolve_port(flag)
-        token = os.environ.get("NINJA_MCP_TOKEN") or secrets.token_hex(16)
+        token = (os.environ.get("NINJA_MCP_TOKEN")
+                 or _read_token_file()
+                 or secrets.token_hex(16))
         dispatcher = Dispatcher(IdeExecutor())
         server = BridgeServer(dispatcher, port=port, token=token)
         server.start()

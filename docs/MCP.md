@@ -35,8 +35,10 @@ Al arrancar imprime una línea como:
 * `NINJA_MCP=1` (o `NINJA_MCP=on`) usa el puerto por defecto **8901**;
   `NINJA_MCP=<número>` fija otro puerto (≥ 1024). Ojo: `1` significa
   «activo», **no** el puerto 1.
-* `NINJA_MCP_TOKEN=<token>` fija el token; si no, se genera uno aleatorio por
-  arranque y se guarda en `~/.ninja_ide/mcp_token` (permisos 600).
+* `NINJA_MCP_TOKEN=<token>` fija el token; si no, se usa el de
+  `~/.ninja_ide/mcp_token` (permisos 600) o se genera uno nuevo si no existe.
+  El token es **estable entre arranques del IDE**: el servidor MCP lo relée en
+  cada llamada, así que reiniciar el IDE no rompe la conexión.
 
 ## 2. Conectar una IA (cliente MCP stdio)
 
