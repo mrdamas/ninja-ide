@@ -75,3 +75,101 @@ def test_load_editor_schemes_ignora_basura(tmp_path, monkeypatch):
         handle.write("{esto no es json")
     schemes = json_manager.load_editor_schemes()
     assert "roto" not in schemes
+
+
+def _methods_of(path, class_name):
+    """Nombres de def de una clase (y de sus bases definidas en el archivo).
+
+    Por AST a propósito: importar central_widget y compañía INSTANCIA el
+    singleton del IDE (central = CentralWidget() a nivel de módulo) y sin
+    servicios vivos revienta. El código se lee, no se importa.
+    """
+    import ast
+    with open(path, encoding="utf-8") as handle:
+        tree = ast.parse(handle.read())
+    classes = {node.name: node for node in tree.body
+               if isinstance(node, ast.ClassDef)}
+    wanted = [class_name]
+    methods = set()
+    seen = set()
+    while wanted:
+        name = wanted.pop()
+        if name in seen or name not in classes:
+            continue
+        seen.add(name)
+        node = classes[name]
+        methods |= {item.name for item in node.body
+                    if isinstance(item, ast.FunctionDef)}
+        for base in node.bases:
+            if isinstance(base, ast.Name):
+                wanted.append(base.id)
+    return methods
+
+
+def test_ninguna_accion_del_menu_es_muda():
+    """Regresión del menú: todo 'connect' de actions.py existe en su objeto.
+
+    El síntoma de Dámaso era exactamente esto: ítems que no hacían nada
+    porque el método destino nunca existió. Cada grupo de acciones se
+    instala sobre un objeto distinto (ui_tools.install_shortcuts), así que
+    aquí se comprueba contra el objeto correcto.
+    """
+    import os as _os
+    from ninja_ide.gui import actions
+    from ninja_ide.gui.ide import IDE
+    from ninja_ide.gui.explorer import actions as explorer_actions
+    from ninja_ide.gui.main_panel import actions as main_panel_actions
+    from ninja_ide.gui.tools_dock import actions as tools_dock_actions
+
+    root = _os.path.dirname(_os.path.dirname(_os.path.dirname(
+        _os.path.abspath(__file__))))
+    # módulo de acciones, grupo, archivo/clase donde se instala
+    # (según ui_tools.install_shortcuts de cada módulo)
+    group_targets = (
+        (actions, "ACTIONS_GENERAL", None, None, (IDE,)),
+        (actions, "ACTIONS_CENTRAL", "central_widget.py", "CentralWidget", ()),
+        (actions, "ACTIONS_STATUS", "status_bar.py", "_StatusBar", ()),
+        (explorer_actions, "PROJECTS_TREE_ACTIONS",
+         "explorer/tabs/tree_projects_widget.py", "ProjectTreeColumn", ()),
+        (main_panel_actions, "ACTIONS",
+         "main_panel/main_container.py", "_MainContainer", ()),
+        (tools_dock_actions, "ACTIONS",
+         "tools_dock/tools_dock.py", "_ToolsDock", ()),
+    )
+    checked = 0
+    for module, group_name, rel_path, class_name, live_classes in (
+            group_targets):
+        group = getattr(module, group_name)
+        for entry in group:
+            connect = entry.get("connect")
+            if not connect:
+                continue
+            found = any(callable(getattr(cls, connect, None))
+                        for cls in live_classes)
+            if not found and rel_path:
+                path = _os.path.join(root, "ninja_ide", "gui", rel_path)
+                found = connect in _methods_of(path, class_name)
+            assert found, (
+                "la acción %r apunta a %r (%s) y ese método no existe en %s"
+                % (entry.get("action", {}).get("text"), connect, group_name,
+                   class_name or "IDE"))
+            checked += 1
+    assert checked >= 10
+
+
+def test_temas_viven_en_extensions_no_en_la_barra():
+    """La estructura del menú: temas y schemes bajo Extensions (ADR de
+    Dámaso: nada de selectores de tema en la barra superior)."""
+    from ninja_ide.gui import actions
+    from ninja_ide import translations
+
+    theme_entries = [
+        entry for entry in actions.ACTIONS_GENERAL
+        if entry.get("action", {}).get("section", (None,))[0] ==
+        translations.TR_MENU_EXTENSIONS
+    ]
+    assert theme_entries, "Extensions debe tener entradas"
+    # los tres temas base cuelgan del submenú Theme
+    submenus = {entry["action"].get("section", (None, None))[1]
+                for entry in theme_entries}
+    assert translations.TR_THEME_MENU in submenus
