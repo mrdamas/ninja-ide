@@ -793,12 +793,26 @@ class IDE(QMainWindow):
         self._ai_pill.setIcon(QIcon(self._shuriken_pixmap(self._shuriken_angle)))
 
     def _ask_the_ninja(self):
-        """Pill click: spin the shuriken while 'thinking' (panel IA = Fase 3)."""
+        """Pill/logo click: abre (o cierra) el panel «Pregúntale al ninja».
+
+        Antes solo giraba el shuriken: con la X del dock no había forma de
+        volver a traer el panel. Ahora la píldora con el logo es la puerta.
+        """
         from PyQt6.QtCore import QTimer
         self._shuriken_timer.start()
         bar = self.statusBar()
-        if bar is not None:
-            bar.showMessage("» ninja pensando…", 2400)
+        panel = getattr(self, "_ai_panel", None)
+        if panel is not None and panel.isVisible():
+            panel.hide()
+            if bar is not None:
+                bar.showMessage(
+                    "» ninja guardado — clic en el logo para traerlo", 2400)
+        else:
+            if panel is not None:
+                panel.show()
+                panel.raise_()
+            if bar is not None:
+                bar.showMessage("» ninja pensando…", 2400)
         QTimer.singleShot(2400, self._shuriken_timer.stop)
 
     # --- Chrome variante 4 (ADR-006): barra de actividad + panel IA ---
@@ -994,6 +1008,9 @@ class IDE(QMainWindow):
         dock.setWidget(scroll)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self._ai_panel = dock
+        # Cerrado al arranque (decisión de Dámaso): se trae con la píldora
+        # "Pregúntale al ninja" (el logo de la barra superior).
+        dock.hide()
 
     # --- Temas (ADR-006: selector de temas) ---
 
