@@ -1,2 +1,4 @@
-pyqt5>=5.15
+pyqt6>=6.6
 jedi>=0.19
+pyflakes>=3.0
+pycodestyle>=2.11

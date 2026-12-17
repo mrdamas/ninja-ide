@@ -1,6 +1,7 @@
 # ninja_ide specific
 ninja_ide/addins/plugins/*
 NINJA_IDE.egg-info/*
+ninja_ide.egg-info/*
 build/*
 dist/*
 .venv/
