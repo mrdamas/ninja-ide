@@ -12,6 +12,8 @@ requires-python = ">=3.10"
 dependencies = [
     "pyqt6>=6.6",
     "jedi>=0.19",
+    "pyflakes>=3.0",
+    "pycodestyle>=2.11",
 ]
 
 [project.urls]
@@ -29,9 +31,13 @@ ninja_ide = [
     "**/*.qml",
     "**/*.json",
     "**/*.png",
+    "**/*.jpg",
     "**/*.svg",
     "**/*.ttf",
     "**/*.otf",
     "**/*.qrc",
     "**/*.ts",
+    "**/*.ninjatheme",
+    "**/*.qss",
+    "**/*.color",
 ]
