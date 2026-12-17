@@ -257,15 +257,22 @@ class IdeExecutor:
 
     def cmd_run_file(self, params):
         path = os.path.abspath(os.path.expanduser(params.get("path") or ""))
-        if not path:
-            editor = self._current_editor()
-            path = editor.neditable.file_path
-        if not path or not os.path.exists(path):
-            raise FileNotFoundError(path or "(sin archivo)")
+        if path and not os.path.exists(path):
+            raise FileNotFoundError(path)
         from ninja_ide.gui.ide import IDE
         main_container = IDE.get_service("main_container")
-        main_container.run_file(path)
-        return {"running": path}
+        if path:
+            editor = main_container.get_current_editor()
+            current = editor.neditable.file_path if editor else None
+            if current != path:
+                main_container.open_file(path)
+        # La misma puerta del botón Play verde: tools_dock -> run_widget.
+        # (main_container.runFile es una señal sin oyentes: no ejecuta nada.)
+        tools_dock = IDE.get_service("tools_dock")
+        if tools_dock is None:
+            raise RuntimeError("el dock de herramientas no está disponible")
+        tools_dock.execute_file()
+        return {"running": path or "editor activo"}
 
     # ── utilidades ────────────────────────────────────────────────────────
 
