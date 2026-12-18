@@ -94,6 +94,7 @@ ninja_ide/gui/toolbar.py
 ninja_ide/gui/dialogs/__init__.py
 ninja_ide/gui/dialogs/about_ninja.py
 ninja_ide/gui/dialogs/add_to_project.py
+ninja_ide/gui/dialogs/extensions_manager.py
 ninja_ide/gui/dialogs/from_import_dialog.py
 ninja_ide/gui/dialogs/new_project_manager.py
 ninja_ide/gui/dialogs/project_properties_widget.py
