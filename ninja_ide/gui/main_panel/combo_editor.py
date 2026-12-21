@@ -85,6 +85,20 @@ class LanguageSetter:
         editor.register_syntax_for(language)
 
 
+def _external_change_action(is_modified, reload_mode):
+    """Decide qué hacer ante una modificación externa del archivo.
+
+    Devuelve ``'reload'``, ``'ask'`` o ``'ignore'`` según la preferencia
+    General → «On external modification» (0 = ask, 1 = reload, 2 = ignore).
+    Nunca se recarga en automático encima de cambios sin guardar.
+    """
+    if reload_mode == 1 and not is_modified:
+        return "reload"
+    if reload_mode == 2:
+        return "ignore"
+    return "ask"
+
+
 class ComboEditor(QWidget):
     # Signals
     closeSplit = pyqtSignal('PyQt_PyObject')
@@ -304,9 +318,24 @@ class ComboEditor(QWidget):
 
     @pyqtSlot("PyQt_PyObject")
     def _recovery(self, neditable):
-        print("lalalal")
+        logger.debug("Recuperando archivo del swap: %s",
+                     neditable.display_name)
 
     def _file_has_been_modified(self, neditable):
+        """Un archivo abierto cambió en disco (modificado desde fuera).
+
+        Respeta la preferencia General → «On external modification»:
+        0 = preguntar, 1 = recargar, 2 = ignorar. Nunca se recarga en
+        automático encima de cambios sin guardar del editor.
+        """
+        action = _external_change_action(
+            neditable.editor.is_modified, settings.RELOAD_FILE)
+        if action == "reload":
+            neditable.reload_file()
+            return
+        if action == "ignore":
+            return
+
         index = self.bar.combo_files.findData(neditable)
         self.stacked.setCurrentIndex(index)
         self.bar.combo_files.setCurrentIndex(index)

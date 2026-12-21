@@ -23,6 +23,9 @@ Source = "https://github.com/mrdamas/ninja-ide"
 [project.gui-scripts]
 ninja-ide = "ninja_ide:setup_and_run"
 
+[project.scripts]
+ninja-ide-mcp = "ninja_ide_mcp.server:main"
+
 [tool.setuptools.packages.find]
 include = ["ninja_ide*"]
 

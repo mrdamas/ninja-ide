@@ -17,6 +17,7 @@
 
 from collections.abc import Callable
 
+from PyQt6.QtWidgets import QDialog
 from PyQt6.QtWidgets import QMainWindow
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtWidgets import QToolTip
@@ -45,6 +46,7 @@ from ninja_ide.gui.editor import neditable
 from ninja_ide.gui.explorer import nproject
 from ninja_ide.gui.dialogs import about_ninja
 from ninja_ide.gui.dialogs import session_manager
+from ninja_ide.gui.dialogs import unsaved_files
 from ninja_ide.gui.dialogs.preferences import preferences
 from ninja_ide.tools import ui_tools
 
@@ -103,6 +105,9 @@ class IDE(QMainWindow):
         self.interpreter = interpreter_service.InterpreterService()
         # Sessions handler
         self._session_manager = session_manager.SessionsManager(self)
+        # Cargar las sesiones nombradas guardadas: sin esto el diálogo
+        # arrancaba vacío aunque hubiera sesiones persistidas en disco.
+        self._session_manager.install()
         IDE.register_service("session_manager", self._session_manager)
         self._session = None
         # Opacity
@@ -200,6 +205,8 @@ class IDE(QMainWindow):
             # These two are the same service, I think that's ok
             menu_bar.load_menu(self)
             menu_bar.load_toolbar(self)
+        # Submenú Theme (Extensions) con los temas vivos (base + usuario)
+        self.refresh_theme_menu()
 
         # Start server if needed
         self.s_listener = None
@@ -606,7 +613,11 @@ class IDE(QMainWindow):
         # Remove swap files
         #         # A new file does not have a swap file
 
-        if data_settings.value("ide/loadFiles", True):
+        # Misma clave que escribe la página General de Preferencias
+        # (ide/loadFiles en ninja_settings): antes se leía de data_settings,
+        # donde nada escribe, y el toggle de «cargar última sesión» no tenía
+        # efecto alguno.
+        if IDE.ninja_settings().value("ide/loadFiles", True, type=bool):
             # Get opened projects
             projects_obj = self.filesystem.get_projects()
             projects = [projects_obj[project].path for project in projects_obj]
@@ -686,7 +697,7 @@ class IDE(QMainWindow):
             self.move(qsettings.value("window/pos", QPointF(100, 100)))
 
     def _get_unsaved_files(self):
-        """Return an array with the path of the unsaved files."""
+        """Return a list with the nfiles modified but not saved yet."""
         unsaved = []
         files = self.opened_files
         for f in files:
@@ -703,7 +714,43 @@ class IDE(QMainWindow):
             editable.save_content()
 
     def closeEvent(self, event):
-        """Saves some global settings before closing."""
+        """Pregunta por los archivos sin guardar antes de cerrar.
+
+        El original tenía este diálogo definido pero desconectado: cerrar
+        el IDE descartaba los cambios en silencio. Si el usuario cancela
+        la salida se ignora el evento y el IDE sigue abierto.
+        """
+        unsaved = self._get_unsaved_files()
+        if unsaved:
+            dialog = unsaved_files.UnsavedFilesDialog(
+                [(nfile.display_name, nfile) for nfile in unsaved], self)
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                event.ignore()
+                return
+            if not dialog.discard_all:
+                try:
+                    self._save_unsaved_files(dialog.files_to_save())
+                except Exception as reason:
+                    logger.error("No se pudieron guardar los archivos al "
+                                 "salir: %s", reason)
+                    QMessageBox.warning(
+                        self,
+                        translations.TR_SAVE_FILE_ERROR_TITLE,
+                        translations.TR_SAVE_FILE_ERROR_BODY)
+                    event.ignore()
+                    return
+        elif settings.CONFIRM_EXIT:
+            # Preferencias General → «Confirm Exit»: sin cambios pendientes
+            # se pregunta antes de salir (con cambios, el diálogo anterior
+            # ya pide confirmación).
+            answer = QMessageBox.question(
+                self, translations.TR_EXIT, translations.TR_QUIT_CONFIRM,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes)
+            if answer != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
+        # Saves some global settings before closing.
         self.save_settings()
         self.goingDown.emit()
         # close python documentation server (if running)
@@ -756,10 +803,9 @@ class IDE(QMainWindow):
         return pm
 
     def _build_top_bar(self):
-        """Theme selector + ninja pill INSIDE the existing menu bar row
-        (corner widget) — the mockup keeps one single top row."""
-        from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QLabel, QComboBox,
-                                     QPushButton)
+        """Theme selector lives in Extensions (menu); here only the ninja
+        pill (ADR-006) inside the menu bar row (corner widget)."""
+        from PyQt6.QtWidgets import (QWidget, QHBoxLayout, QPushButton)
         from PyQt6.QtGui import QIcon
         from PyQt6.QtCore import QTimer, Qt
         corner = QWidget()
@@ -767,15 +813,6 @@ class IDE(QMainWindow):
         hlay = QHBoxLayout(corner)
         hlay.setContentsMargins(6, 3, 10, 3)
         hlay.setSpacing(9)
-        lbl = QLabel("TEMA")
-        lbl.setObjectName('topCornerLabel')
-        hlay.addWidget(lbl)
-        self._theme_combo = QComboBox()
-        self._theme_combo.setObjectName("themeCombo")
-        self._theme_combo.addItems(["Ninja Rojo", "Kitty Eldritch", "Papel"])
-        self._theme_combo.setCurrentText("Ninja Rojo")
-        self._theme_combo.currentTextChanged.connect(self._set_theme)
-        hlay.addWidget(self._theme_combo)
         self._ai_pill = QPushButton("  Pregúntale al ninja")
         self._ai_pill.setObjectName("aiPill")
         self._ai_pill.setIcon(QIcon(self._shuriken_pixmap()))
@@ -793,12 +830,26 @@ class IDE(QMainWindow):
         self._ai_pill.setIcon(QIcon(self._shuriken_pixmap(self._shuriken_angle)))
 
     def _ask_the_ninja(self):
-        """Pill click: spin the shuriken while 'thinking' (panel IA = Fase 3)."""
+        """Pill/logo click: abre (o cierra) el panel «Pregúntale al ninja».
+
+        Antes solo giraba el shuriken: con la X del dock no había forma de
+        volver a traer el panel. Ahora la píldora con el logo es la puerta.
+        """
         from PyQt6.QtCore import QTimer
         self._shuriken_timer.start()
         bar = self.statusBar()
-        if bar is not None:
-            bar.showMessage("» ninja pensando…", 2400)
+        panel = getattr(self, "_ai_panel", None)
+        if panel is not None and panel.isVisible():
+            panel.hide()
+            if bar is not None:
+                bar.showMessage(
+                    "» ninja guardado — clic en el logo para traerlo", 2400)
+        else:
+            if panel is not None:
+                panel.show()
+                panel.raise_()
+            if bar is not None:
+                bar.showMessage("» ninja pensando…", 2400)
         QTimer.singleShot(2400, self._shuriken_timer.stop)
 
     # --- Chrome variante 4 (ADR-006): barra de actividad + panel IA ---
@@ -994,6 +1045,9 @@ class IDE(QMainWindow):
         dock.setWidget(scroll)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self._ai_panel = dock
+        # Cerrado al arranque (decisión de Dámaso): se trae con la píldora
+        # "Pregúntale al ninja" (el logo de la barra superior).
+        dock.hide()
 
     # --- Temas (ADR-006: selector de temas) ---
 
@@ -1065,16 +1119,12 @@ class IDE(QMainWindow):
 
     def _set_theme(self, name):
         """Apply UI + editor theme live and remember the choice."""
-        from PyQt6.QtCore import QSettings
+        from PyQt6.QtCore import QSettings, QTimer
         from PyQt6.QtWidgets import QApplication
         from ninja_ide import ninja_style
         from ninja_ide import resources as _res
         from ninja_ide.tools import json_manager
         QSettings().setValue('preferences/interface/theme', name)
-        if hasattr(self, '_theme_combo') and self._theme_combo.currentText() != name:
-            self._theme_combo.blockSignals(True)
-            self._theme_combo.setCurrentText(name)
-            self._theme_combo.blockSignals(False)
         app = QApplication.instance()
         app.setStyle(ninja_style.NinjaStyle(_res.load_theme(name)))
         app.setPalette(app.style().standardPalette())
@@ -1085,6 +1135,9 @@ class IDE(QMainWindow):
         bar = self.statusBar()
         if bar is not None:
             bar.showMessage(translations.TR_THEME_MENU + ": " + name, 5000)
+        # Refrescar el submenú fuera del turno del QAction que lo disparó
+        # (clear() borraría la acción emisora en pleno callback)
+        QTimer.singleShot(0, self.refresh_theme_menu)
 
     def set_theme_ninja_red(self):
         self._set_theme("Ninja Rojo")
@@ -1094,6 +1147,60 @@ class IDE(QMainWindow):
 
     def set_theme_papel(self):
         self._set_theme("Papel")
+
+    # --- Menú Extensions (estructura original restaurada) ---
+
+    def apply_theme(self, name):
+        """Aplica un tema por nombre (camino único de temas)."""
+        self._set_theme(name)
+
+    def refresh_theme_menu(self):
+        """Reconstruye el submenú Theme de Extensions con los temas vivos
+        (empaquetados + los del usuario) y el tema actual marcado."""
+        menu_bar = IDE.get_service('menu_bar')
+        submenu = getattr(menu_bar, '_submenu', None) or {}
+        menu = submenu.get((translations.TR_MENU_EXTENSIONS,
+                            translations.TR_THEME_MENU))
+        if menu is None:
+            return
+        menu.clear()
+        from PyQt6.QtCore import QSettings
+        from ninja_ide.gui.dialogs.extensions_manager import theme_names
+        current = QSettings().value(
+            'preferences/interface/theme', 'Ninja Rojo', type=str)
+        for name in theme_names():
+            action = menu.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(name == current)
+            action.triggered.connect(
+                lambda _checked=False, n=name: self._set_theme(n))
+        menu.addSeparator()
+        create = menu.addAction(translations.TR_CREATE_THEME)
+        create.triggered.connect(self.show_theme_editor)
+
+    def show_theme_editor(self):
+        """Create Theme…: tu propio tema .ninjatheme (Extensions > Theme)."""
+        from ninja_ide.gui.dialogs.extensions_manager import ThemeCreatorDialog
+        dialog = ThemeCreatorDialog(self)
+        dialog.exec()
+
+    def show_schemes(self):
+        """Editor Schemes: scheme de colores del editor (+ crear el tuyo)."""
+        from ninja_ide.gui.dialogs.extensions_manager import SchemesDialog
+        dialog = SchemesDialog(self)
+        dialog.exec()
+
+    def show_plugins_store(self):
+        """Plugins Store: lo instalado en la carpeta de plugins."""
+        from ninja_ide.gui.dialogs.extensions_manager import PluginsDialog
+        dialog = PluginsDialog(self)
+        dialog.exec()
+
+    def show_languages(self):
+        """Language Manager: lenguajes del editor (base + usuario)."""
+        from ninja_ide.gui.dialogs.extensions_manager import LanguagesDialog
+        dialog = LanguagesDialog(self)
+        dialog.exec()
 
     def show_about_qt(self):
         """Show About Qt Dialog."""

@@ -338,6 +338,17 @@ class ProjectTreeColumn(QDialog):
             tree = widget
         return tree
 
+    def open_project_properties(self):
+        """Propiedades del proyecto actual (delega en el árbol enfocado).
+
+        La acción del menú se instala sobre este tab; el diálogo vive en
+        TreeProjectsWidget. Sin esto, 'Open Project Properties' era un ítem
+        mudo.
+        """
+        tree = self.current_tree
+        if tree is not None:
+            tree.open_project_properties()
+
     def set_current_item(self, path):
         if self.current_project is not None:
             self.current_tree.set_current_item(path)

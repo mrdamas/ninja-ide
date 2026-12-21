@@ -3,6 +3,58 @@
 All notable changes to NINJA-IDE are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Python 3.14 and 3.15 support**: the test suite runs green on the two
+  newest Python releases (CI matrix now covers 3.10–3.15). Python 3.15
+  (October 2026) introduces PEP 686 (UTF-8 by default) and lazy imports;
+  the codebase was audited against its removal list — no removed APIs
+  were in use.
+- **Packaging on Python 3.15**: the PyInstaller binaries now bundle the
+  3.15 interpreter (self-contained, no installation needed by users).
+  Installing via pip still works on 3.10+.
+- **Confirmación de salida con archivos sin guardar**: al cerrar el IDE con
+  cambios pendientes aparece el diálogo *Unsaved Files* (cancelar, guardar
+  seleccionados, guardar todo o no guardar). En el original este diálogo
+  existía pero nunca se mostraba (`check_for_unsaved_files` era un stub) y
+  los cambios se perdían en silencio. Si el guardado falla (disco lleno,
+  solo lectura), se avisa y la salida se cancela.
+
+### Fixed
+
+- El toggle «cargar archivos de la última sesión» de Preferencias vuelve a
+  funcionar: guardar leía `ide/loadFiles` de *data_settings* (donde nada
+  escribe) y cargar leía la clave equivocada `general/loadFiles`. Ambos
+  lados usan ahora la misma clave (`ide/loadFiles` en *ninja_settings*)
+  que escribe la página General.
+- El checkbox «Confirm Exit» de Preferencias vuelve a funcionar: su carga
+  estaba comentada en `settings.py` y nadie preguntaba al salir. Ahora, sin
+  cambios pendientes, se pregunta antes de cerrar (con cambios, el diálogo
+  de archivos sin guardar ya cumple ese papel).
+- La acción **Find in Files** (Ctrl+L, menú Edit) estaba comentada: el
+  widget «Buscar» existía y se cargaba en el dock, pero no había forma de
+  abrirlo desde el menú. La acción quedó restaurada con su atajo.
+- La preferencia **On external modification** (Ask/Reload/Ignore) ahora se
+  respeta: el watcher de archivos funcionaba y la señal llegaba, pero el
+  IDE preguntaba siempre sin mirar la preferencia. Además, el modo Reload
+  nunca recarga en automático encima de cambios sin guardar del editor.
+- Las **sesiones nombradas** (Sessions Manager) se cargan al arrancar: el
+  gestor se guardaba al salir pero `install()` nunca se llamaba, así que el
+  diálogo arrancaba vacío tras reiniciar el IDE.
+- El **selector de intérprete Python** vuelve a funcionar: `refresh()`
+  reutiliza el locator y arrancaba el escaneo con el `_cancel` que dejaba
+  `shutdown()`, así que todos los bucles rompían al instante y el selector
+  quedaba en 0 intérpretes para siempre (desde el arranque del IDE).
+
+### Fixed
+
+- `return` inside a `finally` block in `settings._suggested_pythons_paths`
+  and `ntemplate_registry.register` (the `finally` swallowed exceptions and
+  the return overrode the normal control flow). Python 3.15 reports this
+  pattern as a `SyntaxWarning`.
+
 ## [0.1-alpha] — 2026-12-16
 
 The first public alpha of the revived NINJA-IDE: the classic Python IDE ported to

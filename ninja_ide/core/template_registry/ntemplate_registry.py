@@ -113,8 +113,7 @@ class BaseProjectType(QObject):
             tr.register_project_type(cls)
         except ConflictingTypeForCategory:
             pass
-        finally:
-            return tr.get_project_type(cls.compound_name())
+        return tr.get_project_type(cls.compound_name())
 
     def _create_path(self, path=None):
         path = path if path else self.path

@@ -142,7 +142,8 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
     # Loading Session Files
     _add_splash("Loading Files and Projects...")
     # First check if we need to load last session files
-    if qsettings.value('general/loadFiles', True, type=bool):
+    # (misma clave que escribe la página General de Preferencias: ide/loadFiles)
+    if qsettings.value('ide/loadFiles', True, type=bool):
         files = data_qsettings.value('lastSession/openedFiles')
         projects = data_qsettings.value('lastSession/projects')
         current_file = data_qsettings.value('lastSession/currentFile')

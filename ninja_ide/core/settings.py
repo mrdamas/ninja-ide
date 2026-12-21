@@ -87,8 +87,7 @@ def detect_python_path():
                 suggested.append(file_path)
     except BaseException:
         print("Detection couldnt be executed")
-    finally:
-        return suggested
+    return suggested
 
 ###############################################################################
 # IDE
@@ -480,6 +479,7 @@ def load_settings():
     global HIGHLIGHT_CURRENT_LINE_MODE
     global BRACE_MATCHING
     global EDITOR_SCHEME
+    global CONFIRM_EXIT
     # General
     HIDE_TOOLBAR = qsettings.value("window/hide_toolbar", False, type=bool)
     # TOOLBAR_AREA = qsettings.value('preferences/general/toolbarArea', 1,
@@ -487,8 +487,8 @@ def load_settings():
     # LANGUAGE = qsettings.value('preferences/interface/language', '',
     #                           type='QString')
     #    'preferences/general/showStartPage', True, type=bool)
-    # CONFIRM_EXIT = qsettings.value('preferences/general/confirmExit',
-    #                               True, type=bool)
+    # La página General escribe ide/confirmExit (grupo 'ide').
+    CONFIRM_EXIT = qsettings.value("ide/confirmExit", True, type=bool)
     PYTHON_EXEC = qsettings.value('execution/pythonExec',
                                   sys.executable, type=str)
     #    'preferences/execution/pythonExecConfigured', False, type=bool)

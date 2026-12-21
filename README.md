@@ -22,6 +22,7 @@
 - [What is NINJA-IDE?](#what-is-ninja-ide)
 - [Features](#features)
 - [Themes](#themes)
+- [AI control (MCP)](#ai-control-mcp)
 - [Getting NINJA-IDE](#getting-ninja-ide)
   - [For users: release packages](#for-users-release-packages)
   - [For developers: run from source](#for-developers-run-from-source)
@@ -39,10 +40,10 @@ IDEs written *in* Python. Many people — including the maintainer of this fork 
 learned to program with it.
 
 This repository revives that classic IDE for modern Python: the old codebase now runs
-on **Python 3.12** and **PyQt6**, with green CI on Linux, Windows and macOS. The goal
-has not changed: **to be something good for someone who is learning to use Python**.
-A small, honest IDE — not a platform, not an extension marketplace, not a VSCode
-clone.
+on **Python 3.10–3.15** and **PyQt6**, with green CI on Linux, Windows and macOS.
+The goal has not changed: **to be something good for someone who is learning to use
+Python**. A small, honest IDE — not a platform, not an extension marketplace, not a
+VSCode clone.
 
 ## Features
 
@@ -79,6 +80,14 @@ the light *Papel*.
 | Ninja Rojo (default) | Kitty Eldritch |
 | --- | --- |
 | ![Ninja Rojo theme](docs/img/ninja-ide-main.png) | ![Kitty Eldritch theme](docs/img/ninja-ide-theme-kitty.png) |
+
+## AI control (MCP)
+
+NINJA-IDE ships an **MCP connector** so an AI assistant can drive the IDE:
+create projects, open files and **type code into the editor live on screen**,
+save and run. Start the IDE with `NINJA_MCP=1` and point any MCP client at the
+stdio server `ninja-ide-mcp`. Full guide (tools, security, troubleshooting):
+[docs/MCP.md](docs/MCP.md).
 
 ## Getting NINJA-IDE
 
@@ -117,7 +126,7 @@ sudo apt install libxcb-cursor0
 
 ## Requirements
 
-- **Python 3.10+** (developed and tested on 3.12)
+- **Python 3.10+** (tested on 3.10–3.15)
 - **PyQt6 6.6+**
 - jedi, pyflakes and pycodestyle (installed automatically from `requirements.txt`)
 

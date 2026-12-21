@@ -4,7 +4,7 @@ NINJA_IDE.egg-info/*
 ninja_ide.egg-info/*
 build/*
 dist/*
-.venv/
+.venv*/
 
 
 # OS generated files

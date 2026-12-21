@@ -76,8 +76,17 @@ ACTIONS_STATUS_SEARCH = (
 ACTIONS_GENERAL = (
     {
         "action": {
+            "text": translations.TR_THEME_MENU,
+            "section": (translations.TR_MENU_EXTENSIONS, None),
+            "weight": 5,
+            "is_menu": True
+        }
+    },
+    {
+        "action": {
             "text": translations.TR_THEME_RED,
-            "section": (translations.TR_MENU_VIEW, None),
+            "section": (translations.TR_MENU_EXTENSIONS,
+                        translations.TR_THEME_MENU),
             "weight": 5
         },
         "connect": "set_theme_ninja_red"
@@ -85,7 +94,8 @@ ACTIONS_GENERAL = (
     {
         "action": {
             "text": translations.TR_THEME_KITTY,
-            "section": (translations.TR_MENU_VIEW, None),
+            "section": (translations.TR_MENU_EXTENSIONS,
+                        translations.TR_THEME_MENU),
             "weight": 6
         },
         "connect": "set_theme_kitty_eldritch"
@@ -93,10 +103,19 @@ ACTIONS_GENERAL = (
     {
         "action": {
             "text": translations.TR_THEME_PAPEL,
-            "section": (translations.TR_MENU_VIEW, None),
+            "section": (translations.TR_MENU_EXTENSIONS,
+                        translations.TR_THEME_MENU),
             "weight": 7
         },
         "connect": "set_theme_papel"
+    },
+    {
+        "action": {
+            "text": translations.TR_CREATE_THEME,
+            "section": (translations.TR_MENU_EXTENSIONS, None),
+            "weight": 8
+        },
+        "connect": "show_theme_editor"
     },
     {
         "action": {

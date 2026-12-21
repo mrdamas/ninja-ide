@@ -1,1 +1,2 @@
 ninja_ide
+ninja_ide_mcp

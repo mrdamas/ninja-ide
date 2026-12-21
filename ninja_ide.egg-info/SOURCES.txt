@@ -19,6 +19,7 @@ ninja_ide/core/cliparser.py
 ninja_ide/core/core.py
 ninja_ide/core/interpreter_service.py
 ninja_ide/core/ipc.py
+ninja_ide/core/mcp_bridge.py
 ninja_ide/core/nsettings.py
 ninja_ide/core/plugin.py
 ninja_ide/core/plugin_interfaces.py
@@ -93,6 +94,7 @@ ninja_ide/gui/toolbar.py
 ninja_ide/gui/dialogs/__init__.py
 ninja_ide/gui/dialogs/about_ninja.py
 ninja_ide/gui/dialogs/add_to_project.py
+ninja_ide/gui/dialogs/extensions_manager.py
 ninja_ide/gui/dialogs/from_import_dialog.py
 ninja_ide/gui/dialogs/new_project_manager.py
 ninja_ide/gui/dialogs/project_properties_widget.py
@@ -278,3 +280,7 @@ ninja_ide/tools/locator/__init__.py
 ninja_ide/tools/locator/locator.py
 ninja_ide/tools/locator/locator_widget.py
 ninja_ide/utils/__init__.py
+ninja_ide_mcp/__init__.py
+ninja_ide_mcp/__main__.py
+ninja_ide_mcp/bridge_client.py
+ninja_ide_mcp/server.py

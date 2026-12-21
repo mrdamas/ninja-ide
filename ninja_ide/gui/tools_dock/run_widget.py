@@ -187,7 +187,10 @@ class Program(QObject):
 
     def _process_finished(self, code, status):
         frmt = OutputWidget.Format.NORMAL
-        if status == QProcess.ExitStatus.NormalExit == code:
+        # PyQt6: los enums ya no comparan con int — la cadena
+        # `status == NormalExit == code` era siempre falsa y todo run limpio
+        # terminaba en «Execution Interrupted!»
+        if status == QProcess.ExitStatus.NormalExit:
             text = translations.TR_PROCESS_EXITED_NORMALLY % code
         else:
             text = translations.TR_PROCESS_INTERRUPTED
