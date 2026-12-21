@@ -30,7 +30,10 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          # El binario empaquetado lleva el intérprete dentro: los usuarios
+          # corren en la última estable (3.15). PyInstaller 6.22 soporta
+          # <3.16 y PyQt6 usa wheels abi3 (válidos para 3.15).
+          python-version: '3.15'
 
       # PyQt6 necesita libEGL/libGL y compania en el runner de Ubuntu.
       - name: Librerias de sistema Qt (Linux)

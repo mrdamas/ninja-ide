@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (October 2026) introduces PEP 686 (UTF-8 by default) and lazy imports;
   the codebase was audited against its removal list — no removed APIs
   were in use.
+- **Packaging on Python 3.15**: the PyInstaller binaries now bundle the
+  3.15 interpreter (self-contained, no installation needed by users).
+  Installing via pip still works on 3.10+.
 - **Confirmación de salida con archivos sin guardar**: al cerrar el IDE con
   cambios pendientes aparece el diálogo *Unsaved Files* (cancelar, guardar
   seleccionados, guardar todo o no guardar). En el original este diálogo
