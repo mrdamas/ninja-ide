@@ -15,6 +15,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Packaging on Python 3.15**: the PyInstaller binaries now bundle the
   3.15 interpreter (self-contained, no installation needed by users).
   Installing via pip still works on 3.10+.
+- **Linux binaries built on ubuntu-22.04** (glibc 2.35): the first 3.15
+  artifact, built on `ubuntu-latest`, dragged in libraries requiring
+  `GLIBC_2.43` and refused to start on older distros (Mint 22 / Ubuntu
+  24.04). Building on the oldest supported runner keeps the binaries
+  portable forward.
 - **MiniMap del editor**: mapa reducido del documento en el borde derecho
   (barras por línea coloreadas por tipo de código, indicador del área
   visible, clic/arrastre para saltar). El original era para QScintilla y
