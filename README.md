@@ -40,10 +40,10 @@ IDEs written *in* Python. Many people — including the maintainer of this fork 
 learned to program with it.
 
 This repository revives that classic IDE for modern Python: the old codebase now runs
-on **Python 3.12** and **PyQt6**, with green CI on Linux, Windows and macOS. The goal
-has not changed: **to be something good for someone who is learning to use Python**.
-A small, honest IDE — not a platform, not an extension marketplace, not a VSCode
-clone.
+on **Python 3.10–3.15** and **PyQt6**, with green CI on Linux, Windows and macOS.
+The goal has not changed: **to be something good for someone who is learning to use
+Python**. A small, honest IDE — not a platform, not an extension marketplace, not a
+VSCode clone.
 
 ## Features
 
@@ -126,7 +126,7 @@ sudo apt install libxcb-cursor0
 
 ## Requirements
 
-- **Python 3.10+** (developed and tested on 3.12)
+- **Python 3.10+** (tested on 3.10–3.15)
 - **PyQt6 6.6+**
 - jedi, pyflakes and pycodestyle (installed automatically from `requirements.txt`)
 

@@ -87,8 +87,7 @@ def detect_python_path():
                 suggested.append(file_path)
     except BaseException:
         print("Detection couldnt be executed")
-    finally:
-        return suggested
+    return suggested
 
 ###############################################################################
 # IDE

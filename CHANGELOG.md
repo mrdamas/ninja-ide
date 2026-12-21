@@ -3,6 +3,23 @@
 All notable changes to NINJA-IDE are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Python 3.14 and 3.15 support**: the test suite runs green on the two
+  newest Python releases (CI matrix now covers 3.10–3.15). Python 3.15
+  (October 2026) introduces PEP 686 (UTF-8 by default) and lazy imports;
+  the codebase was audited against its removal list — no removed APIs
+  were in use.
+
+### Fixed
+
+- `return` inside a `finally` block in `settings._suggested_pythons_paths`
+  and `ntemplate_registry.register` (the `finally` swallowed exceptions and
+  the return overrode the normal control flow). Python 3.15 reports this
+  pattern as a `SyntaxWarning`.
+
 ## [0.1-alpha] — 2026-12-16
 
 The first public alpha of the revived NINJA-IDE: the classic Python IDE ported to
