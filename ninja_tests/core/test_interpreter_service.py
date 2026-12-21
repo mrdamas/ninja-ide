@@ -33,8 +33,23 @@ def test_reset_limpia_cancel_despues_de_shutdown():
     assert locator._cancel is False
 
 
-def test_pyregex_linux_matchea_python3_y_python312():
-    pattern = svc._PYREGEX  # módulo cargado en linux
+def test_pyregex_linux_matchea_python3_y_python312(monkeypatch):
+    # Compila la rama linux del módulo explícitamente: el test debe pasar
+    # igual corriendo la suite en Windows (donde svc._PYREGEX es el patrón
+    # .exe). El runner de Windows de CI detectó esta regresión.
+    import sys
+
+    source_path = svc.__file__
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(svc.settings, "IS_WINDOWS", False)
+    namespace = {
+        "__name__": "ninja_ide.core.interpreter_service_linux_probe",
+        "__file__": source_path,
+    }
+    with open(source_path, encoding="utf-8") as handle:
+        source = handle.read()
+    exec(compile(source, source_path, "exec"), namespace)
+    pattern = namespace["_PYREGEX"]
     assert pattern.match("python3")
     assert pattern.match("python3.12")
     assert not pattern.match("python3.12.exe")
