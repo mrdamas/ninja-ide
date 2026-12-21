@@ -105,6 +105,9 @@ class IDE(QMainWindow):
         self.interpreter = interpreter_service.InterpreterService()
         # Sessions handler
         self._session_manager = session_manager.SessionsManager(self)
+        # Cargar las sesiones nombradas guardadas: sin esto el diálogo
+        # arrancaba vacío aunque hubiera sesiones persistidas en disco.
+        self._session_manager.install()
         IDE.register_service("session_manager", self._session_manager)
         self._session = None
         # Opacity

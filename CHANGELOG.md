@@ -37,6 +37,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   respeta: el watcher de archivos funcionaba y la señal llegaba, pero el
   IDE preguntaba siempre sin mirar la preferencia. Además, el modo Reload
   nunca recarga en automático encima de cambios sin guardar del editor.
+- Las **sesiones nombradas** (Sessions Manager) se cargan al arrancar: el
+  gestor se guardaba al salir pero `install()` nunca se llamaba, así que el
+  diálogo arrancaba vacío tras reiniciar el IDE.
 
 ### Fixed
 
