@@ -12,6 +12,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (October 2026) introduces PEP 686 (UTF-8 by default) and lazy imports;
   the codebase was audited against its removal list — no removed APIs
   were in use.
+- **Confirmación de salida con archivos sin guardar**: al cerrar el IDE con
+  cambios pendientes aparece el diálogo *Unsaved Files* (cancelar, guardar
+  seleccionados, guardar todo o no guardar). En el original este diálogo
+  existía pero nunca se mostraba (`check_for_unsaved_files` era un stub) y
+  los cambios se perdían en silencio. Si el guardado falla (disco lleno,
+  solo lectura), se avisa y la salida se cancela.
 
 ### Fixed
 

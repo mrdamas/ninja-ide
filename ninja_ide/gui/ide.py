@@ -17,6 +17,7 @@
 
 from collections.abc import Callable
 
+from PyQt6.QtWidgets import QDialog
 from PyQt6.QtWidgets import QMainWindow
 from PyQt6.QtWidgets import QMessageBox
 from PyQt6.QtWidgets import QToolTip
@@ -45,6 +46,7 @@ from ninja_ide.gui.editor import neditable
 from ninja_ide.gui.explorer import nproject
 from ninja_ide.gui.dialogs import about_ninja
 from ninja_ide.gui.dialogs import session_manager
+from ninja_ide.gui.dialogs import unsaved_files
 from ninja_ide.gui.dialogs.preferences import preferences
 from ninja_ide.tools import ui_tools
 
@@ -688,7 +690,7 @@ class IDE(QMainWindow):
             self.move(qsettings.value("window/pos", QPointF(100, 100)))
 
     def _get_unsaved_files(self):
-        """Return an array with the path of the unsaved files."""
+        """Return a list with the nfiles modified but not saved yet."""
         unsaved = []
         files = self.opened_files
         for f in files:
@@ -705,7 +707,32 @@ class IDE(QMainWindow):
             editable.save_content()
 
     def closeEvent(self, event):
-        """Saves some global settings before closing."""
+        """Pregunta por los archivos sin guardar antes de cerrar.
+
+        El original tenía este diálogo definido pero desconectado: cerrar
+        el IDE descartaba los cambios en silencio. Si el usuario cancela
+        la salida se ignora el evento y el IDE sigue abierto.
+        """
+        unsaved = self._get_unsaved_files()
+        if unsaved:
+            dialog = unsaved_files.UnsavedFilesDialog(
+                [(nfile.display_name, nfile) for nfile in unsaved], self)
+            if dialog.exec() != QDialog.DialogCode.Accepted:
+                event.ignore()
+                return
+            if not dialog.discard_all:
+                try:
+                    self._save_unsaved_files(dialog.files_to_save())
+                except Exception as reason:
+                    logger.error("No se pudieron guardar los archivos al "
+                                 "salir: %s", reason)
+                    QMessageBox.warning(
+                        self,
+                        translations.TR_SAVE_FILE_ERROR_TITLE,
+                        translations.TR_SAVE_FILE_ERROR_BODY)
+                    event.ignore()
+                    return
+        # Saves some global settings before closing.
         self.save_settings()
         self.goingDown.emit()
         # close python documentation server (if running)
