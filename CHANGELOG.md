@@ -30,6 +30,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   estaba comentada en `settings.py` y nadie preguntaba al salir. Ahora, sin
   cambios pendientes, se pregunta antes de cerrar (con cambios, el diálogo
   de archivos sin guardar ya cumple ese papel).
+- La acción **Find in Files** (Ctrl+L, menú Edit) estaba comentada: el
+  widget «Buscar» existía y se cargaba en el dock, pero no había forma de
+  abrirlo desde el menú. La acción quedó restaurada con su atajo.
 
 ### Fixed
 
