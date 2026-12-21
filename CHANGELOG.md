@@ -33,6 +33,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - La acción **Find in Files** (Ctrl+L, menú Edit) estaba comentada: el
   widget «Buscar» existía y se cargaba en el dock, pero no había forma de
   abrirlo desde el menú. La acción quedó restaurada con su atajo.
+- La preferencia **On external modification** (Ask/Reload/Ignore) ahora se
+  respeta: el watcher de archivos funcionaba y la señal llegaba, pero el
+  IDE preguntaba siempre sin mirar la preferencia. Además, el modo Reload
+  nunca recarga en automático encima de cambios sin guardar del editor.
 
 ### Fixed
 
