@@ -32,9 +32,12 @@ from ninja_ide.core import settings
 logger = NinjaLogger(__name__)
 
 if settings.IS_WINDOWS:
-    _PYREGEX = re.compile("/^python(\\d+(.\\d+)?)?\\.exe$/")
+    # El patrón original traía una '/' inicial estilo JavaScript que
+    # nunca matchea un nombre de archivo: el selector de Python no
+    # encontraba nada en Windows.
+    _PYREGEX = re.compile(r"^python(\d+(\.\d+)?)?\.exe$")
 else:
-    _PYREGEX = re.compile("^python(\\d+(.\\d+)?)?$")
+    _PYREGEX = re.compile(r"^python(\d+(\.\d+)?)?$")
 
 # TODO: esto debería ser configurable
 _VENV_PATHS = [".virtualenvs"]

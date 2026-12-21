@@ -33,6 +33,37 @@ def test_reset_limpia_cancel_despues_de_shutdown():
     assert locator._cancel is False
 
 
+def test_pyregex_linux_matchea_python3_y_python312():
+    pattern = svc._PYREGEX  # módulo cargado en linux
+    assert pattern.match("python3")
+    assert pattern.match("python3.12")
+    assert not pattern.match("python3.12.exe")
+    assert not pattern.match("python3-config")
+
+
+def test_pyregex_windows_sin_barra_inicial(monkeypatch):
+    # Regresión: el patrón original traía una '/' inicial de JavaScript
+    # (/^python.../) y nunca matcheaba en Windows.
+    import sys
+
+    source_path = svc.__file__
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.setattr(svc.settings, "IS_WINDOWS", True)
+    namespace = {
+        "__name__": "ninja_ide.core.interpreter_service_win_probe",
+        "__file__": source_path,
+    }
+    with open(source_path, encoding="utf-8") as handle:
+        source = handle.read()
+    exec(compile(source, source_path, "exec"), namespace)
+    pattern = namespace["_PYREGEX"]
+    assert pattern.match("python.exe")
+    assert pattern.match("python3.exe")
+    assert pattern.match("python3.12.exe")
+    assert not pattern.match("python.exe.bak")
+    assert not pattern.match("python3-config")
+
+
 def test_refresh_llama_reset_antes_de_escanear(monkeypatch):
     service = svc.InterpreterService()
     calls = []
