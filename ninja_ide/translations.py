@@ -79,6 +79,8 @@ TR_ACTIVATE_PROFILE = tr("NINJA-IDE", "Activate Session")
 TR_DEACTIVATE_PROFILE = tr("NINJA-IDE", "Deactivate Session")
 TR_CLOSE_ALL_PROJECTS = tr("NINJA-IDE", "Close All Projects")
 TR_EXIT = tr("NINJA-IDE", "Exit")
+TR_QUIT_CONFIRM = tr(
+    "NINJA-IDE", "Are you sure you want to quit NINJA-IDE?")
 TR_OPEN_PROJECT_PROPERTIES = tr("NINJA-IDE", "Open Project Properties")
 TR_PREVIEW_IN_BROWSER = tr("NINJA-IDE", "Preview Web in Default Browser")
 TR_TOOLS_VISIBILITY = tr("NINJA-IDE", "Show/Hide &Console")

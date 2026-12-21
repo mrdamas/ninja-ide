@@ -26,6 +26,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   escribe) y cargar leía la clave equivocada `general/loadFiles`. Ambos
   lados usan ahora la misma clave (`ide/loadFiles` en *ninja_settings*)
   que escribe la página General.
+- El checkbox «Confirm Exit» de Preferencias vuelve a funcionar: su carga
+  estaba comentada en `settings.py` y nadie preguntaba al salir. Ahora, sin
+  cambios pendientes, se pregunta antes de cerrar (con cambios, el diálogo
+  de archivos sin guardar ya cumple ese papel).
 
 ### Fixed
 

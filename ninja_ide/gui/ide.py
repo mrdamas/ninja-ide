@@ -736,6 +736,17 @@ class IDE(QMainWindow):
                         translations.TR_SAVE_FILE_ERROR_BODY)
                     event.ignore()
                     return
+        elif settings.CONFIRM_EXIT:
+            # Preferencias General → «Confirm Exit»: sin cambios pendientes
+            # se pregunta antes de salir (con cambios, el diálogo anterior
+            # ya pide confirmación).
+            answer = QMessageBox.question(
+                self, translations.TR_EXIT, translations.TR_QUIT_CONFIRM,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.Yes)
+            if answer != QMessageBox.StandardButton.Yes:
+                event.ignore()
+                return
         # Saves some global settings before closing.
         self.save_settings()
         self.goingDown.emit()
