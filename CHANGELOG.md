@@ -15,6 +15,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Packaging on Python 3.15**: the PyInstaller binaries now bundle the
   3.15 interpreter (self-contained, no installation needed by users).
   Installing via pip still works on 3.10+.
+- **MiniMap del editor**: mapa reducido del documento en el borde derecho
+  (barras por línea coloreadas por tipo de código, indicador del área
+  visible, clic/arrastre para saltar). El original era para QScintilla y
+  quedó sin portar; este es una reimplementación nativa para el editor
+  QPlainTextEdit, integrada al sistema de side widgets (margen derecho
+  real, el texto no se oculta). Checkbox en Preferencias → Display con
+  aplicación en vivo sobre editores abiertos.
 - **Confirmación de salida con archivos sin guardar**: al cerrar el IDE con
   cambios pendientes aparece el diálogo *Unsaved Files* (cancelar, guardar
   seleccionados, guardar todo o no guardar). En el original este diálogo

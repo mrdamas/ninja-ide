@@ -44,6 +44,7 @@ from ninja_ide.gui.editor import highlighter
 from ninja_ide.gui.editor import base_editor
 from ninja_ide.gui.editor import scrollbar
 from ninja_ide.gui.editor import extra_selection
+from ninja_ide.gui.editor import minimap
 # Extensions
 from ninja_ide.gui.editor.extensions import symbol_highlighter
 from ninja_ide.gui.editor.extensions import line_highlighter
@@ -137,6 +138,9 @@ class NEditor(base_editor.BaseEditor):
         self._scrollbar.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent, False)
         self.setVerticalScrollBar(self._scrollbar)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
+        # Minimap en el borde derecho (side widget)
+        self._minimap = self.side_widgets.add_right(minimap.MiniMap)
+        self._minimap.setVisible(settings.SHOW_MINIMAP)
         self.additional_builtins = None
         # Set the editor after initialization
         if self._neditable is not None:
@@ -256,6 +260,9 @@ class NEditor(base_editor.BaseEditor):
 
     def show_line_numbers(self, value):
         self._line_number_widget.setVisible(value)
+
+    def show_minimap(self, value):
+        self._minimap.setVisible(value)
 
     def show_text_changes(self, value):
         self._text_change_widget.setVisible(value)
