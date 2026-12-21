@@ -40,6 +40,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Las **sesiones nombradas** (Sessions Manager) se cargan al arrancar: el
   gestor se guardaba al salir pero `install()` nunca se llamaba, así que el
   diálogo arrancaba vacío tras reiniciar el IDE.
+- El **selector de intérprete Python** vuelve a funcionar: `refresh()`
+  reutiliza el locator y arrancaba el escaneo con el `_cancel` que dejaba
+  `shutdown()`, así que todos los bucles rompían al instante y el selector
+  quedaba en 0 intérpretes para siempre (desde el arranque del IDE).
 
 ### Fixed
 

@@ -61,6 +61,9 @@ class InterpreterService(QObject):
         # Nunca puede quedar mas de un escaneo vivo: un QThread corriendo
         # destruido al finalizar el interprete aborta el proceso.
         self.shutdown()
+        # El locator se reutiliza: sin reset() el escaneo arranca con el
+        # _cancel que dejó shutdown() y no encuentra ningún intérprete.
+        self.__locator.reset()
         self.__interpreters.clear()
         # Search interpreters in background
         thread = QThread(self)
@@ -210,6 +213,16 @@ class _IntepreterLocator(QObject):
     def cancel(self):
         """Pide al escaneo que termine en el siguiente probe."""
         self._cancel = True
+
+    def reset(self):
+        """Prepara el locator para un escaneo nuevo.
+
+        ``refresh()`` reutiliza la misma instancia: tras ``shutdown()``
+        (que pide cancelar) hay que volver a poner ``_cancel`` en False,
+        o el escaneo nuevo rompe todos sus bucles al instante y el
+        selector de Python se queda sin intérpretes para siempre.
+        """
+        self._cancel = False
 
     @staticmethod
     def get_info(interp_exec):
