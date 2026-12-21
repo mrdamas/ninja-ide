@@ -21,6 +21,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- El toggle «cargar archivos de la última sesión» de Preferencias vuelve a
+  funcionar: guardar leía `ide/loadFiles` de *data_settings* (donde nada
+  escribe) y cargar leía la clave equivocada `general/loadFiles`. Ambos
+  lados usan ahora la misma clave (`ide/loadFiles` en *ninja_settings*)
+  que escribe la página General.
+
+### Fixed
+
 - `return` inside a `finally` block in `settings._suggested_pythons_paths`
   and `ntemplate_registry.register` (the `finally` swallowed exceptions and
   the return overrode the normal control flow). Python 3.15 reports this

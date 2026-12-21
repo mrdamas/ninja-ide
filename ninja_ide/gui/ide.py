@@ -610,7 +610,11 @@ class IDE(QMainWindow):
         # Remove swap files
         #         # A new file does not have a swap file
 
-        if data_settings.value("ide/loadFiles", True):
+        # Misma clave que escribe la página General de Preferencias
+        # (ide/loadFiles en ninja_settings): antes se leía de data_settings,
+        # donde nada escribe, y el toggle de «cargar última sesión» no tenía
+        # efecto alguno.
+        if IDE.ninja_settings().value("ide/loadFiles", True, type=bool):
             # Get opened projects
             projects_obj = self.filesystem.get_projects()
             projects = [projects_obj[project].path for project in projects_obj]
