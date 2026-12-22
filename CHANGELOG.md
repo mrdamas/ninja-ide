@@ -59,6 +59,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   reutiliza el locator y arrancaba el escaneo con el `_cancel` que dejaba
   `shutdown()`, así que todos los bucles rompían al instante y el selector
   quedaba en 0 intérpretes para siempre (desde el arranque del IDE).
+- El **gestor de atajos** (Preferences → Shortcuts) vuelve a funcionar:
+  `resources.load_shortcuts()` nunca se llamaba al arrancar, así que la
+  página abría vacía y los atajos personalizados guardados nunca se
+  aplicaban. Además, las claves del diccionario de nombres de la página no
+  coincidían con las de `resources.SHORTCUTS` (KeyError al abrir): quedaron
+  alineadas 70/70 y las entradas huérfanas fuera.
 
 ### Fixed
 
