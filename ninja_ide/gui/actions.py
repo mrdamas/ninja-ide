@@ -30,10 +30,18 @@ ACTIONS_CENTRAL = (
         },
         "connect": "change_lateral_visibility"
     },
+    {
+        "shortcut": "hide-all",
+        "action": {
+            "text": translations.TR_HIDE_ALL,
+            "section": (translations.TR_MENU_VIEW, None),
+            "weight": 170
+        },
+        "connect": "hide_all"
+    },
 )
-#    "connect": "show_copypaste_history_popup"
-#    "connect": "hide_all"
-#    "connect": "change_lateral_visibility"
+# La historia de copiado/pegado nunca existió de verdad: el combo estaba
+# comentado y add_new_copy/get_paste eran stubs también en el original.
 
 
 ACTIONS_STATUS = (
