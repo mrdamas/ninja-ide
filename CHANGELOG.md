@@ -40,6 +40,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Atajos Ctrl+F3 / Shift+F3 rotos**: `actions.ACTIONS_STATUS_SEARCH`
+  existía pero `SearchWidget` no implementaba `install()`, así que
+  «Buscar siguiente» y «Buscar anterior» nunca registraban su atajo (el
+  original los instalaba ahí). Ahora `SearchWidget.install()` registra
+  ambos atajos como `ApplicationShortcut`.
 - **Find in Files en un hilo real**: `FindInFilesWidget` creaba un
   `QThread` en una variable local, movía el worker y nunca llamaba a
   `start()` (además el hilo se destruía al salir del método): la búsqueda

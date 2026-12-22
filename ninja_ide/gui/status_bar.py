@@ -174,6 +174,12 @@ class SearchWidget(QWidget):
 
         IDE.register_service("status_search", self)
 
+    def install(self):
+        """Instala los atajos de búsqueda siguiente/anterior."""
+        ide = IDE.get_service("ide")
+        ui_tools.install_shortcuts(
+            self, actions.ACTIONS_STATUS_SEARCH, ide)
+
     @property
     def search_text(self):
         """Return the text entered by the user"""
