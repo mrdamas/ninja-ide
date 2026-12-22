@@ -81,7 +81,7 @@ class NEditor(base_editor.BaseEditor):
         super().__init__()
         self.setFrameStyle(QFrame.Shape.NoFrame)
         self._neditable = neditable
-        self.allow_word_wrap(False)
+        self.allow_word_wrap(settings.ALLOW_WORD_WRAP)
         self.setMouseTracking(True)
         self.setCursorWidth(2)
         self.__encoding = None

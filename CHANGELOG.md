@@ -40,6 +40,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Preferencias de visualización del editor ignoradas**: `NEditor`
+  forzaba `allow_word_wrap(False)` al crearse, así que «Enable text
+  wrapping» solo afectaba a editores ya abiertos al cambiar el ajuste y
+  nunca a los nuevos ni al arrancar. Ahora usa
+  `settings.ALLOW_WORD_WRAP`. Además Preferencias → Display actualizaba
+  `SHOW_INDENTATION_GUIDES` pero el `setValue("show_indentation_guides",
+  ...)` estaba comentado: la guía de indentación no se guardaba.
 - **Atajos Ctrl+F3 / Shift+F3 rotos**: `actions.ACTIONS_STATUS_SEARCH`
   existía pero `SearchWidget` no implementaba `install()`, así que
   «Buscar siguiente» y «Buscar anterior» nunca registraban su atajo (el
