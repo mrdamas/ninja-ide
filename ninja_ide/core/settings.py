@@ -103,6 +103,8 @@ CUSTOM_SCREEN_RESOLUTION = ""
 # 2: Alternative Dir
 
 MAX_OPACITY = TOOLBAR_AREA = 1
+# Opacidad mínima de la ventana (Shift+rueda ajusta entre MIN y MAX).
+MIN_OPACITY = 0.3
 
 # UI LAYOUT
 # 001 : Central Rotate
@@ -518,7 +520,9 @@ def load_settings():
     #    'preferences/editor/editorScrollBar', True, type=bool)
     #    'preferences/editor/docmapWidth', 15, type=int))
     HIGHLIGHT_CURRENT_LINE = qsettings.value(
-        'editor/display/highlightCurrentLine', True, type=bool)
+        # misma clave que escribe la página Display (antes camelCase: la
+        # preferencia nunca persistía)
+        'editor/display/highlight_current_line', True, type=bool)
     HIGHLIGHT_CURRENT_LINE_MODE = qsettings.value(
         "editor/display/current_line_mode", 0, type=int)
     BRACE_MATCHING = qsettings.value(
