@@ -40,6 +40,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Ctrl+rueda en la salida de ejecución**: `OutputWidget` pasaba un
+  `float` (`angleDelta()/120`) a `QPlainTextEdit.zoomIn`, que en PyQt6
+  lanza `TypeError`. Ahora usa zoom por pasos con mínimo de 1 pt, igual
+  que la consola y el editor.
 - **Arranque con intérprete de Python inválido**: si `PYTHON_EXEC`
   guardado apuntaba a una ruta rota, `InterpreterService.set_interpreter`
   sondeaba sin control y abortaba `IDE.__init__`. Ahora cae a
