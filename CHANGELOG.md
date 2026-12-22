@@ -40,6 +40,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Preferencias → Editor → Behavior no se conservaban**: `remove
+  trailing spaces`, `add new line at EOF`, `hide mouse cursor` y
+  `Ctrl + rueda para zoom` se guardaban bajo `editor/behavior/...` pero
+  `load_settings()` nunca los leía (las líneas estaban comentadas), así
+  que al reiniciar volvían a `True`. Ahora se cargan y se aplican al
+  guardar archivos y al editar.
 - **Preferencias → Interface no se conservaban**: Project Explorer,
   Symbols List, Web Inspector, Errors List y Migration List no se
   cargaban del INI (las dos primeras tenían la carga comentada y las

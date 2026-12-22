@@ -421,10 +421,10 @@ def load_settings():
     global WORKSPACE
     global INDENT
     global USE_PLATFORM_END_OF_LINE
-    # global REMOVE_TRAILING_SPACES
-    # global ADD_NEW_LINE_AT_EOF
-    # global HIDE_MOUSE_CURSOR
-    # global SCROLL_WHEEL_ZOMMING
+    global REMOVE_TRAILING_SPACES
+    global ADD_NEW_LINE_AT_EOF
+    global HIDE_MOUSE_CURSOR
+    global SCROLL_WHEEL_ZOMMING
     # global SHOW_TABS_AND_SPACES
     global USE_TABS
     global ALLOW_WORD_WRAP
@@ -548,12 +548,17 @@ def load_settings():
         "editor/display/show_minimap", True, type=bool)
     EDITOR_SCHEME = qsettings.value(
         "editor/general/scheme", "Ninja Dark", type=str)
-    #    'preferences/editor/removeTrailingSpaces', True, type=bool)
-    #    "preferences/editor/addNewLineAtEnd", True, type=bool)
     #    'preferences/editor/show_whitespaces', False, type=bool)
     USE_TABS = qsettings.value('editor/behavior/use_tabs', False, type=bool)
-    #    "preferences/editor/hideMouseCursor", True, type=bool)
-    #    "preferences/editor/scrollWheelZomming", True, type=bool)
+    # La página Behavior escribe editor/behavior/<clave>.
+    REMOVE_TRAILING_SPACES = qsettings.value(
+        "editor/behavior/removeTrailingSpaces", True, type=bool)
+    ADD_NEW_LINE_AT_EOF = qsettings.value(
+        "editor/behavior/addNewLineAtEnd", True, type=bool)
+    HIDE_MOUSE_CURSOR = qsettings.value(
+        "editor/behavior/hideMouseCursor", True, type=bool)
+    SCROLL_WHEEL_ZOMMING = qsettings.value(
+        "editor/behavior/scrollWheelZomming", True, type=bool)
     # FIXME:
     ALLOW_WORD_WRAP = qsettings.value(
         'editor/display/allow_word_wrap', False, type=bool)
