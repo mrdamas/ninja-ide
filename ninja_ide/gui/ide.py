@@ -473,7 +473,16 @@ class IDE(QMainWindow):
             tools_dock.show()
 
     def load_external_plugins(self, paths):
-        """Load external plugins, the ones added to ninja throw the cmd."""
+        """Carga plugins externos pasados por línea de comandos (--plugin).
+
+        El motor de plugins está diferido (ver 07.8 del backlog): el
+        PluginManager no se instancia en el IDE todavía. El método existe
+        para el día que se reviva, sin reventar si alguien lo invoca.
+        """
+        if getattr(self, "plugin_manager", None) is None:
+            logger.warning("El motor de plugins no está activo todavía: "
+                           "ignorando %s", paths)
+            return
         for path in paths:
             self.plugin_manager.add_plugin_dir(path)
         # load all plugins!

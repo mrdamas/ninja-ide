@@ -70,6 +70,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   hardcodeadas (`AUTOSAVE`/`AUTOSAVE_DELAY`) y el toggle y el intervalo de
   General → Swap File no hacían nada. El hot-exit y el autosave respetan
   ahora `SWAP_FILE` y `SWAP_FILE_INTERVAL` (segundos).
+- La acción **Hide All (Except Editor)** (F11, menú View) estaba comentada
+  desde el original aunque su implementación vivía en CentralWidget:
+  ahora oculta y restaura los paneles desde el menú.
 
 ### Fixed
 
