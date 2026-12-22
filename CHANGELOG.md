@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `GLIBC_2.43` and refused to start on older distros (Mint 22 / Ubuntu
   24.04). Building on the oldest supported runner keeps the binaries
   portable forward.
+- **Empaquetado Linux + Windows**: el workflow `dist` deja temporalmente
+  fuera macOS porque GitHub no asigna runners `macos-15` arm64 por
+  capacidad (fallo de infraestructura, no del build). El resto del flujo
+  de release sigue igual para Linux y Windows.
 - **MiniMap del editor**: mapa reducido del documento en el borde derecho
   (barras por línea coloreadas por tipo de código, indicador del área
   visible, clic/arrastre para saltar). El original era para QScintilla y
