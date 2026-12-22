@@ -111,15 +111,17 @@ def test_conflicto_aceptado_libera_el_otro(shortcuts_page,
     item = _item_by_name(shortcuts_page, "find")
     shortcuts_page.result_widget.setCurrentItem(item)
     other = _item_by_name(shortcuts_page, "save-file")
-    conflicting = other.text(1)
+    # Texto nativo del otro atajo: en macOS es «⌘S». La comparación debe
+    # hacerse con QKeySequence, no con strings (portable entre SO).
+    conflicting = QKeySequence(other.text(1))
 
     monkeypatch.setattr(
         QMessageBox, "warning",
         staticmethod(lambda *a, **k: QMessageBox.StandardButton.Yes))
 
-    shortcuts_page._shortcut_changed(QKeySequence(conflicting))
+    shortcuts_page._shortcut_changed(conflicting)
 
-    assert item.text(1) == conflicting
+    assert item.text(1) == conflicting.toString()
     assert other.text(1) == "", "el dueño anterior debe liberar el atajo"
 
 
