@@ -564,10 +564,19 @@ class OutputWidget(QPlainTextEdit):
 
     def wheelEvent(self, event):
         if event.modifiers() == Qt.KeyboardModifier.ControlModifier:
-            delta = event.angleDelta().y() / 120
-            self.zoomIn(delta)
+            delta = event.angleDelta().y() / 120.
+            if delta != 0:
+                self.zoom(delta)
             return
         QPlainTextEdit.wheelEvent(self, event)
+
+    def zoom(self, delta):
+        font = self.font()
+        previous_point_size = font.pointSize()
+        new_point_size = int(max(1, previous_point_size + delta))
+        if new_point_size != previous_point_size:
+            font.setPointSize(new_point_size)
+            self.setFont(font)
 
     def keyPressEvent(self, event):
         if self.isReadOnly():
