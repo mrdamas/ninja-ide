@@ -444,11 +444,11 @@ def load_settings():
     # global SHOW_MIGRATION_TIPS
     # global CODE_COMPLETION
     # global END_AT_LAST_LINE
-    # global SHOW_PROJECT_EXPLORER
-    # global SHOW_SYMBOLS_LIST
+    global SHOW_PROJECT_EXPLORER
+    global SHOW_SYMBOLS_LIST
     global SHOW_WEB_INSPECTOR
     global SHOW_ERRORS_LIST
-    # global SHOW_MIGRATION_LIST
+    global SHOW_MIGRATION_LIST
     # global BOOKMARKS
     # global CHECK_FOR_DOCSTRINGS
     # global BREAKPOINTS
@@ -588,12 +588,16 @@ def load_settings():
     # doubleQuotes = qsettings.value('preferences/editor/doubleQuotes',
     #                               True, type=bool)
     # Projects
-    #    'preferences/interface/showProjectExplorer', True, type=bool)
-    #    'preferences/interface/showSymbolsList', True, type=bool)
+    SHOW_PROJECT_EXPLORER = qsettings.value(
+        "ide/interface/showProjectExplorer", True, type=bool)
+    SHOW_SYMBOLS_LIST = qsettings.value(
+        "ide/interface/showSymbolsList", True, type=bool)
     SHOW_WEB_INSPECTOR = qsettings.value(
-        "interface/showWebInspector", False, type=bool)
+        "ide/interface/showWebInspector", False, type=bool)
     SHOW_ERRORS_LIST = qsettings.value(
-        "interface/showErrorsList", True, type=bool)
+        "ide/interface/showErrorsList", True, type=bool)
+    SHOW_MIGRATION_LIST = qsettings.value(
+        "ide/interface/showMigrationList", True, type=bool)
     #    'preferences/interface/showMigrationList', True, type=bool)
     # Bookmarks and Breakpoints
     NOTIFICATION_ON_SAVE = qsettings.value(

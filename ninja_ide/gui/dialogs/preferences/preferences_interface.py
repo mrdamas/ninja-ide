@@ -257,6 +257,12 @@ class Interface(QWidget):
                            settings.SHOW_PROJECT_EXPLORER)
         settings.SHOW_SYMBOLS_LIST = self._checkSymbols.isChecked()
         qsettings.setValue("showSymbolsList", settings.SHOW_SYMBOLS_LIST)
+        settings.SHOW_WEB_INSPECTOR = self._checkWebInspetor.isChecked()
+        qsettings.setValue("showWebInspector", settings.SHOW_WEB_INSPECTOR)
+        settings.SHOW_ERRORS_LIST = self._checkFileErrors.isChecked()
+        qsettings.setValue("showErrorsList", settings.SHOW_ERRORS_LIST)
+        settings.SHOW_MIGRATION_LIST = self._checkMigrationTips.isChecked()
+        qsettings.setValue("showMigrationList", settings.SHOW_MIGRATION_LIST)
         if self._line_custom_hdpi.isEnabled():
             screen_resolution = self._line_custom_hdpi.text().strip()
             settings.CUSTOM_SCREEN_RESOLUTION = screen_resolution
@@ -269,19 +275,6 @@ class Interface(QWidget):
 
         qsettings.endGroup()
         qsettings.endGroup()
-        # preferences/interface
-        # qsettings.setValue('preferences/interface/showProjectExplorer',
-        #                   self._checkProjectExplorer.isChecked())
-        # qsettings.setValue('preferences/interface/showSymbolsList',
-        #                   self._checkSymbols.isChecked())
-        # qsettings.setValue('preferences/interface/showWebInspector',
-        #                   self._checkWebInspetor.isChecked())
-        # qsettings.setValue('preferences/interface/showErrorsList',
-        #                   self._checkFileErrors.isChecked())
-        # qsettings.setValue('preferences/interface/showMigrationList',
-        #                   self._checkMigrationTips.isChecked())
-        # qsettings.setValue('preferences/interface/toolbar',
-        # settings.TOOLBAR_ITEMS)
 
 
 preferences.Preferences.register_configuration(

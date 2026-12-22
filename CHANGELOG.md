@@ -40,6 +40,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Preferencias → Interface no se conservaban**: Project Explorer,
+  Symbols List, Web Inspector, Errors List y Migration List no se
+  cargaban del INI (las dos primeras tenían la carga comentada y las
+  demás no se guardaban o leían un grupo equivocado). Ahora se guardan
+  y cargan bajo `ide/interface/...`; al desmarcarlas y reiniciar ya no
+  se crean esas pestañas del explorador.
 - **Preferencias de visualización del editor ignoradas**: `NEditor`
   forzaba `allow_word_wrap(False)` al crearse, así que «Enable text
   wrapping» solo afectaba a editores ya abiertos al cambiar el ajuste y
