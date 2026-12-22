@@ -40,6 +40,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Find in Files en un hilo real**: `FindInFilesWidget` creaba un
+  `QThread` en una variable local, movía el worker y nunca llamaba a
+  `start()` (además el hilo se destruía al salir del método): la búsqueda
+  corría síncrona en el hilo GUI y congelaba el IDE. Ahora el worker vive
+  en un hilo persistente, las peticiones se encolan/cancelan y el hilo se
+  detiene en `goingDown`. También se corrigió `_grep_file`, que se saltaba
+  la última línea de cada archivo.
 - **«Run file» de la barra de pestañas**: la señal
   `main_container.runFile` había perdido su receptor en el port (en el
   original conectaba con `tools_dock`). Ahora `_ToolsDock.execute_file_path`

@@ -62,6 +62,16 @@ class FindInFilesWorker(QObject):
 
     finished = pyqtSignal()
     resultAvailable = pyqtSignal('PyQt_PyObject')
+    searchRequested = pyqtSignal(
+        'QString', 'QStringList', 'PyQt_PyObject', bool)
+
+    def __init__(self):
+        super().__init__()
+        self._cancel = False
+
+    def cancel(self):
+        """Pide detener la búsqueda actual en el siguiente fichero/línea."""
+        self._cancel = True
 
     def find_in_files(self, dir_name, filters, regexp, recursive):
         """Trigger the find in files thread and return the lines found"""
@@ -97,7 +107,8 @@ class FindInFilesWorker(QObject):
                 self._grep_file(
                     one_file.absoluteFilePath(), one_file.fileName())
 
-        self.finished.emit()
+        if not self._cancel:
+            self.finished.emit()
 
     def _grep_file(self, file_path, file_name):
         """Search for each line inside the file"""
@@ -108,14 +119,14 @@ class FindInFilesWorker(QObject):
         lines = []
         append = lines.append
         line_index = 0
-        line = stream.readLine()
         while not self._cancel and not stream.atEnd():
+            line = stream.readLine()
             if self.search_pattern.match(line).hasMatch():
                 append((line_index, line))
-            # Take the next line
-            line = stream.readLine()
             line_index += 1
 
+        if self._cancel:
+            return
         p = os.path.join(self.root_dir, file_path)
         self.resultAvailable.emit((p, lines))
 
@@ -175,12 +186,19 @@ class FindInFilesWidget(QWidget):
         container.addWidget(top_widget)
 
         self._main_container = IDE.get_service("main_container")
-        # Search worker
+        # Search worker en un hilo persistente: el original creaba el
+        # QThread en una variable local y nunca lo arrancaba, así que
+        # find_in_files corría síncrono en el hilo GUI.
         self._search_worker = FindInFilesWorker()
-        search_thread = QThread()
-        self._search_worker.moveToThread(search_thread)
+        self._search_thread = QThread(self)
+        self._search_worker.moveToThread(self._search_thread)
         self._search_worker.resultAvailable.connect(self._on_worker_finished)
-        search_thread.finished.connect(search_thread.deleteLater)
+        self._search_worker.searchRequested.connect(
+            self._search_worker.find_in_files)
+        self._search_thread.start()
+        ninjaide = IDE.get_service("ide")
+        if ninjaide is not None:
+            ninjaide.goingDown.connect(self.shutdown_search_thread)
 
         self._actions.searchRequested.connect(self._on_search_requested)
         self._tree_results.activated.connect(self._go_to)
@@ -219,12 +237,25 @@ class FindInFilesWidget(QWidget):
             options |= QRegularExpression.PatternOption.CaseInsensitiveOption
         filters = re.split(",", "*.py")
         pattern = QRegularExpression(to_find, options)
-        self._search_worker.find_in_files(
+        self._search_worker.cancel()
+        self._search_worker.searchRequested.emit(
             self._actions.current_project_path,
             filters,
             pattern,
-            recursive=True
+            True
         )
+
+    def shutdown_search_thread(self):
+        """Detiene el worker al cerrar el IDE (evita QThread destruido)."""
+        worker = getattr(self, "_search_worker", None)
+        if worker is not None:
+            worker.cancel()
+        thread = getattr(self, "_search_thread", None)
+        if thread is not None and thread.isRunning():
+            thread.quit()
+            if not thread.wait(5000):
+                thread.terminate()
+                thread.wait(1000)
 
     def showEvent(self, event):
         self._actions._line_search.setFocus()
