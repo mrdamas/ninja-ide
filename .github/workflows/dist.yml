@@ -1,8 +1,9 @@
 name: dist
 
-# Empaquetado de Ninja-IDE para los 3 sistemas (ADR-007).
-# - En ramas/PRs: solo Ubuntu (rapido, verifica que el build sige sano).
-# - En tag v*: los 3 SO + GitHub Release con los artefactos.
+# Empaquetado de Ninja-IDE para Linux y Windows (ADR-007).
+# macOS desactivado temporalmente: GitHub no asigna runners macos-15 arm64
+# por capacidad ("The job was not acquired by Runner..."), fallo ajeno al code.
+# - En tag v*: los SO de la matriz + GitHub Release con los artefactos.
 
 on:
   workflow_dispatch:
@@ -26,9 +27,8 @@ jobs:
           - os: windows-latest
             nombre: windows-x86_64
             smoke: false
-          - os: macos-15
-            nombre: macos-arm64
-            smoke: true
+          # macOS (macos-15 / macos-arm64) desactivado temporalmente por
+          # falta de capacidad de los runners hosted de GitHub.
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -63,13 +63,11 @@ jobs:
       - name: Empaquetar (PyInstaller)
         run: pyinstaller --noconfirm --clean ninja-ide.spec
 
-      - name: Smoke del artefacto (solo unix)
+      - name: Smoke del artefacto (Linux)
         if: matrix.smoke
         shell: bash
         run: |
-          # macOS no trae timeout(1) de GNU, asi que vigilamos el proceso
-          # en bash: debe seguir vivo pasados 15 s (mismo contrato que antes,
-          # rc=124 == el artefacto arranca y no se cae).
+          # Debe seguir vivo pasados 15 s (equivalente a timeout 15, rc=124).
           rc=0
           QT_QPA_PLATFORM=offscreen dist/ninja-ide/ninja-ide &
           pid=$!
@@ -104,7 +102,7 @@ jobs:
         with:
           # Sin merge-multiple: cada artefacto baja a su carpeta
           # (artifacts/ninja-ide-<SO>/), que es lo que busca el bucle de abajo.
-          # Con merge-multiple se mezclan los 3 SO en artifacts/ y el tar falla.
+          # Con merge-multiple se mezclan los SO en artifacts/ y el tar falla.
           path: artifacts
 
       - name: Comprimir artefactos
