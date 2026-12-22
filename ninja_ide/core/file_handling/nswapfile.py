@@ -104,7 +104,7 @@ class NSwapFile(QObject):
 
     @pyqtSlot()
     def _on_ide_going_down(self):
-        if not self._neditable.new_document:
+        if not self._neditable.new_document and settings.SWAP_FILE:
             self._autosave()
 
     @pyqtSlot()
@@ -136,9 +136,11 @@ class NSwapFile(QObject):
 
     @pyqtSlot()
     def _on_text_changed(self):
-        if not self._neditable.editor.is_modified or not settings.AUTOSAVE:
+        # SWAP_FILE (General → Swap File): 0 = deshabilitado. El intervalo
+        # de sincronización viene de la misma preferencia, en segundos.
+        if not self._neditable.editor.is_modified or not settings.SWAP_FILE:
             return
 
         if self.__timer.isActive():
             self.__timer.stop()
-        self.__timer.start(settings.AUTOSAVE_DELAY)
+        self.__timer.start(settings.SWAP_FILE_INTERVAL * 1000)

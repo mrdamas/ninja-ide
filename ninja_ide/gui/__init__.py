@@ -136,6 +136,11 @@ def start_ide(app, filenames, projects_path, extra_plugins, linenos):
     from ninja_ide.gui.editor.checkers import pep8_checker  # noqa
 
     # Loading Shortcuts
+    # Carga los atajos personalizados ANTES de crear el IDE: IDE.__init__
+    # instala los atajos con resources.get_shortcut, y sin esta carga la
+    # página de preferencias arranca vacía y los atajos guardados por el
+    # usuario nunca se aplican.
+    resources.load_shortcuts()
     # Loading GUI
     _add_splash("Loading GUI...")
     ninjaide = ide.IDE(start_server)

@@ -505,6 +505,9 @@ TR_HIGHLIGHT_RESULT_ON_SCROLLBAR = tr(
 TR_CENTER_ON_SCROLL = tr(
     "NINJA-IDE",
     "Center on Scroll")
+TR_PREFERENCES_EDITOR_DISPLAY_MINIMAP = tr(
+    "NINJA-IDE",
+    "Show MiniMap")
 TR_PREFERENCES_EDITOR_DISPLAY_LINT = tr(
     "NINJA-IDE",
     "Linter:")
@@ -794,6 +797,8 @@ TR_TOGGLE_TABS = tr("NINJA-IDE", "Show/Hide Tabs and Spaces")
 TR_RUN_FILE = tr("NINJA-IDE", "Execute Current File")
 TR_RUN_PROJECT = tr("NINJA-IDE", "Execute Current Project")
 TR_RUN_SELECTION = tr("NINJA-IDE", "Execute Selection")
+TR_ZOOM_RESET = tr("NINJA-IDE", "Reset Zoom")
+TR_SHOW_COMPLETIONS = tr("NINJA-IDE", "Show Completions")
 TR_DEBUG = tr("NINJA-IDE", "Debug")
 TR_SWITCH_FOCUS = tr("NINJA-IDE", "Switch Keyboard Focus")
 TR_STOP_EXECUTION = tr("NINJA-IDE", "Stop Execution")

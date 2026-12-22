@@ -15,6 +15,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Packaging on Python 3.15**: the PyInstaller binaries now bundle the
   3.15 interpreter (self-contained, no installation needed by users).
   Installing via pip still works on 3.10+.
+- **Linux binaries built on ubuntu-22.04** (glibc 2.35): the first 3.15
+  artifact, built on `ubuntu-latest`, dragged in libraries requiring
+  `GLIBC_2.43` and refused to start on older distros (Mint 22 / Ubuntu
+  24.04). Building on the oldest supported runner keeps the binaries
+  portable forward.
+- **MiniMap del editor**: mapa reducido del documento en el borde derecho
+  (barras por línea coloreadas por tipo de código, indicador del área
+  visible, clic/arrastre para saltar). El original era para QScintilla y
+  quedó sin portar; este es una reimplementación nativa para el editor
+  QPlainTextEdit, integrada al sistema de side widgets (margen derecho
+  real, el texto no se oculta). Checkbox en Preferencias → Display con
+  aplicación en vivo sobre editores abiertos.
 - **Confirmación de salida con archivos sin guardar**: al cerrar el IDE con
   cambios pendientes aparece el diálogo *Unsaved Files* (cancelar, guardar
   seleccionados, guardar todo o no guardar). En el original este diálogo
@@ -47,6 +59,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   reutiliza el locator y arrancaba el escaneo con el `_cancel` que dejaba
   `shutdown()`, así que todos los bucles rompían al instante y el selector
   quedaba en 0 intérpretes para siempre (desde el arranque del IDE).
+- El **gestor de atajos** (Preferences → Shortcuts) vuelve a funcionar:
+  `resources.load_shortcuts()` nunca se llamaba al arrancar, así que la
+  página abría vacía y los atajos personalizados guardados nunca se
+  aplicaban. Además, las claves del diccionario de nombres de la página no
+  coincidían con las de `resources.SHORTCUTS` (KeyError al abrir): quedaron
+  alineadas 70/70 y las entradas huérfanas fuera.
+- Las preferencias de **Swap File** (habilitar/deshabilitar + intervalo de
+  sincronización) ahora mandan de verdad: `NSwapFile` usaba constantes
+  hardcodeadas (`AUTOSAVE`/`AUTOSAVE_DELAY`) y el toggle y el intervalo de
+  General → Swap File no hacían nada. El hot-exit y el autosave respetan
+  ahora `SWAP_FILE` y `SWAP_FILE_INTERVAL` (segundos).
 
 ### Fixed
 

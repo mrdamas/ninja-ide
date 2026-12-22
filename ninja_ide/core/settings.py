@@ -98,8 +98,6 @@ HDPI = False
 CUSTOM_SCREEN_RESOLUTION = ""
 # Swap File
 
-AUTOSAVE = True
-AUTOSAVE_DELAY = 1500
 # 0: Disable
 # 1: Enable
 # 2: Alternative Dir
@@ -215,6 +213,7 @@ CHECK_STYLE = FIND_ERRORS = True
 # Widgets on side area of editor
 SHOW_LINE_NUMBERS = True
 SHOW_TEXT_CHANGES = True
+SHOW_MINIMAP = True
 
 SYNTAX = {}
 EXTENSIONS = {}
@@ -472,6 +471,7 @@ def load_settings():
     global LAST_CLEAN_LOCATOR
     global SHOW_LINE_NUMBERS
     global SHOW_TEXT_CHANGES
+    global SHOW_MINIMAP
     global RELOAD_FILE
     global CUSTOM_SCREEN_RESOLUTION
     global HDPI
@@ -540,6 +540,8 @@ def load_settings():
         'editor/display/show_line_numbers', True, type=bool)
     SHOW_TEXT_CHANGES = qsettings.value(
         "editor/display/show_text_changes", True, type=bool)
+    SHOW_MINIMAP = qsettings.value(
+        "editor/display/show_minimap", True, type=bool)
     EDITOR_SCHEME = qsettings.value(
         "editor/general/scheme", "Ninja Dark", type=str)
     #    'preferences/editor/removeTrailingSpaces', True, type=bool)

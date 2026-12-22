@@ -23,6 +23,7 @@ class SideWidgetManager(object):
 
     def __init__(self, neditor):
         self.__widgets = OrderedDict()
+        self.__right_widgets = OrderedDict()
         self._neditor = neditor
         self.__width = 0
 
@@ -38,14 +39,29 @@ class SideWidgetManager(object):
         self.update_viewport()
         return widget_obj
 
+    def add_right(self, Widget):
+        """Installs a widget on the right area of the editor (minimap)."""
+
+        widget_obj = Widget()
+        self.__right_widgets[widget_obj.object_name] = widget_obj
+        widget_obj.register(self._neditor)
+        self.update_viewport()
+        return widget_obj
+
     def get(self, object_name):
         """Returns a side widget instance"""
 
-        return self.__widgets.get(object_name)
+        widget = self.__widgets.get(object_name)
+        if widget is None:
+            widget = self.__right_widgets.get(object_name)
+        return widget
 
     def remove(self, object_name):
         widget = self.get(object_name)
-        del self.__widgets[object_name]
+        if widget is None:
+            return
+        self.__widgets.pop(object_name, None)
+        self.__right_widgets.pop(object_name, None)
         widget.setParent(None)
         widget.deleteLater()
 
@@ -54,20 +70,28 @@ class SideWidgetManager(object):
             widget.update()
 
     def __iter__(self):
-        return iter(self.__widgets.values())
+        for widget in self.__widgets.values():
+            yield widget
+        for widget in self.__right_widgets.values():
+            yield widget
 
     def __len__(self):
-        return len(self.__widgets.values())
+        return len(self.__widgets) + len(self.__right_widgets)
 
     def update_viewport(self):
         """Recalculates geometry for all the side widgets"""
 
         total_width = 0
-        for widget in self:
+        for widget in self.__widgets.values():
             if not widget.isVisible():
                 continue
             total_width += widget.sizeHint().width()
-        self._neditor.setViewportMargins(total_width, 0, 0, 0)
+        right_width = 0
+        for widget in self.__right_widgets.values():
+            if not widget.isVisible():
+                continue
+            right_width += widget.sizeHint().width()
+        self._neditor.setViewportMargins(total_width, 0, right_width, 0)
 
     def resize(self):
         """Resize all side widgets"""
@@ -77,11 +101,19 @@ class SideWidgetManager(object):
         top = cr.top()
         height = cr.height()
         left = 0
-        for widget in self:
+        for widget in self.__widgets.values():
             size_hint = widget.sizeHint()
             width = size_hint.width()
             widget.setGeometry(current_x + left, top, width, height)
             left += size_hint.width()
+        # Widgets del lado derecho: apilados desde el borde derecho
+        # hacia la izquierda (el minimapa pegado al borde del editor).
+        right = 0
+        for widget in self.__right_widgets.values():
+            width = widget.sizeHint().width()
+            widget.setGeometry(cr.right() - right - width, top,
+                               width, height)
+            right += width
         self.__width = left
 
     @property

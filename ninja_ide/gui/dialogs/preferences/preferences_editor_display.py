@@ -97,6 +97,9 @@ class EditorDisplay(QWidget):
         self._check_center_on_scroll = QCheckBox(
             translations.TR_CENTER_ON_SCROLL)
         vbox.addWidget(self._check_center_on_scroll)
+        self._check_minimap = QCheckBox(
+            translations.TR_PREFERENCES_EDITOR_DISPLAY_MINIMAP)
+        vbox.addWidget(self._check_minimap)
 
         # Linter
         vbox = QVBoxLayout(group3)
@@ -139,6 +142,7 @@ class EditorDisplay(QWidget):
             settings.HIGHLIGHT_CURRENT_LINE_MODE)
         self._check_brace_matching.setChecked(settings.BRACE_MATCHING)
         self._check_lineno.setChecked(settings.SHOW_LINE_NUMBERS)
+        self._check_minimap.setChecked(settings.SHOW_MINIMAP)
 
         self._preferences.savePreferences.connect(self._save)
 
@@ -178,6 +182,9 @@ class EditorDisplay(QWidget):
         qsettings.setValue("show_line_numbers", settings.SHOW_LINE_NUMBERS)
         settings.SHOW_TEXT_CHANGES = self._check_text_changes.isChecked()
         qsettings.setValue("show_text_changes", settings.SHOW_TEXT_CHANGES)
+        settings.SHOW_MINIMAP = self._check_minimap.isChecked()
+        qsettings.setValue("show_minimap", settings.SHOW_MINIMAP)
+        self._apply_minimap_to_open_editors(settings.SHOW_MINIMAP)
 
         settings.CHECK_STYLE = self._check_highlight_pep8.isChecked()
         qsettings.setValue("check_style", settings.CHECK_STYLE)
@@ -192,6 +199,25 @@ class EditorDisplay(QWidget):
         #        settings.HIGHLIGHT_CURRENT_LINE)
         #    editor.set_current_line_highlighter_mode(
         #        settings.HIGHLIGHT_CURRENT_LINE_MODE)
+
+    @staticmethod
+    def _apply_minimap_to_open_editors(visible):
+        """Muestra u oculta el minimapa en los editores ya abiertos.
+
+        Sin esto el cambio solo se vería en editores nuevos o tras
+        reiniciar el IDE.
+        """
+        main_container = IDE.get_service("main_container")
+        if main_container is None:
+            return
+        combo_area = getattr(main_container, "combo_area", None)
+        stacked = getattr(combo_area, "stacked", None)
+        if stacked is None:
+            return
+        for index in range(stacked.count()):
+            editor = stacked.widget(index)
+            if hasattr(editor, "show_minimap"):
+                editor.show_minimap(visible)
 
 
 preferences.Preferences.register_configuration(
