@@ -40,6 +40,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Opacidad mínima de la ventana**: `settings.MIN_OPACITY` no existía y
+  Shift+rueda hacia abajo lanzaba `AttributeError` en `IDE.wheelEvent`.
+  Definida en `0.3` (entre 0 y `MAX_OPACITY`).
+- **Highlight de línea actual persistente**: `settings.py` leía
+  `editor/display/highlightCurrentLine` (camelCase) mientras Preferencias →
+  Display escribe `editor/display/highlight_current_line`; el ajuste nunca
+  sobrevivía al reinicio. Ahora ambos usan la misma clave.
 - El toggle «cargar archivos de la última sesión» de Preferencias vuelve a
   funcionar: guardar leía `ide/loadFiles` de *data_settings* (donde nada
   escribe) y cargar leía la clave equivocada `general/loadFiles`. Ambos
