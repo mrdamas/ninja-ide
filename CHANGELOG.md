@@ -40,6 +40,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **«Run file» de la barra de pestañas**: la señal
+  `main_container.runFile` había perdido su receptor en el port (en el
+  original conectaba con `tools_dock`). Ahora `_ToolsDock.execute_file_path`
+  muestra el panel de salida y llama a `RunWidget.execute_file_path`, que
+  guarda el editor si está modificado y ejecuta el `.py` indicado.
 - **Ctrl+rueda en la salida de ejecución**: `OutputWidget` pasaba un
   `float` (`angleDelta()/120`) a `QPlainTextEdit.zoomIn`, que en PyQt6
   lanza `TypeError`. Ahora usa zoom por pasos con mínimo de 1 pt, igual
