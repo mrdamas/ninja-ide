@@ -92,3 +92,68 @@ def test_refresh_llama_reset_antes_de_escanear(monkeypatch):
         assert calls == ["reset"]
     finally:
         service.shutdown()
+
+
+def _fake_get_info(valid_paths, version=(3, 12, 1, "final")):
+    def get_info(path):
+        if path in valid_paths:
+            return {"versionInfo": list(version)}
+        raise FileNotFoundError(path)
+    return staticmethod(get_info)
+
+
+def test_set_interpreter_invalido_cae_a_sys_executable(monkeypatch):
+    monkeypatch.setattr(
+        svc._IntepreterLocator, "get_info",
+        _fake_get_info({svc.sys.executable}))
+    original = svc.settings.PYTHON_EXEC
+    try:
+        service = svc.InterpreterService()
+        assert service.set_interpreter("/no/existe/python") is True
+        assert service.current is not None
+        assert service.current.exec_path == svc.sys.executable
+        assert svc.settings.PYTHON_EXEC == svc.sys.executable
+    finally:
+        svc.settings.PYTHON_EXEC = original
+
+
+def test_set_interpreter_sin_ningun_valido_no_revienta(monkeypatch):
+    monkeypatch.setattr(
+        svc._IntepreterLocator, "get_info", _fake_get_info(set()))
+    original = svc.settings.PYTHON_EXEC
+    try:
+        service = svc.InterpreterService()
+        assert service.set_interpreter("/no/existe/python") is False
+        assert service.current is None
+        assert svc.settings.PYTHON_EXEC == original
+    finally:
+        svc.settings.PYTHON_EXEC = original
+
+
+def test_set_interpreter_cambia_aunque_coincida_display_name(monkeypatch):
+    monkeypatch.setattr(
+        svc._IntepreterLocator, "get_info",
+        _fake_get_info({"/usr/bin/python3", "/opt/python3"}))
+    original = svc.settings.PYTHON_EXEC
+    try:
+        service = svc.InterpreterService()
+        assert service.set_interpreter("/usr/bin/python3") is True
+        primero = service.current
+        assert service.set_interpreter("/opt/python3") is True
+        assert service.current is not primero
+        assert service.current.exec_path == "/opt/python3"
+    finally:
+        svc.settings.PYTHON_EXEC = original
+
+
+def test_on_finished_sin_current_elige_uno_real(monkeypatch):
+    service = svc.InterpreterService()
+    interpreter = svc.Interpreter("/usr/bin/python3")
+    interpreter.version = (3, 12, 1, "final")
+    original = svc.settings.PYTHON_EXEC
+    try:
+        service._on_finished([interpreter])
+        assert service.current is interpreter
+        assert svc.settings.PYTHON_EXEC == "/usr/bin/python3"
+    finally:
+        svc.settings.PYTHON_EXEC = original

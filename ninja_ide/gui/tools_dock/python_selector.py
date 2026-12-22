@@ -23,8 +23,11 @@ from PyQt6.QtQuickWidgets import QQuickWidget
 from PyQt6.QtCore import Qt
 from PyQt6.QtCore import QPoint
 
+from ninja_ide.tools.logger import NinjaLogger
 from ninja_ide.tools import ui_tools
 from ninja_ide.gui.ide import IDE
+
+logger = NinjaLogger(__name__)
 
 
 class PythonSelector(QWidget):
@@ -45,7 +48,12 @@ class PythonSelector(QWidget):
         box.addWidget(self.view)
 
         self._model = []
-        self._root.pythonSelected.connect(self.set_python_interpreter)
+        if self._root is not None:
+            self._root.pythonSelected.connect(self.set_python_interpreter)
+        else:
+            logger.warning(
+                "No se pudo cargar PythonChooser.qml; el selector de Python "
+                "quedará vacío")
 
     def setVisible(self, visible):
         super().setVisible(visible)
@@ -58,13 +66,21 @@ class PythonSelector(QWidget):
             -ide.width() + self.width() - 5,
             -ide.height() + self.height() + 20)
         self.move(move_to)
-        self._root.setModel(self._model)
+        if self._root is not None:
+            self._root.setModel(self._model)
         super().showEvent(event)
 
     def set_python_interpreter(self, path):
         ide = IDE.get_service("ide")
-        obj = ide.get_interpreter(path)
+        if ide is None:
+            return
         ide.set_interpreter(path)
+        obj = ide.get_interpreter(path)
+        service = IDE.get_service("interpreter")
+        if obj is None and service is not None:
+            obj = service.current
+        if obj is None:
+            return
 
         self.btn_selector.setText(obj.display_name)
         self.btn_selector.setToolTip(obj.path)
@@ -80,9 +96,17 @@ class PythonSelector(QWidget):
             ])
         self._model = model
         locator = IDE.get_service("interpreter")
-        self.btn_selector.setText(locator.current.display_name)
+        current = locator.current if locator is not None else None
+        if current is None and interpreters:
+            current = interpreters[0]
+        if current is None:
+            self.btn_selector.setEnabled(False)
+            return
+        self.btn_selector.setText(current.display_name)
+        self.btn_selector.setToolTip(current.path)
         self.btn_selector.setEnabled(True)
 
     def hideEvent(self, event):
         super().hideEvent(event)
-        self._root.clearModel()
+        if self._root is not None:
+            self._root.clearModel()

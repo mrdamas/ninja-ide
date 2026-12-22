@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import json
+import sys
 
 from PyQt6.QtCore import QObject
 from PyQt6.QtCore import QTimer
@@ -114,23 +115,67 @@ class InterpreterService(QObject):
     def _on_finished(self, list_of_interpreters):
         for interpreter in list_of_interpreters:
             self.__interpreters[interpreter.exec_path] = interpreter
+        if self.__current_interpreter is None and list_of_interpreters:
+            # Si el intérprete guardado no era válido y ni siquiera
+            # sys.executable respondió, al terminar el escaneo se elige
+            # uno real para no dejar el IDE sin intérprete activo.
+            self.__current_interpreter = list_of_interpreters[0]
+            settings.PYTHON_EXEC = self.__current_interpreter.exec_path
+            self.currentInterpreterChanged.emit()
         self.foundInterpreters.emit(self.get_interpreters())
 
     @property
     def current(self):
         return self.__current_interpreter
 
+    def __build_interpreter(self, path):
+        """Crea un Interpreter si ``path`` responde; None si no es válido."""
+        if not path:
+            return None
+        try:
+            version = self.__get_version(path)
+        except (OSError, ValueError, KeyError, TypeError,
+                subprocess.SubprocessError) as reason:
+            logger.debug("No se pudo consultar el intérprete %s: %s",
+                         path, reason)
+            return None
+        interpreter = Interpreter(path)
+        try:
+            interpreter.version = version
+        except (TypeError, ValueError) as reason:
+            logger.debug("Versión inválida para %s: %s", path, reason)
+            return None
+        return interpreter
+
     def set_interpreter(self, path):
-        if self.__current_interpreter is None:
-            interpreter = Interpreter(path)
-            interpreter.version = self.__get_version(path)
+        """Selecciona un intérprete sin permitir que uno inválido rompa el
+        arranque.
+
+        Si ``path`` está registrado se usa tal cual; si no, se sondea. Un
+        valor obsoleto en ``settings.PYTHON_EXEC`` cae a ``sys.executable``.
+        Devuelve True si quedó un intérprete activo.
+        """
+        interpreter = self.__interpreters.get(path)
+        if interpreter is None:
+            interpreter = self.__build_interpreter(path)
+        if interpreter is None:
+            fallback = sys.executable
+            if path != fallback:
+                logger.warning(
+                    "Intérprete de Python no válido (%s); usando %s",
+                    path, fallback)
+                interpreter = self.__build_interpreter(fallback)
+            if interpreter is None:
+                logger.error(
+                    "No se pudo cargar ningún intérprete de Python "
+                    "(último intento: %s)", path)
+                return False
+        current = self.__current_interpreter
+        if current is None or current.exec_path != interpreter.exec_path:
             self.__current_interpreter = interpreter
-        else:
-            interpreter = self.__interpreters.get(path)
-            if self.__current_interpreter != interpreter:
-                self.__current_interpreter = interpreter
-                self.currentInterpreterChanged.emit()
-        settings.PYTHON_EXEC = path
+            self.currentInterpreterChanged.emit()
+        settings.PYTHON_EXEC = interpreter.exec_path
+        return True
 
     def get_interpreter(self, path):
         return self.__interpreters.get(path)
