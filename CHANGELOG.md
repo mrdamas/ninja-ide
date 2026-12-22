@@ -65,6 +65,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   aplicaban. Además, las claves del diccionario de nombres de la página no
   coincidían con las de `resources.SHORTCUTS` (KeyError al abrir): quedaron
   alineadas 70/70 y las entradas huérfanas fuera.
+- Las preferencias de **Swap File** (habilitar/deshabilitar + intervalo de
+  sincronización) ahora mandan de verdad: `NSwapFile` usaba constantes
+  hardcodeadas (`AUTOSAVE`/`AUTOSAVE_DELAY`) y el toggle y el intervalo de
+  General → Swap File no hacían nada. El hot-exit y el autosave respetan
+  ahora `SWAP_FILE` y `SWAP_FILE_INTERVAL` (segundos).
 
 ### Fixed
 

@@ -98,8 +98,6 @@ HDPI = False
 CUSTOM_SCREEN_RESOLUTION = ""
 # Swap File
 
-AUTOSAVE = True
-AUTOSAVE_DELAY = 1500
 # 0: Disable
 # 1: Enable
 # 2: Alternative Dir
