@@ -40,6 +40,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Arranque con intérprete de Python inválido**: si `PYTHON_EXEC`
+  guardado apuntaba a una ruta rota, `InterpreterService.set_interpreter`
+  sondeaba sin control y abortaba `IDE.__init__`. Ahora cae a
+  `sys.executable` (con warning) y, si ni siquiera responde, al terminar el
+  escaneo se elige un intérprete real. El `PythonSelector` también tolera
+  que QML no cargue (`rootObject()` None) y que no haya `current`.
 - **Opacidad mínima de la ventana**: `settings.MIN_OPACITY` no existía y
   Shift+rueda hacia abajo lanzaba `AttributeError` en `IDE.wheelEvent`.
   Definida en `0.3` (entre 0 y `MAX_OPACITY`).
