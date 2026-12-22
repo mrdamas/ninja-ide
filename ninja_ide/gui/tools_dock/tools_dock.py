@@ -87,6 +87,16 @@ class _ToolsDock(QWidget):
         self.buttons_widget.layout().setSpacing(10)
 
         IDE.register_service("tools_dock", self)
+        connections = (
+            {
+                "target": "main_container",
+                "signal_name": "runFile",
+                "slot": self.execute_file_path,
+            },
+        )
+        # Clave propia: RunWidget también usa register_signals("tools_dock")
+        # y no debe pisar esta conexión.
+        IDE.register_signals("tools_dock_runfile", connections)
         _ToolsDock.__created = True
 
     @classmethod
@@ -217,6 +227,16 @@ class _ToolsDock(QWidget):
         index = self.get_widget_index_by_instance(run_widget)
         self._show(index)
         self.executeFile.emit()
+
+    def execute_file_path(self, file_path):
+        """Ejecuta un archivo concreto (señal runFile de main_container)."""
+        run_widget = IDE.get_service("run_widget")
+        if run_widget is None:
+            return
+        index = self.get_widget_index_by_instance(run_widget)
+        if index >= 0:
+            self._show(index)
+        run_widget.execute_file_path(file_path)
 
     def execute_project(self):
         run_widget = IDE.get_service("run_widget")

@@ -380,6 +380,23 @@ class RunWidget(QWidget):
             if extension == "py":
                 self.start_process(filename=file_path)
 
+    def execute_file_path(self, file_path):
+        """Ejecuta el archivo indicado por ``main_container.runFile``."""
+        if not file_path:
+            return
+        main_container = IDE.get_service("main_container")
+        if main_container is not None:
+            editor_widget = main_container.get_current_editor()
+            if (editor_widget is not None and
+                    editor_widget.file_path == file_path and
+                    editor_widget.is_modified):
+                main_container.save_file(editor_widget)
+        # Emit signal for plugin!
+        self.fileExecuted.emit(file_path)
+        extension = file_manager.get_file_extension(file_path)
+        if extension == "py":
+            self.start_process(filename=file_path)
+
     def execute_selection(self):
         """Execute selected text or current line if not have a selection"""
 
